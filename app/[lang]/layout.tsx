@@ -4,7 +4,6 @@ import { Big_Shoulders, IBM_Plex_Sans_Arabic, Instrument_Sans } from "next/font/
 import { getDict, isLocale, locales } from "@/content";
 import { Shell } from "@/components/Shell";
 import { Analytics } from "@vercel/analytics/next";
-import Script from "next/script";
 import "../globals.css";
 
 const shoulders = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-shoulders" });
@@ -45,14 +44,6 @@ export default async function RootLayout({ children, params }: { children: React
           {children}
         </Shell>
         <Analytics />
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`} strategy="afterInteractive" />
-            <Script id="ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${process.env.NEXT_PUBLIC_GA_ID}',{anonymize_ip:true});`}
-            </Script>
-          </>
-        )}
       </body>
     </html>
   );

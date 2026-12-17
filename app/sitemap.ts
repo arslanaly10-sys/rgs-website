@@ -3,7 +3,7 @@ import { en } from "@/content/en";
 import { projectSlugs } from "@/content";
 
 const BASE = "https://www.rgsksa.com";
-const paths = ["", "/services", "/projects", "/safety", "/rental", "/careers", "/media", "/about", "/contact", ...en.services.items.map((s) => `/services/${s.slug}`), ...projectSlugs.map((s) => `/projects/${s}`)];
+const paths = ["", "/services", "/projects", "/safety", "/rental", "/careers", "/media", "/about", "/contact", "/privacy", ...en.services.items.map((s) => `/services/${s.slug}`), ...projectSlugs.map((s) => `/projects/${s}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.map((path) => ({

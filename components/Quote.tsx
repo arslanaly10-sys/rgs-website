@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type FormEvent } from "react";
 import { submitLead, track } from "@/lib/track";
 import Link from "next/link";
+import { openConsent } from "./Consent";
+import { getLegal } from "@/content/legal";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
 import { Monogram } from "./Logo";
 
@@ -333,7 +335,8 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
         <div className="flex flex-col gap-4 border-t border-steel-700 py-8 text-sm text-galv sm:flex-row sm:items-center sm:justify-between">
           <p>{t.footer.rights}</p>
           <div className="flex gap-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
-            <a href="https://www.rgsksa.com/privacy" className="hover:text-bone">{t.footer.privacy}</a>
+            <Link href={`/${locale}/privacy`} className="hover:text-bone">{t.footer.privacy}</Link>
+            <button type="button" onClick={openConsent} className="inline-flex min-h-11 items-center hover:text-bone">{getLegal(locale).consent.settings}</button>
             <a href="https://www.rgsksa.com/terms" className="hover:text-bone">{t.footer.terms}</a>
             <a href="#main" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); document.getElementById("main")?.focus(); }} className="hover:text-amber">{t.footer.top}</a>
           </div>

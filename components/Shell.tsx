@@ -6,6 +6,7 @@ import { Cursor, SmoothScroll } from "./fx";
 import { Nav } from "./Nav";
 import { Footer } from "./Quote";
 import { Assistant } from "./Assistant";
+import { Consent } from "./Consent";
 import { captureUtm } from "@/lib/track";
 
 export function Shell({ t, locale, children }: { t: Dict; locale: Locale; children: ReactNode }) {
@@ -20,6 +21,7 @@ export function Shell({ t, locale, children }: { t: Dict; locale: Locale; childr
       </main>
       <Footer t={t} locale={locale} />
       <Assistant locale={locale} />
+      <Consent locale={locale} />
     </>
   );
 }
