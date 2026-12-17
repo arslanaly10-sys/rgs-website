@@ -1,6 +1,7 @@
 "use client";
 
 import { Prequal } from "../Prequal";
+import { getExtras } from "@/content/extras";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -180,21 +181,54 @@ export function SafetyPage({ t, p }: { t: Dict; p: PagesDict }) {
 export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
   const r = p.rentalPage;
   const [cat, setCat] = useState(0);
-  const [picked, setPicked] = useState<string[]>([]);
+  const ex = getExtras(locale).rental;
+  // The list lives in localStorage so it survives page changes and reloads on this device.
+  const [picked, setPicked] = useState<Record<string, number>>({});
+  const loaded = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("rgs-rental") || "{}");
+      if (raw && typeof raw === "object") {
+        const ok = Object.fromEntries(Object.entries(raw).filter(([k, v]) => r.items.some((x) => x.id === k) && typeof v === "number" && v > 0).map(([k, v]) => [k, Math.min(999, Math.floor(v as number))]));
+        setPicked(ok);
+      }
+    } catch {}
+    loaded.current = true;
+  }, [r.items]);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      localStorage.setItem("rgs-rental", JSON.stringify(picked));
+    } catch {}
+  }, [picked]);
   const [open, setOpen] = useState(false);
   const cats = [r.all, ...r.categories];
+  // While the phone request sheet is open, the floating assistant button would cover it.
+  useEffect(() => {
+    document.documentElement.dataset.sheet = open ? "open" : "";
+    return () => {
+      document.documentElement.dataset.sheet = "";
+    };
+  }, [open]);
   const items = r.items.filter((x) => cat === 0 || x.cat === cat - 1);
   const toggle = (id: string) => {
     if (firstPick.current === null) firstPick.current = Date.now();
-    setPicked((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+    setPicked((s) => {
+      const n = { ...s };
+      if (n[id]) delete n[id];
+      else n[id] = 1;
+      return n;
+    });
   };
-  const chosen = r.items.filter((x) => picked.includes(x.id));
+  const setQty = (id: string, q: number) => setPicked((s) => ({ ...s, [id]: Math.max(1, Math.min(999, Math.floor(q) || 1)) }));
+  const chosen = r.items.filter((x) => picked[x.id]);
+  const line = (x: { id: string; name: string }) => `${x.name} × ${picked[x.id]}`;
   const [who, setWho] = useState({ name: "", phone: "" });
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [ref, setRef] = useState("");
   const firstPick = useRef<number | null>(null);
   const waHref = () => {
-    const text = [r.waIntro, ...chosen.map((x) => `- ${x.name}`), who.name ? `\n${r.name}: ${who.name}` : "", who.phone ? `${r.phone}: ${who.phone}` : ""].filter(Boolean).join("\n");
+    const text = [r.waIntro, ...chosen.map((x) => `- ${line(x)}`), who.name ? `\n${r.name}: ${who.name}` : "", who.phone ? `${r.phone}: ${who.phone}` : ""].filter(Boolean).join("\n");
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
   };
   const canSend = chosen.length > 0 && who.name.trim().length > 1 && who.phone.replace(/[^\d]/g, "").length >= 6;
@@ -206,12 +240,13 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
       locale,
       name: who.name,
       phone: who.phone,
-      items: chosen.map((x) => x.name),
+      items: chosen.map(line),
       elapsed: firstPick.current ? Date.now() - firstPick.current : 0,
     });
     if (res.ok && res.delivered) {
       setRef(res.ref ?? "");
       setState("sent");
+      setPicked({});
       track("rental_submitted", { locale, items: chosen.length });
     } else {
       setState("failed");
@@ -233,12 +268,29 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="flex items-center justify-between gap-3 overflow-hidden border-b border-steel-700 pb-2"
+                className="overflow-hidden border-b border-steel-700 pb-3"
               >
-                <span>{x.name}</span>
-                <button onClick={() => toggle(x.id)} className="text-sm text-galv hover:text-tag-red">
-                  {r.remove}
-                </button>
+                <div className="flex items-start justify-between gap-3">
+                  <span>{x.name}</span>
+                  <button onClick={() => toggle(x.id)} className="min-h-8 shrink-0 text-sm text-galv hover:text-tag-red">
+                    {r.remove}
+                  </button>
+                </div>
+                <div className="mt-2 flex items-center gap-2" role="group" aria-label={`${ex.qty}: ${x.name}`}>
+                  <button type="button" aria-label={ex.less} onClick={() => setQty(x.id, picked[x.id] - 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-steel-600 text-lg leading-none hover:border-amber">−</button>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={999}
+                    aria-label={ex.qty}
+                    value={picked[x.id]}
+                    onChange={(e) => setQty(x.id, Number(e.target.value))}
+                    className="h-9 w-16 rounded-md border border-steel-600 bg-black text-center text-bone outline-none focus:border-amber"
+                    dir="ltr"
+                  />
+                  <button type="button" aria-label={ex.more} onClick={() => setQty(x.id, picked[x.id] + 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-steel-600 text-lg leading-none hover:border-amber">+</button>
+                </div>
               </motion.li>
             ))}
           </AnimatePresence>
@@ -294,6 +346,14 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
           )}
         </>
       )}
+      {chosen.length > 0 && state !== "sent" && (
+        <div className="mt-4 flex items-center justify-between text-xs text-steel-400">
+          <span>{ex.saved}</span>
+          <button type="button" onClick={() => setPicked({})} className="min-h-8 underline underline-offset-4 hover:text-tag-red">
+            {ex.clear}
+          </button>
+        </div>
+      )}
       <p className="mt-4 text-xs text-steel-400">{r.note}</p>
     </div>
   );
@@ -306,7 +366,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
           <motion.ul layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {items.map((x) => {
-                const on = picked.includes(x.id);
+                const on = !!picked[x.id];
                 return (
                   <motion.li
                     layout

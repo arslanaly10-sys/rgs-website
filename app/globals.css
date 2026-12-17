@@ -166,6 +166,7 @@ html[dir="rtl"] .marquee-track {
 
 
 /* The mobile menu owns the screen: hide the floating assistant button while it is open */
-html[data-menu="open"] [data-assistant-launcher] {
+html[data-menu="open"] [data-assistant-launcher],
+html[data-sheet="open"] [data-assistant-launcher] {
   display: none;
 }
