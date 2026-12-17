@@ -1,0 +1,137 @@
+import "server-only";
+import { z } from "zod";
+import { Resend } from "resend";
+
+/** Everything a lead can carry, from the quote form, the rental list or the AI assistant. */
+export const LeadSchema = z.object({
+  source: z.enum(["quote", "rental", "assistant"]),
+  locale: z.enum(["en", "ar"]),
+  name: z.string().trim().min(2).max(120),
+  phone: z
+    .string()
+    .trim()
+    .min(6)
+    .max(40)
+    .regex(/^[+\d\s()-]+$/, "phone"),
+  email: z.union([z.literal(""), z.string().trim().email().max(160)]).optional(),
+  company: z.string().trim().max(160).optional(),
+  services: z.array(z.string().max(80)).max(12).optional(),
+  region: z.string().max(80).optional(),
+  start: z.string().max(80).optional(),
+  items: z.array(z.string().max(120)).max(30).optional(),
+  details: z.string().max(4000).optional(),
+  page: z.string().max(300).optional(),
+  utm: z.record(z.string(), z.string().max(200)).optional(),
+});
+export type Lead = z.infer<typeof LeadSchema>;
+
+export type Delivery = { ref: string; emailed: boolean; webhooked: boolean };
+
+const SOURCE_LABEL: Record<Lead["source"], string> = {
+  quote: "Quote request",
+  rental: "Rental request",
+  assistant: "AI assistant",
+};
+
+function makeRef() {
+  const d = new Date();
+  const ymd = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `RGS-${ymd}-${rnd}`;
+}
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+function rows(lead: Lead): [string, string][] {
+  return (
+    [
+      ["Source", SOURCE_LABEL[lead.source]],
+      ["Language", lead.locale === "ar" ? "Arabic" : "English"],
+      ["Name", lead.name],
+      ["Company", lead.company ?? ""],
+      ["Phone", lead.phone],
+      ["Email", lead.email ?? ""],
+      ["Services", lead.services?.join(", ") ?? ""],
+      ["Equipment", lead.items?.join(", ") ?? ""],
+      ["Site", lead.region ?? ""],
+      ["Start", lead.start ?? ""],
+      ["Page", lead.page ?? ""],
+      ["Campaign", lead.utm ? Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" ") : ""],
+    ] as [string, string][]
+  ).filter(([, v]) => v);
+}
+
+function teamEmail(lead: Lead, ref: string) {
+  const r = rows(lead);
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:620px">
+<h2 style="margin:0 0 4px">${esc(SOURCE_LABEL[lead.source])} · ${ref}</h2>
+<p style="margin:0 0 16px;color:#666">From the RGS website</p>
+<table style="border-collapse:collapse;width:100%">${r
+    .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`)
+    .join("")}</table>
+${lead.details ? `<h3 style="margin:20px 0 6px">Details</h3><p style="white-space:pre-wrap;margin:0">${esc(lead.details)}</p>` : ""}
+<p style="margin-top:24px"><a href="https://wa.me/${lead.phone.replace(/[^\d]/g, "")}">Reply on WhatsApp</a></p>
+</div>`;
+  const text = [`${SOURCE_LABEL[lead.source]} ${ref}`, ...r.map(([k, v]) => `${k}: ${v}`), lead.details ? `\n${lead.details}` : ""].join("\n");
+  return { subject: `[${ref}] ${SOURCE_LABEL[lead.source]} from ${lead.name}${lead.company ? `, ${lead.company}` : ""}`, html, text };
+}
+
+function customerEmail(lead: Lead, ref: string) {
+  if (lead.locale === "ar") {
+    return {
+      subject: `استلمنا طلبك ${ref}`,
+      text: `مرحباً ${lead.name}،\n\nشكراً لتواصلك مع RGS. استلمنا طلبك (${ref}) وسيتواصل معك فريقنا خلال يوم عمل واحد عادةً.\n\nللحالات العاجلة اتصل على 920016980.\n\nريسا الخليج للسقالات`,
+    };
+  }
+  return {
+    subject: `We've got your request (${ref})`,
+    text: `Hi ${lead.name},\n\nThanks for contacting RGS. Your request (${ref}) is with our team and we usually reply within one working day.\n\nIf it's urgent, call 9200 16 980.\n\nResa Gulf Scaffolding`,
+  };
+}
+
+/**
+ * Sends the lead to the team inbox (Resend) and to an optional webhook (CRM, Google Sheets,
+ * Zapier/Make). Either channel can be left unconfigured; the caller learns what happened.
+ */
+export async function deliverLead(lead: Lead): Promise<Delivery> {
+  const ref = makeRef();
+  let emailed = false;
+  let webhooked = false;
+
+  const key = process.env.RESEND_API_KEY;
+  if (key) {
+    const resend = new Resend(key);
+    const from = process.env.LEAD_FROM_EMAIL || "RGS Website <onboarding@resend.dev>";
+    const to = (process.env.LEAD_TO_EMAIL || "info@rgsksa.com").split(",").map((s) => s.trim()).filter(Boolean);
+    const m = teamEmail(lead, ref);
+    const { error } = await resend.emails.send({ from, to, subject: m.subject, html: m.html, text: m.text, replyTo: lead.email || undefined });
+    if (error) console.error("lead email failed", ref, error.name);
+    else emailed = true;
+
+    // The auto-reply needs a verified sending domain, so it only runs once LEAD_FROM_EMAIL is set.
+    if (emailed && lead.email && process.env.LEAD_FROM_EMAIL && process.env.LEAD_AUTOREPLY !== "off") {
+      const c = customerEmail(lead, ref);
+      const r = await resend.emails.send({ from, to: [lead.email], subject: c.subject, text: c.text });
+      if (r.error) console.error("lead auto-reply failed", ref, r.error.name);
+    }
+  }
+
+  const hook = process.env.LEAD_WEBHOOK_URL;
+  if (hook) {
+    try {
+      const res = await fetch(hook, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(process.env.LEAD_WEBHOOK_SECRET ? { authorization: `Bearer ${process.env.LEAD_WEBHOOK_SECRET}` } : {}) },
+        body: JSON.stringify({ ref, receivedAt: new Date().toISOString(), ...lead }),
+        signal: AbortSignal.timeout(8000),
+      });
+      webhooked = res.ok;
+      if (!res.ok) console.error("lead webhook failed", ref, res.status);
+    } catch {
+      console.error("lead webhook unreachable", ref);
+    }
+  }
+
+  if (!emailed && !webhooked) console.warn("lead not delivered: no RESEND_API_KEY or LEAD_WEBHOOK_URL configured", ref);
+  return { ref, emailed, webhooked };
+}

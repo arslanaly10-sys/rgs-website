@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { submitLead, track } from "@/lib/track";
 import Link from "next/link";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
 import { Monogram } from "./Logo";
@@ -68,19 +69,23 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
   const [region, setRegion] = useState<string | null>(null);
   const [start, setStart] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", company: "", phone: "", email: "", details: "" });
-  const [status, setStatus] = useState<"idle" | "error" | "sent">("idle");
-  const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const [status, setStatus] = useState<"idle" | "error" | "sending" | "sent" | "failed">("idle");
+  const [ref, setRef] = useState("");
+  const [trap, setTrap] = useState("");
+  const startedAt = useRef<number | null>(null);
+  const set = (k: keyof typeof form) => (v: string) => {
+    if (startedAt.current === null) {
+      startedAt.current = Date.now();
+      track("quote_started", { locale });
+    }
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   const toggle = (slug: string) =>
     setSelected(selected.includes(slug) ? selected.filter((s) => s !== slug) : [...selected, slug]);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!form.name.trim() || !form.phone.trim()) {
-      setStatus("error");
-      return;
-    }
-    const names = t.services.items.filter((s) => selected.includes(s.slug)).map((s) => s.name);
+  const names = t.services.items.filter((s) => selected.includes(s.slug)).map((s) => s.name);
+  const waLink = () => {
     const lines = [
       t.quote.waIntro,
       names.length ? `${t.quote.services} ${names.join(", ")}` : "",
@@ -92,8 +97,44 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
       form.email ? `${t.quote.email}: ${form.email}` : "",
       form.details ? `\n${form.details}` : "",
     ].filter(Boolean);
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
-    setStatus("sent");
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    if (form.name.trim().length < 2 || form.phone.replace(/[^\d]/g, "").length < 6) {
+      setStatus("error");
+      return;
+    }
+    setStatus("sending");
+    const r = await submitLead({
+      source: "quote",
+      locale,
+      ...form,
+      services: names,
+      region: region ?? undefined,
+      start: start ?? undefined,
+      website: trap,
+      elapsed: startedAt.current ? Date.now() - startedAt.current : 0,
+    });
+    if (r.ok && r.delivered) {
+      setRef(r.ref ?? "");
+      setStatus("sent");
+      track("quote_submitted", { locale, services: names.length, region: region ?? "" });
+    } else {
+      setStatus("failed");
+      track("quote_failed", { locale });
+    }
+  };
+
+  const reset = () => {
+    setForm({ name: "", company: "", phone: "", email: "", details: "" });
+    setSelected([]);
+    setRegion(null);
+    setStart(null);
+    setStatus("idle");
+    startedAt.current = null;
   };
 
   return (
@@ -165,24 +206,54 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
             />
           </div>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <button type="submit" className="group relative inline-flex h-16 items-center overflow-hidden rounded-full bg-amber px-10 text-lg font-semibold text-black">
-              <span className="absolute inset-0 origin-bottom scale-y-0 bg-bone transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
-              <span className="relative">{t.quote.submit}</span>
-            </button>
-            <AnimatePresence mode="wait">
-              {status !== "idle" && (
-                <motion.p
-                  key={status}
-                  role={status === "error" ? "alert" : "status"}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className={`max-w-sm text-sm ${status === "error" ? "text-tag-red" : "text-tag-green"}`}
+            {status === "sent" ? (
+              <div role="status" className="w-full rounded-md border border-tag-green/40 bg-tag-green/10 p-6">
+                <p className="text-lg text-bone">{t.quote.sent.replace("{name}", form.name.trim().split(" ")[0]).replace("{ref}", ref)}</p>
+                <button type="button" onClick={reset} className="mt-4 text-sm text-galv underline underline-offset-4 hover:text-amber">
+                  {t.quote.another}
+                </button>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="group relative inline-flex h-16 items-center overflow-hidden rounded-full bg-amber px-10 text-lg font-semibold text-black disabled:opacity-70"
                 >
-                  {status === "error" ? t.quote.error : t.quote.sent}
-                </motion.p>
-              )}
-            </AnimatePresence>
+                  <span className="absolute inset-0 origin-bottom scale-y-0 bg-bone transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
+                  <span className="relative">{status === "sending" ? t.quote.sending : t.quote.submit}</span>
+                </button>
+                <a
+                  href={waLink()}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => track("whatsapp_click", { from: "quote", locale })}
+                  className="text-sm text-galv underline decoration-steel-600 underline-offset-4 hover:text-amber hover:decoration-amber"
+                >
+                  {t.quote.whatsapp}
+                </a>
+              </>
+            )}
+          </div>
+          <AnimatePresence mode="wait">
+            {(status === "error" || status === "failed") && (
+              <motion.p
+                key={status}
+                role="alert"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="-mt-6 max-w-lg text-sm text-tag-red"
+              >
+                {status === "error" ? t.quote.error : t.quote.failed}
+              </motion.p>
+            )}
+          </AnimatePresence>
+          <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
+            <label>
+              Website
+              <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
+            </label>
           </div>
         </form>
       </div>

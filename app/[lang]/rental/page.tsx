@@ -18,10 +18,10 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <PageHero
         title={p.rentalPage.title}
         lead={p.rentalPage.lead}
-        image="photo-1587293852726-70cdb56c2866"
+        image="/images/tube-stock.webp"
         crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/rental`, label: t.nav.rental }]}
       />
-      <RentalPage p={p} />
+      <RentalPage p={p} locale={locale} />
       <CtaBand p={p} locale={locale} />
     </>
   );

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { submitLead, track } from "@/lib/track";
 import { isRender, projectServices, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
 import { Counter, Magnetic } from "../fx";
 import { Reveal, SectionHead } from "../Page";
@@ -167,18 +168,46 @@ export function SafetyPage({ t, p }: { t: Dict; p: PagesDict }) {
 }
 
 /* ---------- Rental catalogue with a request list ---------- */
-export function RentalPage({ p }: { p: PagesDict }) {
+export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
   const r = p.rentalPage;
   const [cat, setCat] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const cats = [r.all, ...r.categories];
   const items = r.items.filter((x) => cat === 0 || x.cat === cat - 1);
-  const toggle = (id: string) => setPicked((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const toggle = (id: string) => {
+    if (firstPick.current === null) firstPick.current = Date.now();
+    setPicked((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  };
   const chosen = r.items.filter((x) => picked.includes(x.id));
-  const send = () => {
-    const text = [r.waIntro, ...chosen.map((x) => `- ${x.name}`)].join("\n");
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  const [who, setWho] = useState({ name: "", phone: "" });
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [ref, setRef] = useState("");
+  const firstPick = useRef<number | null>(null);
+  const waHref = () => {
+    const text = [r.waIntro, ...chosen.map((x) => `- ${x.name}`), who.name ? `\n${r.name}: ${who.name}` : "", who.phone ? `${r.phone}: ${who.phone}` : ""].filter(Boolean).join("\n");
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+  };
+  const canSend = chosen.length > 0 && who.name.trim().length > 1 && who.phone.replace(/[^\d]/g, "").length >= 6;
+  const send = async () => {
+    if (!canSend || state === "sending") return;
+    setState("sending");
+    const res = await submitLead({
+      source: "rental",
+      locale,
+      name: who.name,
+      phone: who.phone,
+      items: chosen.map((x) => x.name),
+      elapsed: firstPick.current ? Date.now() - firstPick.current : 0,
+    });
+    if (res.ok && res.delivered) {
+      setRef(res.ref ?? "");
+      setState("sent");
+      track("rental_submitted", { locale, items: chosen.length });
+    } else {
+      setState("failed");
+      track("rental_failed", { locale });
+    }
   };
 
   const panel = (
@@ -206,13 +235,56 @@ export function RentalPage({ p }: { p: PagesDict }) {
           </AnimatePresence>
         </ul>
       )}
-      <button
-        disabled={chosen.length === 0}
-        onClick={send}
-        className="mt-6 inline-flex h-14 w-full items-center justify-center rounded-full bg-amber font-semibold text-black transition-colors hover:bg-bone disabled:cursor-not-allowed disabled:bg-steel-700 disabled:text-steel-400"
-      >
-        {r.send}
-      </button>
+      {state === "sent" ? (
+        <p role="status" className="mt-6 rounded-md border border-tag-green/40 bg-tag-green/10 p-4 text-bone">
+          {r.sent.replace("{ref}", ref)}
+        </p>
+      ) : (
+        <>
+          {chosen.length > 0 && (
+            <div className="mt-6 space-y-3">
+              <p className="text-sm font-semibold">{r.contactTitle}</p>
+              <input
+                aria-label={r.name}
+                placeholder={r.name}
+                autoComplete="name"
+                value={who.name}
+                onChange={(e) => setWho((w) => ({ ...w, name: e.target.value }))}
+                className="h-12 w-full rounded-md border border-steel-600 bg-black px-4 text-bone outline-none placeholder:text-steel-400 focus:border-amber"
+              />
+              <input
+                aria-label={r.phone}
+                placeholder={r.phone}
+                type="tel"
+                autoComplete="tel"
+                dir="ltr"
+                value={who.phone}
+                onChange={(e) => setWho((w) => ({ ...w, phone: e.target.value }))}
+                className="h-12 w-full rounded-md border border-steel-600 bg-black px-4 text-bone outline-none placeholder:text-steel-400 focus:border-amber rtl:text-right"
+              />
+            </div>
+          )}
+          <button
+            disabled={!canSend || state === "sending"}
+            onClick={send}
+            className="mt-4 inline-flex h-14 w-full items-center justify-center rounded-full bg-amber font-semibold text-black transition-colors hover:bg-bone disabled:cursor-not-allowed disabled:bg-steel-700 disabled:text-steel-400"
+          >
+            {state === "sending" ? r.sending : r.send}
+          </button>
+          {state === "failed" && <p role="alert" className="mt-3 text-sm text-tag-red">{r.failed}</p>}
+          {chosen.length > 0 && (
+            <a
+              href={waHref()}
+              target="_blank"
+              rel="noopener"
+              onClick={() => track("whatsapp_click", { from: "rental", locale })}
+              className="mt-3 block text-center text-sm text-galv underline underline-offset-4 hover:text-amber"
+            >
+              {r.whatsapp}
+            </a>
+          )}
+        </>
+      )}
       <p className="mt-4 text-xs text-steel-400">{r.note}</p>
     </div>
   );
