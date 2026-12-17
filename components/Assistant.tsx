@@ -192,6 +192,7 @@ export function Assistant({ locale }: { locale: Locale }) {
         onClick={toggle}
         aria-expanded={open}
         aria-controls="rgs-assistant"
+        data-assistant-launcher
         className={`fixed end-5 z-[60] flex h-14 ${lift ? "bottom-20 lg:bottom-5" : "bottom-5"} items-center gap-3 rounded-full border border-amber/40 bg-black/85 ps-3 pe-5 text-sm font-semibold text-bone shadow-[0_10px_40px_-10px_rgba(255,184,28,0.45)] backdrop-blur-xl transition-colors hover:border-amber`}
         initial={reduce ? false : { y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

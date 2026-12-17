@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { projectSlugs, unsplash, type Dict, type Locale } from "@/content";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PHONE, WHATSAPP, projectSlugs, unsplash, type Dict, type Locale } from "@/content";
 import { Lockup } from "./Logo";
 import { Magnetic } from "./fx";
 
@@ -26,6 +26,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [mega, setMega] = useState<"services" | "projects" | null>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openMega = (m: "services" | "projects") => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -154,24 +155,15 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col justify-end overflow-y-auto bg-black px-6 pb-12 pt-24 lg:hidden"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-          >
-            <ul className="space-y-1">
-              {mobile.map(([href, label], i) => (
-                <motion.li key={href} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.04 }}>
-                  <Link href={href} onClick={() => setOpen(false)} className={`t-h2 block py-1 hover:text-amber ${isActive(href) ? "text-amber" : ""}`}>
-                    {label}
-                  </Link>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
+          <MobileMenu
+            t={t}
+            locale={locale}
+            items={mobile}
+            isActive={isActive}
+            otherPath={otherPath}
+            other={other}
+            onClose={closeMenu}
+          />
         )}
       </AnimatePresence>
     </>
@@ -215,5 +207,164 @@ function MegaPanel({ which, t, locale, onPick }: { which: "services" | "projects
         ))}
       </ul>
     </div>
+  );
+}
+
+/* Mobile menu, after navbar.gallery's mobile patterns: numbered rows with a photo
+   (JT Studio), Services and Projects opening in place (Rox, Serbyte), and the main
+   actions pinned at the foot (Mora). */
+const MOBILE_THUMBS: Record<string, string> = {
+  services: "/images/tank-scaffold.webp",
+  projects: "/images/offshore-night.webp",
+  safety: "/images/scaffold-tower-crew.webp",
+  rental: "/images/tube-stock.webp",
+  careers: "/images/highrise-scaffold.webp",
+  about: "/images/marine-vessel-scaffold.webp",
+  media: "/images/riyadh-skyline.webp",
+  contact: "/images/facade-mast-climber.webp",
+};
+
+function MobileMenu({
+  t,
+  locale,
+  items,
+  isActive,
+  otherPath,
+  other,
+  onClose,
+}: {
+  t: Dict;
+  locale: Locale;
+  items: readonly (readonly [string, string])[];
+  isActive: (href: string) => boolean;
+  otherPath: string;
+  other: Locale;
+  onClose: () => void;
+}) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    html.dataset.menu = "open"; // hides the floating assistant button (globals.css)
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      html.style.overflow = prev;
+      delete html.dataset.menu;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  const sub: Record<string, { href: string; name: string }[]> = {
+    services: t.services.items.map((s) => ({ href: `/${locale}/services/${s.slug}`, name: s.name })),
+    projects: t.projects.items.map((p, i) => ({ href: `/${locale}/projects/${projectSlugs[i]}`, name: p.name })),
+  };
+
+  return (
+    <motion.div
+      id="mobile-menu"
+      data-lenis-prevent
+      className="fixed inset-0 z-40 flex flex-col bg-black pt-[72px] lg:hidden"
+      initial={{ clipPath: "inset(0 0 100% 0)" }}
+      animate={{ clipPath: "inset(0 0 0% 0)" }}
+      exit={{ clipPath: "inset(0 0 100% 0)" }}
+      transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+    >
+      <nav aria-label={t.nav.menu} className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
+        <ol className="border-t border-steel-700">
+          {items.map(([href, label], i) => {
+            const key = href.split("/").pop() ?? "";
+            const kids = sub[key];
+            const isOpen = expanded === key;
+            return (
+              <motion.li
+                key={href}
+                className="border-b border-steel-700"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 + i * 0.035, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <div className="flex items-center gap-3">
+                  <Link href={href} onClick={onClose} className="group flex min-h-[60px] flex-1 items-center gap-4" aria-current={isActive(href) ? "page" : undefined}>
+                    <span className="w-6 font-mono text-xs text-galv tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    <span className={`font-display text-[1.9rem] font-extrabold uppercase leading-none transition-colors group-hover:text-amber ${isActive(href) ? "text-amber" : "text-bone"}`}>
+                      {label}
+                    </span>
+                  </Link>
+                  {kids ? (
+                    <button
+                      type="button"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-steel-600 text-bone"
+                      aria-expanded={isOpen}
+                      aria-controls={`m-sub-${key}`}
+                      aria-label={t.nav.expand.replace("{name}", label)}
+                      onClick={() => setExpanded(isOpen ? null : key)}
+                    >
+                      <svg viewBox="0 0 10 6" className={`h-1.5 w-2.5 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} aria-hidden>
+                        <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      </svg>
+                    </button>
+                  ) : (
+                    MOBILE_THUMBS[key] && (
+                      <span className="h-11 w-14 shrink-0 overflow-hidden rounded-md" aria-hidden>
+                        <img src={MOBILE_THUMBS[key]} alt="" className="h-full w-full object-cover" />
+                      </span>
+                    )
+                  )}
+                </div>
+                <AnimatePresence initial={false}>
+                  {kids && isOpen && (
+                    <motion.ul
+                      id={`m-sub-${key}`}
+                      className="overflow-hidden ps-10"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      {kids.map((k) => (
+                        <li key={k.href}>
+                          <Link href={k.href} onClick={onClose} className={`flex min-h-11 items-center text-[0.95rem] hover:text-amber ${isActive(k.href) ? "text-amber" : "text-bone/80"}`}>
+                            {k.name}
+                          </Link>
+                        </li>
+                      ))}
+                      <li className="pb-3">
+                        <Link href={href} onClick={onClose} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-amber">
+                          {key === "services" ? t.nav.allServices : t.projects.all}
+                          <span aria-hidden className="rtl:rotate-180">→</span>
+                        </Link>
+                      </li>
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </motion.li>
+            );
+          })}
+        </ol>
+      </nav>
+      <motion.div
+        className="border-t border-steel-700 bg-steel-900 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4"
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        transition={{ delay: 0.3, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <Link href={`/${locale}/contact`} onClick={onClose} className="flex h-14 w-full items-center justify-center rounded-full bg-amber text-base font-semibold text-black">
+          {t.nav.quote}
+        </Link>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+          <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center rounded-full border border-steel-600 text-bone">
+            {t.nav.whatsapp}
+          </a>
+          <a href={`tel:${PHONE}`} className="flex h-11 items-center justify-center rounded-full border border-steel-600 text-bone">
+            {t.nav.call}
+          </a>
+          <Link href={otherPath} hrefLang={other} lang={other} onClick={onClose} className="flex h-11 items-center justify-center rounded-full border border-steel-600 text-bone">
+            {t.nav.lang}
+          </Link>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
