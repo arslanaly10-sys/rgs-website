@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { isRender, unsplash, type Dict, type Locale } from "@/content";
+import { projectSlugs, isRender, unsplash, type Dict, type Locale } from "@/content";
 import { Counter, Magnetic, RiseLines } from "./fx";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -276,7 +276,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
 }
 
 /* ---------- Projects: asymmetric gallery with clip reveals and parallax ---------- */
-export function ProjectCard({ p, i }: { p: Dict["projects"]["items"][number]; i: number }) {
+export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"][number]; i: number; href?: string; read?: string }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -300,15 +300,30 @@ export function ProjectCard({ p, i }: { p: Dict["projects"]["items"][number]; i:
           style={{ y: imgY }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+        {href && <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0" />}
         <div className="absolute start-5 top-5 flex gap-2 text-xs">
           <span className="rounded-full bg-amber px-3 py-1 font-semibold text-black">{p.sector}</span>
           <span className="rounded-full bg-black/60 px-3 py-1 text-bone backdrop-blur">{p.place}</span>
         </div>
         <div className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7">
-          <h3 className="t-h3 max-w-2xl">{p.name}</h3>
+          <h3 className="t-h3 max-w-2xl">
+            {href ? (
+              <Link href={href} className="relative z-10 transition-colors hover:text-amber">
+                {p.name}
+              </Link>
+            ) : (
+              p.name
+            )}
+          </h3>
           <p className="mt-3 max-w-xl text-bone/75 transition-all duration-500 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
             {p.body}
           </p>
+          {href && read && (
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-amber">
+              {read}
+              <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
+            </span>
+          )}
         </div>
       </div>
     </motion.article>
@@ -327,7 +342,7 @@ export function Projects({ t, locale }: { t: Dict; locale: Locale }) {
         </div>
         <div className="mt-16 grid gap-5 md:grid-cols-2">
           {t.projects.items.map((p, i) => (
-            <ProjectCard key={p.name} p={p} i={i} />
+            <ProjectCard key={p.name} p={p} i={i} href={`/${locale}/projects/${projectSlugs[i]}`} read={t.projects.read} />
           ))}
         </div>
         <div className="mt-14 flex flex-wrap justify-center gap-4">

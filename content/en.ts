@@ -163,6 +163,7 @@ export const en = {
     lead: "Offshore, onshore, high-rise and harbourside. A few of the jobs we're proud of.",
     cta: "Discuss a project like these",
     all: "See all projects",
+    read: "Read the case study",
     items: [
       {
         name: "KARAN 52/60, KARAN 7 & TP-1 auxiliary platforms",

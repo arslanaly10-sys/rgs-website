@@ -38,3 +38,9 @@ export const projectServices: string[][] = [
   ["scaffolding", "cradles"],
   ["scaffolding", "shoring"],
 ];
+
+import { casesEn } from "./cases.en";
+import { casesAr } from "./cases.ar";
+export type { CaseStudy, CasesDict } from "./cases.en";
+export const projectSlugs = casesEn.items.map((c) => c.slug);
+export const getCases = (l: Locale) => (l === "ar" ? casesAr : casesEn);

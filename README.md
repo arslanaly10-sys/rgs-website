@@ -7,6 +7,7 @@ Redesign of rgsksa.com for Resa Gulf Scaffolding (RGS): new identity and a full 
 | Home | `/en` |
 | Services overview and 9 service pages | `/en/services`, `/en/services/[slug]` |
 | Projects (filter by sector) | `/en/projects` |
+| Project case studies (6) | `/en/projects/[slug]` |
 | Safety & certifications | `/en/safety` |
 | Equipment rental (build a request, send on WhatsApp) | `/en/rental` |
 | Careers | `/en/careers` |
@@ -39,6 +40,7 @@ Copy `.env.example` to `.env.local` (or add the same keys in Vercel). Everything
 ## Where things live
 
 - `content/en.ts`, `content/ar.ts`: homepage and shared copy. Edit text here, not in components.
+- `content/cases.en.ts`, `content/cases.ar.ts`: project case studies (challenge, approach, scope, safety, gallery). Figures RGS has not confirmed are `null` and show as "To confirm".
 - `content/pages.en.ts`, `content/pages.ar.ts`: copy for inner pages (service details, rental catalogue, roles, etc.).
 - `components/Shell.tsx`: nav, footer, smooth scroll and cursor shared by every page.
 - `components/Page.tsx`: page header, closing call-to-action band, reveal helper.
@@ -49,6 +51,8 @@ Copy `.env.example` to `.env.local` (or add the same keys in Vercel). Everything
 - `components/Quote.tsx`: quote form (opens WhatsApp with the request) and footer.
 
 ## To confirm before launch
+
+- Case studies: each story is written from the project summaries and normal practice for that kind of job. RGS must check every one, fill in client, year, duration and crew size, and approve naming the client.
 
 - Stats (years, projects, man-hours, stock) are placeholders, marked with *.
 - ISO certificates and Saudi Aramco approval status are placeholders, marked with *.

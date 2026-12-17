@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { submitLead, track } from "@/lib/track";
-import { isRender, projectServices, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
+import { isRender, projectServices, projectSlugs, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
 import { Counter, Magnetic } from "../fx";
 import { Reveal, SectionHead } from "../Page";
 import { Quote } from "../Quote";
@@ -53,15 +53,23 @@ export function ProjectsPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: 
                 className="group"
               >
                 <article>
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-md">
+                  <Link href={`/${locale}/projects/${projectSlugs[i]}`} tabIndex={-1} aria-hidden className="relative block aspect-[4/3] overflow-hidden rounded-md">
                     <img src={unsplash(pr.image, 1200)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-105" />
                     <div className="absolute start-5 top-5 flex gap-2 text-xs">
                       <span className="rounded-full bg-amber px-3 py-1 font-semibold text-black">{pr.sector}</span>
                       <span className="rounded-full bg-black/60 px-3 py-1 text-bone backdrop-blur">{pr.place}</span>
                     </div>
-                  </div>
-                  <h2 className="t-h3 mt-6">{pr.name}</h2>
+                  </Link>
+                  <h2 className="t-h3 mt-6">
+                    <Link href={`/${locale}/projects/${projectSlugs[i]}`} className="transition-colors hover:text-amber">
+                      {pr.name}
+                    </Link>
+                  </h2>
                   <p className="mt-3 max-w-xl text-lg text-bone/75">{pr.body}</p>
+                  <Link href={`/${locale}/projects/${projectSlugs[i]}`} className="mt-4 inline-flex items-center gap-2 font-semibold text-amber hover:text-bone">
+                    {t.projects.read}
+                    <span aria-hidden className="rtl:rotate-180">→</span>
+                  </Link>
                   <p className="mt-5 text-sm text-galv">{p.projectsPage.services}</p>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {(projectServices[i] ?? []).map((slug) => (

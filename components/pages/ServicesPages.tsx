@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { isRender, projectServices, unsplash, type Dict, type Locale, type PagesDict } from "@/content";
+import { isRender, projectServices, projectSlugs, unsplash, type Dict, type Locale, type PagesDict } from "@/content";
 import { Reveal, SectionHead } from "../Page";
 import { ProjectCard } from "../Sections";
 import { RiseLines } from "../fx";
@@ -132,8 +132,8 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
           <div className="mx-auto max-w-[1440px]">
             <SectionHead id="svc-related" title={p.serviceDetail.projectsTitle} />
             <div className="mt-12 grid gap-5 md:grid-cols-2">
-              {related.slice(0, 2).map(({ pr }, i) => (
-                <ProjectCard key={pr.name} p={pr} i={i + 1} />
+              {related.slice(0, 2).map(({ pr, i: idx }, i) => (
+                <ProjectCard key={pr.name} p={pr} i={i + 1} href={`/${locale}/projects/${projectSlugs[idx]}`} read={t.projects.read} />
               ))}
             </div>
           </div>
