@@ -507,6 +507,24 @@ export function Clients({ t }: { t: Dict }) {
 }
 
 /* ---------- Tamimi group: sectors as a lit coupler grid ---------- */
+/* One photo per group sector, same order as t.tamimi.sectors in both languages */
+const SECTOR_IMAGES = [
+  "photo-1512917774080-9991f1c4c750", // Real estate
+  "photo-1513828583688-c52646db42da", // Energy
+  "photo-1486406146926-c627a92ad1ab", // Commercial
+  "photo-1441986300917-64674bd600d8", // Retail
+  "photo-1590283603385-17ffb3a7f29f", // Investments
+  "photo-1545324418-cc1a3fa10c00", // Housing
+  "photo-1555244162-803834f70033", // Catering
+  "photo-1621905251189-08b45d6a269e", // Facility management
+  "photo-1494412574643-ff11b0a5c1c3", // Logistics
+  "photo-1519494026892-80bbd2d6fd0d", // Medical
+  "photo-1503708928676-1cb796a0891e", // Infrastructure
+  "/images/highrise-scaffold.webp", // Construction (RGS)
+  "photo-1544197150-b99a580bb7a8", // Telecom & IT
+  "photo-1542838132-92c53300491e", // Food industry
+  "/images/offshore-night.webp", // Marine & offshore
+];
 export function Tamimi({ t }: { t: Dict }) {
   const [active, setActive] = useState<number | null>(null);
   const reduce = useReducedMotion();
@@ -542,16 +560,28 @@ export function Tamimi({ t }: { t: Dict }) {
               <motion.li
                 key={s}
                 onPointerEnter={() => setActive(i)}
-                className={`relative flex min-h-[84px] items-center gap-3 px-5 py-4 transition-colors ${isRgs ? "bg-amber text-black" : on ? "bg-steel-800" : "bg-black"}`}
+                className={`group relative flex min-h-[150px] items-end overflow-hidden px-5 py-4 lg:min-h-[180px] ${isRgs ? "text-black" : ""}`}
                 initial={reduce ? false : { opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.03 }}
               >
-                <span className={`h-2 w-2 shrink-0 rounded-full transition-colors ${isRgs ? "bg-black" : on ? "bg-amber" : "bg-steel-600"}`} aria-hidden />
-                <span className={`leading-tight ${isRgs ? "font-semibold" : on ? "text-bone" : "text-bone/70"}`}>
-                  {s}
-                  {isRgs && <span className="ms-2 font-display text-xl font-extrabold">RGS</span>}
+                <img
+                  src={unsplash(SECTOR_IMAGES[i] ?? SECTOR_IMAGES[0], 600)}
+                  alt=""
+                  loading="lazy"
+                  className={`absolute inset-0 h-full w-full object-cover transition-[transform,filter] duration-700 ease-out ${on ? "scale-105" : "scale-100"} ${isRgs || on ? "grayscale-0" : "grayscale-[60%]"}`}
+                />
+                <span
+                  className={`absolute inset-0 transition-opacity duration-500 ${isRgs ? "bg-gradient-to-t from-amber via-amber/85 to-amber/30" : "bg-gradient-to-t from-black via-black/70 to-black/25"} ${!isRgs && on ? "opacity-80" : "opacity-100"}`}
+                  aria-hidden
+                />
+                <span className="relative flex items-center gap-3">
+                  <span className={`h-2 w-2 shrink-0 rounded-full transition-colors ${isRgs ? "bg-black" : on ? "bg-amber" : "bg-bone/50"}`} aria-hidden />
+                  <span className={`leading-tight ${isRgs ? "font-semibold" : on ? "text-bone" : "text-bone/85"}`}>
+                    {s}
+                    {isRgs && <span className="ms-2 font-display text-xl font-extrabold">RGS</span>}
+                  </span>
                 </span>
               </motion.li>
             );
