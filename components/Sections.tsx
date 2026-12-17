@@ -458,10 +458,17 @@ export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
 }
 
 export function CertBadge({ c }: { c: Dict["safety"]["certs"][number] }) {
+  const iso = c.logo ? null : /^ISO (\d+)/.exec(c.name);
   return (
     <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-bone p-2">
       {c.logo ? (
         <img src={c.logo} alt={`${c.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+      ) : iso ? (
+        <span className="flex flex-col items-center leading-none text-black" dir="ltr" aria-hidden>
+          <span className="font-display text-sm font-extrabold tracking-[0.2em]">ISO</span>
+          <span className="mt-0.5 h-0.5 w-8 bg-amber" />
+          <span className="mt-1 font-display text-2xl font-extrabold">{iso[1]}</span>
+        </span>
       ) : (
         <span className="font-display text-xl font-extrabold text-black">{c.name}</span>
       )}

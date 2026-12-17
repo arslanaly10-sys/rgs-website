@@ -238,8 +238,8 @@ export const en = {
     ],
     certsTitle: "Certified for the Kingdom's most demanding sites",
     certs: [
-      { name: "ISO 9001", detail: "Quality management", logo: "/images/logo-iso.webp", placeholder: false },
-      { name: "ISO 45001", detail: "Occupational health & safety management", logo: "/images/logo-iso.webp", placeholder: false },
+      { name: "ISO 9001", detail: "Quality management", logo: "", placeholder: false },
+      { name: "ISO 45001", detail: "Occupational health & safety management", logo: "", placeholder: false },
       { name: "CISRS", detail: "Scaffolder training scheme", logo: "/images/logo-cisrs.webp", placeholder: false },
       { name: "ONSAC", detail: "Accredited training", logo: "", placeholder: false },
       { name: "Aramco GBS", detail: "Saudi Aramco General Bid Slate scaffolding contractor, no. 10046370", logo: "/images/logo-aramco.webp", placeholder: false },
