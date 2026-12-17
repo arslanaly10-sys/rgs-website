@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { projectServices, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
+import { isRender, projectServices, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
 import { Counter, Magnetic } from "../fx";
 import { Reveal, SectionHead } from "../Page";
 import { Quote } from "../Quote";
-import { SafetyTag, Tamimi } from "../Sections";
+import { CertBadge, SafetyTag, Tamimi } from "../Sections";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -141,7 +141,8 @@ export function SafetyPage({ t, p }: { t: Dict; p: PagesDict }) {
           <ul className="mt-8 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
             {t.safety.certs.map((c) => (
               <li key={c.name} className="bg-black p-7">
-                <p className="font-display text-3xl font-bold">
+                <CertBadge c={c} />
+                <p className="mt-6 font-display text-3xl font-bold">
                   {c.name}
                   {c.placeholder && <sup className="ms-1 text-base text-galv">*</sup>}
                 </p>
@@ -236,7 +237,7 @@ export function RentalPage({ p }: { p: PagesDict }) {
                     className={`group flex flex-col overflow-hidden rounded-md border transition-colors ${on ? "border-amber" : "border-steel-700"}`}
                   >
                     <div className="relative aspect-[4/3] overflow-hidden">
-                      <img src={unsplash(x.image, 700)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                      <img src={unsplash(x.image, 700)} alt="" loading="lazy" className={`h-full w-full transition-transform ${isRender(x.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-6" : "object-cover"} duration-700 group-hover:scale-105`} />
                       <span className="absolute start-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs backdrop-blur">{r.categories[x.cat]}</span>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
@@ -489,7 +490,7 @@ export function AboutPage({ t, p }: { t: Dict; p: PagesDict }) {
             </div>
           </div>
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-md">
-            <img src={unsplash("photo-1504307651254-35680f356dfd", 1200)} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={"/images/marine-vessel-scaffold.webp"} alt="" loading="lazy" className="h-full w-full object-cover" />
           </Reveal>
         </div>
       </section>

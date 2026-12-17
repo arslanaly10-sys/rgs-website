@@ -45,6 +45,7 @@ export const en = {
     note: "Figures with an asterisk are placeholders until RGS confirms them.",
   },
   intro: {
+    caption: "KARAN offshore platforms, Arabian Gulf. An RGS site after dark.",
     title: "Every structure starts with someone standing safely beside it.",
     body: [
       "We're Resa Gulf Scaffolding, RGS for short, based in Al Khobar. Our crews build the access that lets everyone else do their job: welders on offshore platforms, insulators on refinery pipe racks, glaziers on high-rise facades.",
@@ -63,7 +64,7 @@ export const en = {
         line: "Tube-and-fitting and system scaffold, designed for your site.",
         detail:
           "We survey, design, erect, inspect, modify and dismantle. Tube-and-fitting for complex industrial shapes, system scaffold for speed on repetitive structures. Every scaffold is drawn, built to standard and tagged before anyone climbs it.",
-        image: "photo-1531834685032-c34bf0d84c77",
+        image: "/images/tank-scaffold.webp",
       },
       {
         slug: "mast-climbers",
@@ -71,7 +72,7 @@ export const en = {
         line: "Powered platforms that rise with your facade.",
         detail:
           "Mast climbers carry people and materials along a building's face, so facade, glazing and finishing crews work at the right height all day. We supply, install, operate and maintain them.",
-        image: "photo-1565008447742-97f6f38c985c",
+        image: "/images/facade-mast-climber.webp",
       },
       {
         slug: "hoists",
@@ -87,7 +88,7 @@ export const en = {
         line: "Suspended access where you can't build from the ground.",
         detail:
           "Suspended cradles for facade cleaning, sealing and repair, and V-Deck suspended platforms for work beneath bridges, decks and offshore structures.",
-        image: "photo-1599707254554-027aeb4deacd",
+        image: "/images/suspended-deck-marine.webp",
       },
       {
         slug: "shoring",
@@ -111,7 +112,7 @@ export const en = {
         line: "Roofs, basements and wet areas, sealed for good.",
         detail:
           "Membrane and coating systems that protect roofs, basements, tanks and wet areas from Saudi summer heat and Gulf humidity.",
-        image: "photo-1541888946425-d81bb19240f5",
+        image: "/images/waterproofing.webp",
       },
       {
         slug: "rental",
@@ -119,7 +120,7 @@ export const en = {
         line: "Rent, lease or buy from one of the Kingdom's largest stocks.",
         detail:
           "Short-term rental, long-term lease or outright purchase, delivered to your site. Use our crews to build it, or your own.",
-        image: "photo-1587293852726-70cdb56c2866",
+        image: "/images/tube-stock.webp",
       },
       {
         slug: "training",
@@ -127,7 +128,7 @@ export const en = {
         line: "Teaching people to work safely at height.",
         detail:
           "Scaffolder training and safety courses, from first-day inductions to advanced inspection, so your teams and ours share one safety standard.",
-        image: "photo-1621905251189-08b45d6a269e",
+        image: "/images/scaffold-tower-crew.webp",
       },
     ],
   },
@@ -168,21 +169,21 @@ export const en = {
         sector: "Offshore",
         place: "Arabian Gulf",
         body: "Scaffolding for Saudi Aramco's offshore gas platforms, where every tube travels by boat and every shift depends on the sea.",
-        image: "photo-1516937941344-00b4e0337589",
+        image: "/images/offshore-night.webp",
       },
       {
         name: "Sadara Chemical Complex",
         sector: "Petrochemical",
         place: "Jubail",
         body: "Industrial access inside one of the world's largest integrated chemical facilities.",
-        image: "photo-1513828583688-c52646db42da",
+        image: "/images/tank-yard.webp",
       },
       {
         name: "Al Bargash facade works",
         sector: "High-rise",
         place: "Al Khobar",
         body: "Mast climbing platforms that carried facade and finishing crews up an Al Khobar tower.",
-        image: "photo-1429497419816-9ca5cfb4571a",
+        image: "/images/facade-mast-climber.webp",
       },
       {
         name: "Safaniyah offshore platform",
@@ -196,14 +197,14 @@ export const en = {
         sector: "Marine",
         place: "Eastern Province",
         body: "Corrosion-resistant access systems built for salt, spray and coastal wind.",
-        image: "photo-1504307651254-35680f356dfd",
+        image: "/images/suspended-deck-marine.webp",
       },
       {
         name: "Cinema Sphere Max 3D",
         sector: "Entertainment",
         place: "Location to confirm",
         body: "Access for the build of one of Saudi Arabia's most advanced cinema facilities.",
-        image: "photo-1599707254554-027aeb4deacd",
+        image: "/images/highrise-scaffold.webp",
       },
     ],
   },
@@ -231,15 +232,19 @@ export const en = {
     ],
     certsTitle: "Certified for the Kingdom's most demanding sites",
     certs: [
-      { name: "ISO management systems", detail: "Quality, environment, health & safety", placeholder: true },
-      { name: "CISRS", detail: "Scaffolder training scheme", placeholder: false },
-      { name: "ONSAC", detail: "Accredited training", placeholder: false },
-      { name: "Saudi Aramco", detail: "Approved contractor", placeholder: true },
+      { name: "ISO 9000", detail: "Quality management", logo: "/images/logo-iso.webp", placeholder: false },
+      { name: "OHSAS 18001", detail: "Health & safety management", logo: "/images/logo-ohsas.webp", placeholder: false },
+      { name: "CISRS", detail: "Scaffolder training scheme", logo: "/images/logo-cisrs.webp", placeholder: false },
+      { name: "ONSAC", detail: "Accredited training", logo: "", placeholder: false },
     ],
   },
   clients: {
     title: "Trusted on sites that can't afford mistakes",
     names: ["Saudi Aramco", "Sadara Chemical Company", "Tamimi Group", "Qiddiya", "Al Bargash"],
+    logos: [
+      { name: "Saudi Aramco", src: "/images/logo-aramco.webp" },
+      { name: "Tamimi Group", src: "/images/logo-tamimi.webp" },
+    ],
   },
   tamimi: {
     title: "Part of Tamimi Holdings",

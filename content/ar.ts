@@ -49,6 +49,7 @@ export const ar: Dict = {
     note: "الأرقام المعلّمة بنجمة أرقام مؤقتة حتى تؤكدها RGS.",
   },
   intro: {
+    caption: "منصات كران البحرية، الخليج العربي. موقع من مواقع RGS بعد حلول الظلام.",
     title: "كل منشأة تبدأ بإنسان يقف بجانبها بأمان.",
     body: [
       "نحن ريسا الخليج للسقالات، أو RGS، ومقرنا الخبر. فرقنا تبني الوصول الذي يتيح للآخرين إنجاز أعمالهم: اللحّامون على المنصات البحرية، وفنيو العزل على خطوط أنابيب المصافي، وفنيو الزجاج على واجهات الأبراج.",
@@ -206,15 +207,16 @@ export const ar: Dict = {
     ],
     certsTitle: "معتمدون لأكثر مواقع المملكة تطلباً",
     certs: [
-      { name: "أنظمة إدارة ISO", detail: "الجودة والبيئة والصحة والسلامة", placeholder: true },
-      { name: "CISRS", detail: "برنامج تدريب فنيي السقالات", placeholder: false },
-      { name: "ONSAC", detail: "تدريب معتمد", placeholder: false },
-      { name: "أرامكو السعودية", detail: "مقاول معتمد", placeholder: true },
+      { name: "ISO 9000", detail: "إدارة الجودة", logo: "/images/logo-iso.webp", placeholder: false },
+      { name: "OHSAS 18001", detail: "إدارة الصحة والسلامة", logo: "/images/logo-ohsas.webp", placeholder: false },
+      { name: "CISRS", detail: "برنامج تدريب فنيي السقالات", logo: "/images/logo-cisrs.webp", placeholder: false },
+      { name: "ONSAC", detail: "تدريب معتمد", logo: "", placeholder: false },
     ],
   },
   clients: {
     title: "موثوقون في مواقع لا تحتمل الأخطاء",
     names: ["أرامكو السعودية", "صدارة للكيميائيات", "مجموعة التميمي", "القدية", "البرقاش"],
+    logos: en.clients.logos,
   },
   tamimi: {
     title: "جزء من التميمي القابضة",

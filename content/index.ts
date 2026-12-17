@@ -12,8 +12,10 @@ export function getDict(locale: Locale): Dict {
   return locale === "ar" ? ar : en;
 }
 
+/* Local RGS photos start with "/", anything else is an Unsplash photo id */
 export const unsplash = (id: string, w = 1200) =>
-  `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+  id.startsWith("/") ? id : `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+export const isRender = (src: string) => src.includes("/render-");
 
 export const WHATSAPP = "966507249944";
 export const PHONE = "920016980";

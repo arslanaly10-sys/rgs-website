@@ -48,7 +48,8 @@ Next.js 16 (App Router, static), Tailwind CSS 4, Motion, Lenis smooth scroll. Fo
 - Wording of the Tamimi Holdings relationship.
 - Cinema Sphere Max 3D location.
 - Client names shown in the marquee.
-- Stock photos from Unsplash should be replaced with real RGS project photos.
+- Photos: `public/images/` holds RGS's own photos, product renders and certification/client logos, taken from rgsksa.com and converted to WebP. Most are only 848px wide, so full-width heroes still use Unsplash stock (hotlinked through `unsplash()` in `content/index.ts`). Replace those with a new high-resolution RGS shoot.
+- Client logos (Saudi Aramco, Tamimi Group) and certification logos need written permission or confirmation before launch.
 - Arabic copy should get a native copywriter review.
 - Safety page record (man-hours, inspections, certified scaffolders) and office hours are placeholders, marked with *.
 - Open roles on the careers page are examples until a real job board is connected. Applications go to info@rgsksa.com.

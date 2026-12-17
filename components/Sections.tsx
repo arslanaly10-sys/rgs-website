@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { unsplash, type Dict, type Locale } from "@/content";
+import { isRender, unsplash, type Dict, type Locale } from "@/content";
 import { Counter, Magnetic, RiseLines } from "./fx";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -35,6 +35,8 @@ export function Intro({ t }: { t: Dict }) {
         </dl>
         <p className="mt-4 text-xs text-steel-400">{t.stats.note}</p>
 
+        <IntroPhoto caption={t.intro.caption} />
+
         <div className="mt-24 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
           <h2 id="intro-title" className="t-h2">
             <RiseLines lines={[t.intro.title]} inViewOnly />
@@ -47,6 +49,33 @@ export function Intro({ t }: { t: Dict }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function IntroPhoto({ caption }: { caption: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-12%", "12%"]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], reduce ? [1, 1] : [1.15, 1]);
+  return (
+    <motion.figure
+      ref={ref}
+      className="relative mt-20 overflow-hidden rounded-md"
+      initial={reduce ? false : { clipPath: "inset(10% 8% 10% 8% round 16px)" }}
+      whileInView={{ clipPath: "inset(0% 0% 0% 0% round 6px)" }}
+      viewport={{ once: true, margin: "-15%" }}
+      transition={{ duration: 1.4, ease }}
+    >
+      <div className="relative aspect-[4/3] sm:aspect-[21/9]">
+        <motion.img src="/images/offshore-night.webp" alt={caption} loading="lazy" className="absolute inset-0 h-[124%] w-full -translate-y-[12%] object-cover" style={{ y, scale }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+      </div>
+      <figcaption className="absolute bottom-5 start-5 flex items-center gap-3 text-sm text-bone/85 sm:bottom-7 sm:start-7">
+        <span className="h-2.5 w-2.5 rounded-full bg-amber" aria-hidden />
+        {caption}
+      </figcaption>
+    </motion.figure>
   );
 }
 
@@ -95,7 +124,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
                   key={s.slug}
                   src={unsplash(s.image, 640)}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className={`absolute inset-0 h-full w-full ${isRender(s.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-4" : "object-cover"}`}
                   animate={{ opacity: hover === i ? 1 : 0, scale: hover === i ? 1 : 1.15 }}
                   transition={{ duration: 0.5, ease }}
                 />
@@ -141,7 +170,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
                           <motion.img
                             src={unsplash(s.image, 1000)}
                             alt=""
-                            className="h-full w-full object-cover"
+                            className={`h-full w-full ${isRender(s.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-6" : "object-cover"}`}
                             initial={{ scale: 1.2 }}
                             animate={{ scale: 1 }}
                             transition={{ duration: 1.2, ease }}
@@ -178,6 +207,13 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
 }
 
 /* ---------- Process: a pinned ledger you travel along ---------- */
+const PROCESS_IMAGES = [
+  "photo-1626885930974-4b69aa21bbf9",
+  "/images/tube-stock.webp",
+  "photo-1531834685032-c34bf0d84c77",
+  "/images/scaffold-tower-crew.webp",
+  "/images/tank-scaffold.webp",
+];
 export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -195,6 +231,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
             {t.process.steps.map((s, i) => (
               <li key={s.name}>
                 <span className="font-display text-5xl text-amber">{i + 1}</span>
+                <img src={unsplash(PROCESS_IMAGES[i], 700)} alt="" loading="lazy" className="mt-4 aspect-[16/10] w-full rounded-md object-cover" />
                 <h3 className="t-h3 mt-3">{s.name}</h3>
                 <p className="mt-3 text-galv">{s.body}</p>
               </li>
@@ -212,7 +249,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
           <h2 id="process-title" className="t-h2">{t.process.title}</h2>
           <p className="t-lead mt-4 text-galv">{t.process.lead}</p>
         </div>
-        <div className="relative mt-16">
+        <div className="relative mt-10 [@media(min-height:860px)]:mt-14">
           {/* the ledger */}
           <div className="absolute inset-x-0 top-[34px] h-1.5 bg-steel-700" />
           <motion.div className="absolute inset-x-0 top-[34px] h-1.5 bg-amber" style={{ scaleX: line, transformOrigin: rtl ? "right" : "left" }} />
@@ -224,8 +261,11 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
                     {i + 1}
                   </span>
                 </div>
-                <h3 className="t-h3 mt-8">{s.name}</h3>
-                <p className="mt-4 max-w-sm text-lg leading-relaxed text-bone/70">{s.body}</p>
+                <div className="mt-6 aspect-[16/9] w-full max-w-md overflow-hidden rounded-md [@media(max-height:780px)]:hidden">
+                  <img src={unsplash(PROCESS_IMAGES[i], 800)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </div>
+                <h3 className="t-h3 mt-6">{s.name}</h3>
+                <p className="mt-3 max-w-sm text-lg leading-relaxed text-bone/70">{s.body}</p>
               </li>
             ))}
           </motion.ol>
@@ -383,18 +423,33 @@ export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
           <h3 className="t-h3 max-w-xl">{t.safety.certsTitle}</h3>
           <ul className="mt-10 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
             {t.safety.certs.map((c) => (
-              <li key={c.name} className="bg-steel-900 p-7">
-                <p className="font-display text-3xl font-bold">
-                  {c.name}
-                  {c.placeholder && <sup className="ms-1 text-base text-galv">*</sup>}
-                </p>
-                <p className="mt-2 text-galv">{c.detail}</p>
+              <li key={c.name} className="flex items-center gap-5 bg-steel-900 p-6">
+                <CertBadge c={c} />
+                <div>
+                  <p className="font-display text-2xl font-bold">
+                    {c.name}
+                    {c.placeholder && <sup className="ms-1 text-base text-galv">*</sup>}
+                  </p>
+                  <p className="mt-1 text-sm text-galv">{c.detail}</p>
+                </div>
               </li>
             ))}
           </ul>
         </div>
       </div>
     </section>
+  );
+}
+
+export function CertBadge({ c }: { c: Dict["safety"]["certs"][number] }) {
+  return (
+    <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-bone p-2">
+      {c.logo ? (
+        <img src={c.logo} alt={`${c.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+      ) : (
+        <span className="font-display text-xl font-extrabold text-black">{c.name}</span>
+      )}
+    </span>
   );
 }
 
@@ -413,6 +468,15 @@ export function Clients({ t }: { t: Dict }) {
               <li key={`${k}-${i}`} className="flex items-center whitespace-nowrap font-display text-5xl font-extrabold uppercase text-steel-400 sm:text-7xl">
                 <span className="px-10 transition-colors hover:text-bone">{n}</span>
                 <span className="h-3 w-3 rounded-full bg-amber" />
+                {i % t.clients.names.length === 1 && (
+                  <span className="ms-10 flex items-center gap-4">
+                    {t.clients.logos.map((l) => (
+                      <span key={l.name} className="flex h-20 items-center rounded-md bg-bone px-6">
+                        <img src={l.src} alt="" className="h-12 w-auto object-contain" />
+                      </span>
+                    ))}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -432,17 +496,30 @@ export function Tamimi({ t }: { t: Dict }) {
   const [active, setActive] = useState<number | null>(null);
   const reduce = useReducedMotion();
   return (
-    <section id="group" className="relative bg-black px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="group-title">
-      <div className="mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <h2 id="group-title" className="t-h2">
-            <RiseLines lines={[t.tamimi.title]} inViewOnly />
-          </h2>
-          <p className="t-lead mt-8 text-bone/75">{t.tamimi.body}</p>
-          <p className="mt-10 font-display text-[8rem] font-extrabold leading-none text-amber sm:text-[11rem]">15</p>
-          <p className="text-galv">{t.tamimi.sectorsLabel}</p>
+    <section id="group" className="relative overflow-hidden bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="group-title">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="relative overflow-hidden rounded-md">
+          <img src="/images/riyadh-skyline.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20 rtl:bg-gradient-to-l" />
+          <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.3fr_auto] lg:items-end lg:p-16">
+            <div>
+              <h2 id="group-title" className="t-h2">
+                <RiseLines lines={[t.tamimi.title]} inViewOnly />
+              </h2>
+              <p className="t-lead mt-6 text-bone/85">{t.tamimi.body}</p>
+            </div>
+            <div className="flex items-end gap-6">
+              <span className="flex h-28 w-28 items-center justify-center rounded-md bg-bone p-3">
+                <img src="/images/logo-tamimi.webp" alt="Tamimi Group logo" loading="lazy" className="max-h-full max-w-full object-contain" />
+              </span>
+              <p className="leading-none">
+                <span className="block font-display text-8xl font-extrabold text-amber">15</span>
+                <span className="text-sm text-bone/75">{t.tamimi.sectorsLabel}</span>
+              </p>
+            </div>
+          </div>
         </div>
-        <ul className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-md bg-steel-700 sm:grid-cols-3" onPointerLeave={() => setActive(null)}>
+        <ul className="mt-px grid grid-cols-2 gap-px overflow-hidden rounded-b-md bg-steel-700 sm:grid-cols-3 lg:grid-cols-5" onPointerLeave={() => setActive(null)}>
           {t.tamimi.sectors.map((s, i) => {
             const on = active === i;
             const isRgs = s === "Construction" || s === "الإنشاءات";
@@ -450,19 +527,16 @@ export function Tamimi({ t }: { t: Dict }) {
               <motion.li
                 key={s}
                 onPointerEnter={() => setActive(i)}
-                className={`relative flex min-h-[120px] flex-col justify-between p-5 sm:min-h-[140px] ${isRgs ? "bg-amber text-black" : "bg-black"}`}
+                className={`relative flex min-h-[84px] items-center gap-3 px-5 py-4 transition-colors ${isRgs ? "bg-amber text-black" : on ? "bg-steel-800" : "bg-black"}`}
                 initial={reduce ? false : { opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.04 }}
+                transition={{ delay: i * 0.03 }}
               >
-                <motion.span
-                  className={`h-2.5 w-2.5 rounded-full ${isRgs ? "bg-black" : "bg-steel-600"}`}
-                  animate={{ scale: on ? 1.8 : 1, backgroundColor: on && !isRgs ? "#ffb81c" : undefined }}
-                />
-                <span className={`text-lg leading-tight ${isRgs ? "font-semibold" : on ? "text-bone" : "text-bone/70"}`}>
+                <span className={`h-2 w-2 shrink-0 rounded-full transition-colors ${isRgs ? "bg-black" : on ? "bg-amber" : "bg-steel-600"}`} aria-hidden />
+                <span className={`leading-tight ${isRgs ? "font-semibold" : on ? "text-bone" : "text-bone/70"}`}>
                   {s}
-                  {isRgs && <span className="mt-1 block font-display text-3xl font-extrabold">RGS</span>}
+                  {isRgs && <span className="ms-2 font-display text-xl font-extrabold">RGS</span>}
                 </span>
               </motion.li>
             );

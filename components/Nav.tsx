@@ -44,7 +44,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         {t.skip}
       </a>
       <motion.header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open ? "bg-black/75 backdrop-blur-xl" : ""}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open ? "bg-black/80 backdrop-blur-xl" : "bg-gradient-to-b from-black/85 via-black/50 to-transparent"}`}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       >

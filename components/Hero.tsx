@@ -108,13 +108,13 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
     <section ref={ref} className="relative" style={{ height: reduce ? "100svh" : "340svh" }} aria-labelledby="hero-title">
       <div className="sticky top-0 flex h-svh items-end overflow-hidden bg-elevation grain">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black via-black/60 to-transparent lg:hidden" />
-        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] gap-10 px-5 pb-12 pt-28 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:pb-16">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] gap-10 px-5 pb-10 pt-28 sm:px-8 [@media(max-height:760px)]:pb-6 [@media(max-height:760px)]:pt-24 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:pb-16">
           <motion.div style={{ y: textY }} className="relative z-10">
-            <h1 id="hero-title" className="t-mega" style={{ fontSize: "clamp(3rem, min(7.4vw, 12.5svh), 8.5rem)" }}>
+            <h1 id="hero-title" className="t-mega" style={{ fontSize: "clamp(2.6rem, min(7vw, 10.5svh), 8.5rem)" }}>
               <RiseLines lines={t.hero.title} play={ready} />
             </h1>
             <motion.p
-              className="t-lead mt-7 text-bone/80"
+              className="t-lead mt-7 text-bone/80 [@media(max-height:760px)]:mt-4"
               initial={reduce ? false : { opacity: 0, y: 16 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ delay: reduce ? 0 : 0.4, duration: 0.8 }}
@@ -122,7 +122,7 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
               {t.hero.lead}
             </motion.p>
             <motion.div
-              className="mt-9 flex flex-wrap items-center gap-4"
+              className="mt-9 flex flex-wrap items-center gap-4 [@media(max-height:760px)]:mt-5"
               initial={reduce ? false : { opacity: 0 }}
               animate={ready ? { opacity: 1 } : undefined}
               transition={{ delay: reduce ? 0 : 0.6 }}
@@ -137,7 +137,7 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
               </Link>
             </motion.div>
 
-            <ol className="mt-12 hidden gap-2 sm:flex" aria-label="Build progress">
+            <ol className="mt-12 hidden gap-2 sm:flex [@media(max-height:820px)]:!hidden" aria-label="Build progress">
               {t.hero.steps.map((s, i) => (
                 <li key={s} className="flex items-center gap-2 text-sm">
                   <span

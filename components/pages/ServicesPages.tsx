@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { projectServices, unsplash, type Dict, type Locale, type PagesDict } from "@/content";
+import { isRender, projectServices, unsplash, type Dict, type Locale, type PagesDict } from "@/content";
 import { Reveal, SectionHead } from "../Page";
 import { ProjectCard } from "../Sections";
 import { RiseLines } from "../fx";
@@ -31,7 +31,7 @@ export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale:
                         <span className="mt-3 block max-w-xl text-lg text-galv">{s.line}</span>
                       </span>
                       <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-md sm:w-64 sm:[clip-path:inset(0_0_0_100%)] sm:transition-[clip-path] sm:duration-700 sm:ease-[var(--ease-out-expo)] sm:group-hover:[clip-path:inset(0_0_0_0%)] sm:group-focus-visible:[clip-path:inset(0_0_0_0%)] rtl:sm:[clip-path:inset(0_100%_0_0)]">
-                        <img src={unsplash(s.image, 600)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <img src={unsplash(s.image, 600)} alt="" loading="lazy" className={`h-full w-full ${isRender(s.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-4" : "object-cover"} transition-transform duration-700 group-hover:scale-105`} />
                       </span>
                     </Link>
                   </li>
