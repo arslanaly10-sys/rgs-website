@@ -37,6 +37,10 @@ export default async function RootLayout({ children, params }: { children: React
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${shoulders.variable} ${instrument.variable} ${plexArabic.variable}`}>
       <body className="min-h-screen overflow-x-clip bg-black">
+        <noscript>
+          {/* Without JavaScript, show every animated element in its finished state */}
+          <style>{`[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important}[style*="transform"]{transform:none!important}[style*="clip-path"]{clip-path:none!important}`}</style>
+        </noscript>
         <Shell t={getDict(lang)} locale={lang}>
           {children}
         </Shell>

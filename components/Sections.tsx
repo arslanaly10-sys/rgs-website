@@ -25,7 +25,7 @@ export function Intro({ t }: { t: Dict }) {
           {t.stats.items.map((s) => (
             <div key={s.label} className="flex flex-col border-s border-steel-700 ps-5">
               <dt className="order-2 mt-2 text-sm text-galv">{s.label}</dt>
-              <dd className="font-display text-6xl font-extrabold text-bone sm:text-7xl">
+              <dd className="font-display text-[2.1rem] font-extrabold leading-none text-bone sm:text-6xl lg:text-7xl">
                 <Counter to={s.value} />
                 <span className="text-amber">{s.suffix}</span>
                 <sup className="ms-1 align-super text-base text-galv">*</sup>
@@ -33,7 +33,7 @@ export function Intro({ t }: { t: Dict }) {
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-xs text-steel-400">{t.stats.note}</p>
+        <p className="mt-4 text-xs text-galv">{t.stats.note}</p>
 
         <IntroPhoto caption={t.intro.caption} />
 
@@ -285,7 +285,7 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
   return (
     <motion.article
       ref={ref}
-      className={`group ${wide ? "md:col-span-2" : ""}`}
+      className={`group relative ${wide ? "md:col-span-2" : ""}`}
       initial={reduce ? false : { clipPath: "inset(18% 0 0 0)", opacity: 0 }}
       whileInView={{ clipPath: "inset(0% 0 0 0)", opacity: 1 }}
       viewport={{ once: true, margin: "-10%" }}
@@ -299,13 +299,15 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
           className="absolute inset-0 h-[116%] w-full -translate-y-[8%] object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-105"
           style={{ y: imgY }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+        <div className="absolute inset-0 hidden bg-gradient-to-t from-black/90 via-black/30 to-transparent sm:block" />
         {href && <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0" />}
-        <div className="absolute start-5 top-5 flex gap-2 text-xs">
+        <div className="absolute start-4 top-4 flex flex-wrap gap-2 text-xs sm:start-5 sm:top-5">
           <span className="rounded-full bg-amber px-3 py-1 font-semibold text-black">{p.sector}</span>
-          <span className="rounded-full bg-black/60 px-3 py-1 text-bone backdrop-blur">{p.place}</span>
+          <span className="rounded-full bg-black/70 px-3 py-1 text-bone backdrop-blur">{p.place}</span>
         </div>
-        <div className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7">
+      </div>
+      {/* Phones: text sits under the photo. From sm up it lies over the photo's dark foot. */}
+      <div className="pointer-events-none mt-5 sm:absolute sm:inset-x-7 sm:bottom-7 sm:mt-0 [&_a]:pointer-events-auto">
           <h3 className="t-h3 max-w-2xl">
             {href ? (
               <Link href={href} className="relative z-10 transition-colors hover:text-amber">
@@ -324,7 +326,6 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
             </span>
           )}
-        </div>
       </div>
     </motion.article>
   );
@@ -546,8 +547,8 @@ export function Tamimi({ t }: { t: Dict }) {
                 <img src="/images/logo-tamimi.webp" alt="Tamimi Group logo" loading="lazy" className="max-h-full max-w-full object-contain" />
               </span>
               <p className="leading-none">
-                <span className="block font-display text-8xl font-extrabold text-amber">15</span>
-                <span className="text-sm text-bone/75">{t.tamimi.sectorsLabel}</span>
+                <span className="block font-display text-7xl font-extrabold text-amber">15</span>
+                <span className="text-sm text-bone">{t.tamimi.sectorsLabel}</span>
               </p>
             </div>
           </div>
@@ -600,11 +601,11 @@ export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
   const scale = useTransform(scrollYProgress, [0, 0.5], reduce ? [1, 1] : [0.82, 1]);
   const radius = useTransform(scrollYProgress, [0, 0.5], reduce ? [6, 6] : [48, 6]);
   return (
-    <section id="careers" ref={ref} className="bg-black px-3 py-10 sm:px-5" aria-labelledby="careers-title">
+    <section id="careers" ref={ref} className="bg-black py-10 sm:px-5" aria-labelledby="careers-title">
       <motion.div className="relative mx-auto max-w-[1600px] overflow-hidden" style={{ scale, borderRadius: radius }}>
         <img src={unsplash("photo-1541888946425-d81bb19240f5", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-black/70" />
-        <div className="relative grid gap-12 px-6 py-24 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-32">
+        <div className="relative grid gap-12 px-5 py-24 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-32">
           <div>
             <h2 id="careers-title" className="t-h2">
               <RiseLines lines={[t.careers.title]} inViewOnly />
@@ -625,7 +626,7 @@ export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
             <blockquote lang="en" className="font-display text-3xl font-bold leading-tight sm:text-4xl">
               “{t.careers.quote}”
             </blockquote>
-            <figcaption className="mt-5 text-sm text-galv">
+            <figcaption className="mt-5 text-sm text-bone/85">
               <span className="text-bone">{t.careers.who}</span>, {t.careers.role}
             </figcaption>
           </figure>

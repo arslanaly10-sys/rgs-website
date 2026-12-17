@@ -55,7 +55,7 @@ export const en = {
   services: {
     title: "Access for every kind of job.",
     lead: "One partner, from the first ledger going up to the last tube coming down.",
-    more: "Learn more",
+    more: "See the service",
     ask: "Ask about this service",
     items: [
       {

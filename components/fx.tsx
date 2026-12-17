@@ -196,7 +196,13 @@ export function Counter({ to, className }: { to: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-15% 0px" });
   const reduce = useReducedMotion();
-  const [v, setV] = useState(reduce ? to : 0);
+  // Render the real figure on the server (search engines, no-JS); reset to 0 only once
+  // hydrated and only while the number is still below the fold, so the count-up still plays.
+  const [v, setV] = useState(to);
+  useEffect(() => {
+    const el = ref.current;
+    if (!reduce && el && el.getBoundingClientRect().top > window.innerHeight) setV(0);
+  }, [reduce]);
   useEffect(() => {
     if (!inView || reduce) return;
     const c = animate(0, to, { duration: 1.8, ease: [0.16, 1, 0.3, 1], onUpdate: (n) => setV(Math.round(n)) });
@@ -232,7 +238,7 @@ export function RiseLines({
   return (
     <span ref={ref} className={className}>
       {lines.map((l, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.06em]">
+        <span key={i} className="-mt-[0.12em] block overflow-hidden pb-[0.06em] pt-[0.12em]">
           <motion.span
             className={`block ${lineClassName ?? ""}`}
             initial={reduce ? false : { y: "105%" }}

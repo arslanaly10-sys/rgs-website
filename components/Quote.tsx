@@ -290,23 +290,23 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
             {t.footer.address.map((l) => (
               <p key={l}>{l}</p>
             ))}
-            <div className="mt-4 space-y-1" dir="ltr">
+            <div className="mt-3" dir="ltr">
               {t.footer.phones.map((p) => (
-                <a key={p} href={`tel:${p.replace(/\s/g, "")}`} className="block w-fit hover:text-amber rtl:ms-auto">
+                <a key={p} href={`tel:${p.replace(/\s/g, "")}`} className="flex min-h-11 w-fit items-center hover:text-amber rtl:ms-auto sm:min-h-8">
                   {p}
                 </a>
               ))}
-              <a href="mailto:info@rgsksa.com" className="block w-fit hover:text-amber rtl:ms-auto">
+              <a href="mailto:info@rgsksa.com" className="flex min-h-11 w-fit items-center hover:text-amber rtl:ms-auto sm:min-h-8">
                 info@rgsksa.com
               </a>
             </div>
           </address>
           <nav aria-label={t.footer.explore}>
             <p className="mb-3 text-sm text-galv">{t.footer.explore}</p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+            <ul className="grid grid-cols-2 gap-x-6">
               {links.map(([h, l]) => (
                 <li key={h}>
-                  <Link href={h} className="text-bone/75 hover:text-amber">
+                  <Link href={h} className="flex min-h-11 items-center text-bone/75 hover:text-amber sm:min-h-8">
                     {l}
                   </Link>
                 </li>
@@ -315,10 +315,10 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
           </nav>
           <div>
             <p className="mb-3 text-sm text-galv">{t.footer.follow}</p>
-            <ul className="space-y-1">
+            <ul>
               {social.map(([n, h]) => (
                 <li key={n}>
-                  <a href={h} target="_blank" rel="noopener noreferrer" className="text-bone/75 hover:text-amber">
+                  <a href={h} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center text-bone/75 hover:text-amber sm:min-h-8">
                     {n}
                   </a>
                 </li>
@@ -332,7 +332,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
         </div>
         <div className="flex flex-col gap-4 border-t border-steel-700 py-8 text-sm text-galv sm:flex-row sm:items-center sm:justify-between">
           <p>{t.footer.rights}</p>
-          <div className="flex gap-6">
+          <div className="flex gap-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
             <a href="https://www.rgsksa.com/privacy" className="hover:text-bone">{t.footer.privacy}</a>
             <a href="https://www.rgsksa.com/terms" className="hover:text-bone">{t.footer.terms}</a>
             <a href="#main" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); document.getElementById("main")?.focus(); }} className="hover:text-amber">{t.footer.top}</a>
