@@ -2,24 +2,37 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
-/*
-  RGS monogram: every stroke is a scaffold tube on a 6-lift grid.
-  R: a standard, two ledgers, a transom and its leg is a diagonal brace.
-  G and S: ledgers and standards only. Amber dots are couplers.
-*/
-import { COUPLERS, TUBES } from "./logo-geometry";
+import { useId } from "react";
+import {
+  COUPLERS,
+  TUBES,
+  WORD_BRACES,
+  WORD_LETTERS,
+  WORD_RAIL,
+  WORD_SLANTS,
+  WORD_STROKE,
+  WORD_VIEWBOX,
+} from "./logo-geometry";
 export { COUPLERS, TUBES };
 
 type Props = {
   className?: string;
+  /** Letter colour */
   tube?: string;
+  /** Rail (accent) colour */
   coupler?: string;
   animate?: boolean;
   delay?: number;
+  /** Show the amber top rail */
   showCouplers?: boolean;
   title?: string;
 };
 
+/*
+  RGS wordmark: heavy geometric letters under an amber guardrail.
+  The R's spine carries three punched-out brace triangles, the pattern of a braced scaffold bay.
+  Prop names are kept from the first monogram so every placement updates at once.
+*/
 export function Monogram({
   className,
   tube = "var(--color-bone)",
@@ -31,38 +44,55 @@ export function Monogram({
 }: Props) {
   const reduce = useReducedMotion();
   const run = animate && !reduce;
+  const mask = `rgs-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="-6 -6 134 72" className={className} role="img" aria-label={title}>
-      <title>{title}</title>
-      {TUBES.map(([x1, y1, x2, y2], i) => (
-        <motion.line
-          key={i}
-          x1={x1}
-          y1={y1}
-          x2={x2}
-          y2={y2}
-          stroke={tube}
-          strokeWidth={7.5}
-          strokeLinecap="round"
-          initial={run ? { pathLength: 0, opacity: 0 } : false}
-          animate={run ? { pathLength: 1, opacity: 1 } : undefined}
-          transition={{ duration: 0.45, delay: delay + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-        />
-      ))}
-      {showCouplers &&
-        COUPLERS.map(([cx, cy], i) => (
-          <motion.circle
-            key={i}
-            cx={cx}
-            cy={cy}
-            r={4.6}
-            fill={coupler}
-            initial={run ? { scale: 0 } : false}
-            animate={run ? { scale: 1 } : undefined}
-            style={{ transformOrigin: `${cx}px ${cy}px`, transformBox: "view-box" }}
-            transition={{ type: "spring", stiffness: 500, damping: 18, delay: delay + 0.75 + i * 0.03 }}
-          />
+    <svg viewBox={WORD_VIEWBOX} className={className} role={title ? "img" : undefined} aria-label={title || undefined} aria-hidden={title ? undefined : true}>
+      {title && <title>{title}</title>}
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="120">
+          <rect x="0" y="24" width="300" height="80" fill="#fff" />
+          <path d={WORD_BRACES} fill="#000" />
+          <path d={WORD_SLANTS} fill="#000" />
+        </mask>
+      </defs>
+      <g mask={`url(#${mask})`} fill="none" stroke={tube} strokeWidth={WORD_STROKE}>
+        {WORD_LETTERS.map((l, i) => (
+          <motion.g
+            key={l.id}
+            initial={run ? { opacity: 0, y: 14 } : false}
+            animate={run ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.6, delay: delay + 0.15 + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {l.d.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </motion.g>
         ))}
+      </g>
+      {showCouplers && (
+        <motion.path
+          d={WORD_RAIL}
+          fill={coupler}
+          initial={run ? { scaleX: 0 } : false}
+          animate={run ? { scaleX: 1 } : undefined}
+          style={{ transformOrigin: "10px 12px", transformBox: "view-box" }}
+          transition={{ duration: 0.8, delay: delay + 0.55, ease: [0.65, 0, 0.35, 1] }}
+        />
+      )}
+    </svg>
+  );
+}
+
+/* Earlier concept: the scaffold-grid monogram, kept for the brand page */
+export function GridMonogram({ className, tube = "var(--color-bone)", coupler = "var(--color-amber)" }: Props) {
+  return (
+    <svg viewBox="-6 -6 134 72" className={className} aria-hidden>
+      {TUBES.map(([x1, y1, x2, y2], i) => (
+        <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={tube} strokeWidth={7.5} strokeLinecap="round" />
+      ))}
+      {COUPLERS.map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r={4.6} fill={coupler} />
+      ))}
     </svg>
   );
 }
@@ -71,7 +101,7 @@ export function Monogram({
 export function Lockup({ name, className }: { name: string; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className ?? ""}`}>
-      <Monogram className="h-7 w-auto" />
+      <Monogram className="h-8 w-auto" />
       <span className="hidden border-s border-steel-600 ps-3 text-[0.7rem] leading-tight text-galv sm:block">
         {name}
       </span>
