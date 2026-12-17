@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
-import { unsplash, type Locale, type PagesDict } from "@/content";
-import { Magnetic, RiseLines } from "./fx";
-import { Monogram } from "./Logo";
+import { PHONE, WHATSAPP, unsplash, type Locale, type PagesDict } from "@/content";
+import { RiseLines } from "./fx";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -111,28 +110,69 @@ export function SectionHead({ title, lead, id }: { title: string; lead?: string;
   );
 }
 
-/* Amber closing band on every inner page */
+/* Closing call to action on every inner page.
+   After cta.gallery: a mosaic of RGS's own site photos (Thenavia) under one centred card
+   that offers a path per audience (Lockerland): quote, rental, WhatsApp. */
+const CTA_MOSAIC = [
+  "/images/offshore-night.webp",
+  "/images/tank-scaffold.webp",
+  "/images/facade-mast-climber.webp",
+  "/images/scaffold-tower-crew.webp",
+  "/images/marine-vessel-scaffold.webp",
+  "/images/tube-stock.webp",
+  "/images/highrise-scaffold.webp",
+  "/images/suspended-deck-marine.webp",
+  "/images/tank-yard.webp",
+  "/images/waterproofing.webp",
+  "/images/riyadh-skyline.webp",
+];
+
 export function CtaBand({ p, locale }: { p: PagesDict; locale: Locale }) {
+  const c = p.common.cta;
+  const paths = [
+    { href: `/${locale}/contact`, label: c.button, line: c.quoteLine, primary: true, external: false },
+    { href: `/${locale}/rental`, label: c.rent, line: c.rentLine, primary: false, external: false },
+    { href: `https://wa.me/${WHATSAPP}`, label: c.wa, line: c.waLine, primary: false, external: true },
+  ];
   return (
-    <section className="relative overflow-hidden bg-amber px-5 py-24 text-black sm:px-8 lg:py-32" aria-labelledby="cta-title">
-      <Monogram className="pointer-events-none absolute -bottom-16 -end-10 w-[640px] max-w-[90vw] opacity-[0.12]" tube="#000" coupler="#000" showCouplers title="" />
-      <div className="relative mx-auto flex max-w-[1440px] flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h2 id="cta-title" className="t-mega max-w-[12ch]">
-            {p.common.cta.title}
-          </h2>
-          <p className="t-lead mt-6 text-black/75">{p.common.cta.body}</p>
-        </div>
-        <div className="flex flex-col items-start gap-4">
-          <Magnetic>
-            <Link href={`/${locale}/contact`} className="inline-flex h-16 items-center rounded-full bg-black px-10 text-lg font-semibold text-bone transition-colors hover:bg-steel-700">
-              {p.common.cta.button}
-            </Link>
-          </Magnetic>
-          <a href="tel:920016980" className="text-black/80 underline underline-offset-4 hover:text-black" dir="auto">
-            {p.common.cta.call}
-          </a>
-        </div>
+    <section className="relative isolate overflow-hidden bg-black px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="cta-title">
+      <div className="absolute inset-0 -z-10 grid grid-cols-3 gap-1 lg:grid-cols-6" aria-hidden>
+        {CTA_MOSAIC.map((src, i) => (
+          <div key={src} className={`overflow-hidden ${i === 0 ? "col-span-2" : ""}`}>
+            <img src={src} alt="" loading="lazy" className="h-full w-full object-cover grayscale-[35%]" />
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-0 -z-10 bg-black/35 [background-image:radial-gradient(ellipse_at_center,rgba(0,0,0,0.45),rgba(0,0,0,0.8))]" aria-hidden />
+
+      <div className="mx-auto max-w-3xl rounded-2xl bg-amber p-7 text-black shadow-2xl shadow-black/60 sm:p-10 lg:p-12">
+        <h2 id="cta-title" className="t-h2 max-w-[14ch]">
+          {c.title}
+        </h2>
+        <p className="t-lead mt-5 max-w-xl text-black/80">{c.body}</p>
+        <p className="mt-9 text-sm font-semibold text-black/70">{c.paths}</p>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+          {paths.map((x) => (
+            <li key={x.href}>
+              <a
+                href={x.href}
+                {...(x.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className={`group flex h-full flex-col justify-between gap-6 rounded-xl p-5 transition-[transform,background-color] duration-300 hover:-translate-y-0.5 ${
+                  x.primary ? "bg-black text-bone hover:bg-steel-800" : "bg-black/10 text-black ring-1 ring-black/15 hover:bg-black/15"
+                }`}
+              >
+                <span className="text-sm leading-snug opacity-80">{x.line}</span>
+                <span className="flex items-center justify-between gap-3 text-lg font-semibold leading-tight">
+                  {x.label}
+                  <span aria-hidden className={`transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 ${x.primary ? "text-amber" : ""}`}>→</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={`tel:${PHONE}`} className="mt-7 inline-flex min-h-11 items-center text-black/80 underline underline-offset-4 hover:text-black" dir="auto">
+          {c.call}
+        </a>
       </div>
     </section>
   );
