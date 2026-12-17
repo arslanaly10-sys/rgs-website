@@ -133,7 +133,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
               {t.nav.lang}
             </Link>
             <span className="hidden sm:block">
-              <Magnetic strength={0.25}>
+              <Magnetic strength={0.15}>
                 <Link href={`/${locale}/contact`} className="inline-flex h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone">
                   {t.nav.quote}
                 </Link>

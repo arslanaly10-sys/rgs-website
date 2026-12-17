@@ -41,7 +41,8 @@ export function Monogram({
   delay = 0,
   showCouplers = true,
   title = "RGS",
-}: Props) {
+  pace = 1,
+}: Props & { pace?: number }) {
   const reduce = useReducedMotion();
   const run = animate && !reduce;
   const mask = `rgs-${useId().replace(/:/g, "")}`;
@@ -61,7 +62,7 @@ export function Monogram({
             key={l.id}
             initial={run ? { opacity: 0, y: 14 } : false}
             animate={run ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.6, delay: delay + 0.15 + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.6 * pace, delay: delay + (0.15 + i * 0.1) * pace, ease: [0.16, 1, 0.3, 1] }}
           >
             {l.d.map((d) => (
               <path key={d} d={d} />
@@ -76,7 +77,7 @@ export function Monogram({
           initial={run ? { scaleX: 0 } : false}
           animate={run ? { scaleX: 1 } : undefined}
           style={{ transformOrigin: "10px 12px", transformBox: "view-box" }}
-          transition={{ duration: 0.8, delay: delay + 0.55, ease: [0.65, 0, 0.35, 1] }}
+          transition={{ duration: 0.8 * pace, delay: delay + 0.55 * pace, ease: [0.65, 0, 0.35, 1] }}
         />
       )}
     </svg>

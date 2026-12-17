@@ -164,12 +164,6 @@ html[dir="rtl"] .marquee-track {
   }
 }
 
-@media (pointer: fine) {
-  .has-cursor,
-  .has-cursor * {
-    cursor: none;
-  }
-}
 
 /* The mobile menu owns the screen: hide the floating assistant button while it is open */
 html[data-menu="open"] [data-assistant-launcher] {

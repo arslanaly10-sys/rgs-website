@@ -86,8 +86,8 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
   const listRef = useRef<HTMLUListElement>(null);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const x = useSpring(mx, { stiffness: 180, damping: 22 });
-  const y = useSpring(my, { stiffness: 180, damping: 22 });
+  const x = useSpring(mx, { stiffness: 450, damping: 36 });
+  const y = useSpring(my, { stiffness: 450, damping: 36 });
   const reduce = useReducedMotion();
 
   return (
