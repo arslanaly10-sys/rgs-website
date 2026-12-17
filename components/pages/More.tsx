@@ -1,5 +1,6 @@
 "use client";
 
+import { Prequal } from "../Prequal";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -555,7 +556,7 @@ export function MediaPage({ t, p }: { t: Dict; p: PagesDict }) {
 }
 
 /* ---------- About ---------- */
-export function AboutPage({ t, p }: { t: Dict; p: PagesDict }) {
+export function AboutPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Locale }) {
   const a = p.aboutPage;
   return (
     <>
@@ -591,6 +592,8 @@ export function AboutPage({ t, p }: { t: Dict; p: PagesDict }) {
       </section>
 
       <Tamimi t={t} />
+
+      <Prequal locale={locale} tone="panel" />
 
       <Office t={t} title={a.officeTitle} map={a.map} />
     </>
@@ -647,6 +650,7 @@ export function ContactPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
           ))}
         </ul>
       </section>
+      <Prequal locale={locale} />
       <Quote t={t} locale={locale} selected={selected} setSelected={setSelected} />
       <Office t={t} title={p.aboutPage.officeTitle} map={p.aboutPage.map} hours={c.hours} />
     </>

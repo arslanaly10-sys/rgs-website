@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
         image="/images/riyadh-skyline.webp"
         crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/about`, label: t.nav.about }]}
       />
-      <AboutPage t={t} p={p} />
+      <AboutPage t={t} p={p} locale={locale} />
       <CtaBand p={p} locale={locale} />
     </>
   );

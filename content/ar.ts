@@ -213,8 +213,8 @@ export const ar: Dict = {
     ],
     certsTitle: "معتمدون لأكثر مواقع المملكة تطلباً",
     certs: [
-      { name: "ISO 9000", detail: "إدارة الجودة", logo: "/images/logo-iso.webp", placeholder: false },
-      { name: "OHSAS 18001", detail: "إدارة الصحة والسلامة", logo: "/images/logo-ohsas.webp", placeholder: false },
+      { name: "ISO 9001", detail: "إدارة الجودة", logo: "/images/logo-iso.webp", placeholder: false },
+      { name: "ISO 45001", detail: "إدارة الصحة والسلامة المهنية", logo: "/images/logo-iso.webp", placeholder: false },
       { name: "CISRS", detail: "برنامج تدريب فنيي السقالات", logo: "/images/logo-cisrs.webp", placeholder: false },
       { name: "ONSAC", detail: "تدريب معتمد", logo: "", placeholder: false },
     ],

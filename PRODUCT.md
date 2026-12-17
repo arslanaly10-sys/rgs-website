@@ -50,11 +50,11 @@ Buyers compare contractors through prequalification, HSE reviews and tender pack
 
 ## Evidence on Hand
 
-- Real RGS photos in `public/images/` (offshore, tanks, facade mast climber, marine, crews, stock), mostly low resolution; product renders; client and certification logos (Aramco, ISO, CISRS, OHSAS, Tamimi).
+- Real RGS photos in `public/images/` (offshore, tanks, facade mast climber, marine, crews, stock), mostly low resolution; product renders; client and certification logos (Aramco, ISO, CISRS, Tamimi).
 - Six case-study drafts in `content/cases.*.ts`, written from one-line project summaries; they still need RGS verification and client-naming permission.
 - **Headline figures (years, projects, safe man-hours, stock tonnage) are placeholders, marked "to confirm". Never invent or change numbers until RGS supplies real ones.**
 - No client testimonials, safety statistics or completion letters yet; do not fabricate them.
-- Certificate details unconfirmed; OHSAS 18001 is likely superseded by ISO 45001.
+- Certificates shown as ISO 9001 and ISO 45001 (client decision); certificate numbers and expiry dates still to confirm.
 
 ## Product Principles
 

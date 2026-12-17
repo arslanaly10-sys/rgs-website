@@ -4,7 +4,7 @@ import { Resend } from "resend";
 
 /** Everything a lead can carry, from the quote form, the rental list or the AI assistant. */
 export const LeadSchema = z.object({
-  source: z.enum(["quote", "rental", "assistant"]),
+  source: z.enum(["quote", "rental", "assistant", "prequal"]),
   locale: z.enum(["en", "ar"]),
   name: z.string().trim().min(2).max(120),
   phone: z
@@ -31,6 +31,7 @@ const SOURCE_LABEL: Record<Lead["source"], string> = {
   quote: "Quote request",
   rental: "Rental request",
   assistant: "AI assistant",
+  prequal: "Prequalification pack request",
 };
 
 function makeRef() {
@@ -52,7 +53,7 @@ function rows(lead: Lead): [string, string][] {
       ["Phone", lead.phone],
       ["Email", lead.email ?? ""],
       ["Services", lead.services?.join(", ") ?? ""],
-      ["Equipment", lead.items?.join(", ") ?? ""],
+      [lead.source === "prequal" ? "Documents" : "Equipment", lead.items?.join(", ") ?? ""],
       ["Site", lead.region ?? ""],
       ["Start", lead.start ?? ""],
       ["Page", lead.page ?? ""],

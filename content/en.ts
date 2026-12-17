@@ -238,8 +238,8 @@ export const en = {
     ],
     certsTitle: "Certified for the Kingdom's most demanding sites",
     certs: [
-      { name: "ISO 9000", detail: "Quality management", logo: "/images/logo-iso.webp", placeholder: false },
-      { name: "OHSAS 18001", detail: "Health & safety management", logo: "/images/logo-ohsas.webp", placeholder: false },
+      { name: "ISO 9001", detail: "Quality management", logo: "/images/logo-iso.webp", placeholder: false },
+      { name: "ISO 45001", detail: "Occupational health & safety management", logo: "/images/logo-iso.webp", placeholder: false },
       { name: "CISRS", detail: "Scaffolder training scheme", logo: "/images/logo-cisrs.webp", placeholder: false },
       { name: "ONSAC", detail: "Accredited training", logo: "", placeholder: false },
     ],
