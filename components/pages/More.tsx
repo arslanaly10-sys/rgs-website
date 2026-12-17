@@ -151,7 +151,7 @@ export function SafetyPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Lo
           <p className="mt-6 text-xs text-steel-400">{t.stats.note}</p>
 
           <h2 className="t-h3 mt-24">{s.certsTitle}</h2>
-          <ul className="mt-8 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-3">
             {t.safety.certs.map((c) => (
               <li key={c.name} className="bg-black p-7">
                 <CertBadge c={c} />

@@ -59,7 +59,7 @@ Copy `.env.example` to `.env.local` (or add the same keys in Vercel). Everything
 - Case studies: each story is written from the project summaries and normal practice for that kind of job. RGS must check every one, fill in client, year, duration and crew size, and approve naming the client.
 
 - Stats (years, projects, man-hours, stock) are placeholders, marked with *.
-- ISO certificates and Saudi Aramco approval status are placeholders, marked with *.
+- Saudi Aramco GBS no. 10046370 and the two Aramco awards come from the old rgsksa.com blog and news; keep certificate copies ready for the prequal pack.
 - Official Arabic trade name (currently "ريسا الخليج للسقالات").
 - Wording of the Tamimi Holdings relationship.
 - Cinema Sphere Max 3D location.

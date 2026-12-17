@@ -36,6 +36,7 @@ function orgJsonLd(lang: "en" | "ar") {
     },
     areaServed: { "@type": "Country", name: "Saudi Arabia" },
     parentOrganization: { "@type": "Organization", name: "Tamimi Holdings" },
+    award: ["Saudi Aramco award for health and safety", "Saudi Aramco award for scaffolding performance"],
     knowsLanguage: ["en", "ar"],
     sameAs: [
       "https://www.linkedin.com/company/resa-gulf-scaffolding-co-ltd",

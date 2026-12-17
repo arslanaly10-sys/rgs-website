@@ -25,7 +25,7 @@ Marketing and lead site for RGS (Resa Gulf Scaffolding Co. Ltd.), Al Khobar, Sau
 RGS leads on four things together:
 
 1. **Safety record**: the green / amber / red scaffold tag system, inspections and safe man-hours.
-2. **Offshore and industrial depth**: Saudi Aramco offshore platforms (KARAN, Safaniyah), petrochemical complexes (Sadara), tank and marine work.
+2. **Offshore and industrial depth**: Saudi Aramco General Bid Slate contractor (GBS no. 10046370), two Saudi Aramco awards (health & safety; scaffolding performance), Saudi Aramco offshore platforms (KARAN, Safaniyah), petrochemical complexes (Sadara), tank and marine work.
 3. **Tamimi Holdings backing**: part of a large, established Saudi group working across fifteen sectors.
 4. **Speed and stock**: fast mobilization from a large in-house stock of scaffolding.
 

@@ -242,6 +242,8 @@ export const en = {
       { name: "ISO 45001", detail: "Occupational health & safety management", logo: "/images/logo-iso.webp", placeholder: false },
       { name: "CISRS", detail: "Scaffolder training scheme", logo: "/images/logo-cisrs.webp", placeholder: false },
       { name: "ONSAC", detail: "Accredited training", logo: "", placeholder: false },
+      { name: "Aramco GBS", detail: "Saudi Aramco General Bid Slate scaffolding contractor, no. 10046370", logo: "/images/logo-aramco.webp", placeholder: false },
+      { name: "Aramco awards", detail: "Awarded by Saudi Aramco twice: for health & safety, and for scaffolding performance", logo: "/images/logo-aramco.webp", placeholder: false },
     ],
   },
   clients: {

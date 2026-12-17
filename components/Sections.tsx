@@ -437,7 +437,7 @@ export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
 
         <div className="mt-28 border-t border-steel-700 pt-12">
           <h3 className="t-h3 max-w-xl">{t.safety.certsTitle}</h3>
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-3">
             {t.safety.certs.map((c) => (
               <li key={c.name} className="flex items-center gap-5 bg-steel-900 p-6">
                 <CertBadge c={c} />
