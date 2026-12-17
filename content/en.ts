@@ -24,6 +24,8 @@ export const en = {
     langLabel: "Read this page in Arabic",
     menu: "Menu",
     close: "Close",
+    allServices: "See all services",
+    open: "Show the {name} menu",
   },
   loader: "Building your access",
   hero: {

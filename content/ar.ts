@@ -28,6 +28,8 @@ export const ar: Dict = {
     langLabel: "Read this page in English",
     menu: "القائمة",
     close: "إغلاق",
+    allServices: "كل الخدمات",
+    open: "عرض قائمة {name}",
   },
   loader: "نجهّز لك الوصول",
   hero: {
