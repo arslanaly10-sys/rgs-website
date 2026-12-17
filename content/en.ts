@@ -254,7 +254,7 @@ export const en = {
   },
   tamimi: {
     title: "Part of Tamimi Holdings",
-    body: "RGS is part of Tamimi Holdings, one of the Kingdom's established business groups. Our clients get a specialist contractor with the backing, stability and reach of a group that works across fifteen sectors.",
+    body: "RGS is part of Tamimi Holdings, one of the Kingdom's established business groups. The company began as a joint venture between Grupo RESA of Spain and Gulf Consolidated Contractors (GCC), pairing European scaffolding systems with Saudi site experience. Our clients get a specialist contractor with the backing, stability and reach of a group that works across fifteen sectors.",
     sectorsLabel: "Group sectors",
     sectors: [
       "Real estate",

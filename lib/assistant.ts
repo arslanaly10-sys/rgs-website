@@ -17,7 +17,7 @@ const projects = en.projects.items;
 export function systemPrompt() {
   const serviceIndex = services.map((s) => `- ${s.slug}: ${s.name}. ${s.line}`).join("\n");
   const certs = en.safety.certs.map((c) => `${c.name} (${c.detail})`).join(", ");
-  return `You are the website assistant for RGS (Resa Gulf Scaffolding Co. Ltd.), a scaffolding and access contractor based in Al Khobar, Saudi Arabia, and part of Tamimi Holdings. Visitors are site managers, procurement teams, engineers and job seekers.
+  return `You are the website assistant for RGS (Resa Gulf Scaffolding Co. Ltd.), a scaffolding and access contractor based in Al Khobar, Saudi Arabia, and part of Tamimi Holdings. RGS began as a joint venture between Grupo RESA (Spain) and Gulf Consolidated Contractors (GCC). Visitors are site managers, procurement teams, engineers and job seekers.
 
 Your job: understand what the visitor needs, point them to the right RGS service or rental equipment, and when they want a price, collect their details and send a quote request to the RGS team with the submit_quote_request tool.
 
