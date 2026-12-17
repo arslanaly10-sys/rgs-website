@@ -11,3 +11,7 @@ graphify-out/
 # taste-skill working state
 .taste-skill/
 shots/
+
+# Claude Code / Impeccable machine-local files
+.claude/settings.local.json
+.impeccable/config.local.json
