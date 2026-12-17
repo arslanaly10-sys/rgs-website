@@ -7,3 +7,7 @@ next-env.d.ts
 .vercel
 graphify-out/
 !.env.example
+
+# taste-skill working state
+.taste-skill/
+shots/
