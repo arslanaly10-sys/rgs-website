@@ -34,8 +34,12 @@ Next.js 16 (App Router, static), Tailwind CSS 4, Motion, Lenis smooth scroll. Fo
 Copy `.env.example` to `.env.local` (or add the same keys in Vercel). Everything still works without keys: forms fall back to WhatsApp and the assistant shows an offline message.
 
 - **Lead backend** `app/api/lead/route.ts` + `lib/lead.ts`: the quote form, rental list and assistant all post here. Validation (Zod), spam traps (hidden field + minimum fill time), per-IP rate limit, a reference number (`RGS-YYMMDD-XXXX`), email to the team via Resend, optional auto-reply to the customer, optional JSON webhook for a CRM or Google Sheets. Campaign parameters (UTM, gclid) and landing page travel with each lead.
+- **Prequalification pack** `components/Prequal.tsx` (About and Contact, `#prequal`): visitors pick documents; sent through the lead backend as `source: prequal`.
+- **Job applications** `components/Apply.tsx` + `app/api/apply/route.ts`: careers form with a CV upload (PDF or Word, up to 4 MB, checked by its first bytes). The CV is emailed to `HR_TO_EMAIL` (or `LEAD_TO_EMAIL`) as an attachment and never stored.
+- **Rental list**: quantities per item, kept in `localStorage` (`rgs-rental`) so it survives reloads.
+- **Privacy and consent** `app/[lang]/privacy`, `content/legal.ts`, `components/Consent.tsx`: PDPL-style policy (gaps in [brackets]) and a cookie banner; GA4 only loads after "Accept". "Cookie settings" in the footer reopens it.
 - **AI assistant** `components/Assistant.tsx`, `app/api/assistant/route.ts`, `lib/assistant.ts`: a bilingual chat agent on Claude (`claude-opus-5-5`, low effort, server-side refusal fallback on). It looks up services, rental equipment and past projects with tools, collects job details, shows a summary, and only after the visitor confirms sends the quote request through the same lead backend. It can hand off to WhatsApp. It never quotes prices or gives engineering sign-off.
-- **Tracking** `lib/track.ts`: Vercel Analytics (enable in the Vercel dashboard) and optional GA4. Events: `quote_started`, `quote_submitted`, `quote_failed`, `rental_submitted`, `rental_failed`, `whatsapp_click`, `assistant_open`, `assistant_message`, `assistant_lead`, and server-side `lead_submitted`.
+- **Tracking** `lib/track.ts`: Vercel Analytics (enable in the Vercel dashboard) and optional GA4. Events: `quote_started`, `quote_submitted`, `quote_failed`, `rental_submitted`, `rental_failed`, `whatsapp_click`, `assistant_open`, `assistant_message`, `assistant_lead`, and server-side `lead_submitted`, `prequal_submitted`, `application_submitted`.
 
 ## Where things live
 

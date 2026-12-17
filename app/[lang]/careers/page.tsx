@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
         image="photo-1621905251189-08b45d6a269e"
         crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/careers`, label: t.nav.careers }]}
       />
-      <CareersPage t={t} p={p} />
+      <CareersPage t={t} p={p} locale={locale} />
       <CtaBand p={p} locale={locale} />
     </>
   );

@@ -1,13 +1,14 @@
 "use client";
 
 import { Prequal } from "../Prequal";
+import { Apply } from "../Apply";
 import { getExtras } from "@/content/extras";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { submitLead, track } from "@/lib/track";
 import { isRender, projectServices, projectSlugs, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
-import { Counter, Magnetic } from "../fx";
+import { Counter } from "../fx";
 import { Reveal, SectionHead } from "../Page";
 import { Quote } from "../Quote";
 import { CertBadge, SafetyTag, Tamimi } from "../Sections";
@@ -433,8 +434,10 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
 }
 
 /* ---------- Careers ---------- */
-export function CareersPage({ t, p }: { t: Dict; p: PagesDict }) {
+export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Locale }) {
   const c = p.careersPage;
+  const ap = getExtras(locale).apply;
+  const [role, setRole] = useState("");
   return (
     <>
       <section className="bg-black px-5 pb-24 sm:px-8 lg:pb-32" aria-labelledby="why-title">
@@ -459,7 +462,8 @@ export function CareersPage({ t, p }: { t: Dict; p: PagesDict }) {
             {c.roles.map((r) => (
               <li key={r.name} className="border-b border-steel-700">
                 <a
-                  href={`mailto:info@rgsksa.com?subject=${encodeURIComponent(`Application: ${r.name}`)}`}
+                  href="#apply"
+                  onClick={() => setRole(r.name)}
                   className="group grid items-center gap-3 py-7 sm:grid-cols-[1.4fr_1fr_1fr_auto]"
                 >
                   <span className="t-h3 transition-colors group-hover:text-amber">{r.name}</span>
@@ -476,23 +480,17 @@ export function CareersPage({ t, p }: { t: Dict; p: PagesDict }) {
       </section>
 
       <section className="bg-black px-5 py-24 sm:px-8 lg:py-32">
-        <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-end">
+        <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-start">
           <figure className="border-s-4 border-amber ps-6">
             <blockquote lang="en" className="font-display text-4xl font-bold leading-tight sm:text-5xl">“{t.careers.quote}”</blockquote>
             <figcaption className="mt-5 text-sm text-galv">
               <span className="text-bone">{t.careers.who}</span>, {t.careers.role}
             </figcaption>
           </figure>
-          <div className="rounded-md bg-steel-900 p-8 sm:p-10">
-            <h2 className="t-h3">{c.applyTitle}</h2>
-            <p className="mt-3 text-bone/70">{c.applyBody}</p>
-            <div className="mt-8">
-              <Magnetic>
-                <a href="mailto:info@rgsksa.com?subject=CV%20for%20RGS" className="inline-flex h-14 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
-                  {c.applyButton}
-                </a>
-              </Magnetic>
-            </div>
+          <div className="rounded-md bg-steel-900 p-6 sm:p-10">
+            <h2 className="t-h3">{ap.title}</h2>
+            <p className="mb-8 mt-3 text-bone/70">{ap.lead}</p>
+            <Apply locale={locale} roles={c.roles.map((r) => r.name)} role={role} setRole={setRole} />
           </div>
         </div>
       </section>
