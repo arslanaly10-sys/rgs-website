@@ -15,3 +15,6 @@ shots/
 # Claude Code / Impeccable machine-local files
 .claude/settings.local.json
 .impeccable/config.local.json
+
+# Python caches from skill scripts
+__pycache__/
