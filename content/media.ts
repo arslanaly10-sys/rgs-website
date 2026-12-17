@@ -14,7 +14,7 @@ export type MediaDict = {
   videos: { title: string; lead: string; items: { src: string; poster: string; title: string; body: string; place: string }[]; noVideo: string };
   news: { title: string; lead: string; readMore: string; source: string; original: string; back: string; items: NewsItem[] };
   blog: { title: string; lead: string; readMore: string; back: string; items: BlogItem[]; cta: string; ctaButton: string };
-  brochures: { title: string; lead: string; download: string; view: string; items: { file: string; title: string; body: string; size: string; pages?: string }[]; askTitle: string; askBody: string; askButton: string };
+  brochures: { title: string; lead: string; download: string; view: string; items: { file: string; title: string; body: string; size: string; cover: string; pages?: string }[]; coverLabel: string; coverBrand: string; coverYear: string; askTitle: string; askBody: string; askButton: string };
   common: { media: string; all: string };
 };
 
@@ -210,6 +210,9 @@ export const mediaEn: MediaDict = {
   },
   brochures: {
     title: "Brochures",
+    coverLabel: "Division brochure",
+    coverBrand: "Resa Gulf Scaffolding",
+    coverYear: "2026",
     lead: "Everything each RGS division does, in one PDF you can share with your team.",
     download: "Download PDF",
     view: "Open",
@@ -217,10 +220,10 @@ export const mediaEn: MediaDict = {
     askBody: "Certificates, insurance, HSE documents and project references for vendor registration.",
     askButton: "Request the pack",
     items: [
-      { file: "/brochures/rgs-construction.pdf", title: "Construction", body: "Scaffolding, access and site services for building and civil projects.", size: "2.8 MB" },
-      { file: "/brochures/rgs-industrial-services.pdf", title: "Industrial services", body: "Access, insulation and specialised services for oil, gas and petrochemical plants.", size: "2.9 MB" },
-      { file: "/brochures/rgs-mast-climbers.pdf", title: "Powered access: mast climbers", body: "Mast climbing platforms and hoists for façades and high-rise work.", size: "2.7 MB" },
-      { file: "/brochures/rgs-waterproofing.pdf", title: "Waterproofing", body: "Our waterproof protection division: systems, applications and references.", size: "4.2 MB" },
+      { file: "/brochures/rgs-construction.pdf", cover: "/images/highrise-scaffold.webp", title: "Construction", body: "Scaffolding, access and site services for building and civil projects.", size: "2.8 MB" },
+      { file: "/brochures/rgs-industrial-services.pdf", cover: "/images/tank-scaffold.webp", title: "Industrial services", body: "Access, insulation and specialised services for oil, gas and petrochemical plants.", size: "2.9 MB" },
+      { file: "/brochures/rgs-mast-climbers.pdf", cover: "/images/facade-mast-climber.webp", title: "Powered access: mast climbers", body: "Mast climbing platforms and hoists for façades and high-rise work.", size: "2.7 MB" },
+      { file: "/brochures/rgs-waterproofing.pdf", cover: "/images/waterproofing.webp", title: "Waterproofing", body: "Our waterproof protection division: systems, applications and references.", size: "4.2 MB" },
     ],
   },
 };
@@ -329,6 +332,9 @@ export const mediaAr: MediaDict = {
   },
   brochures: {
     title: "الكتيبات",
+    coverLabel: "كتيّب القسم",
+    coverBrand: "ريسا الخليج للسقالات",
+    coverYear: "2026",
     lead: "كل ما يقدمه كل قسم في RGS، في ملف PDF واحد تشاركه مع فريقك.",
     download: "تحميل PDF",
     view: "فتح",

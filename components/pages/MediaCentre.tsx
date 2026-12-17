@@ -7,6 +7,7 @@ import type { Locale, PagesDict } from "@/content";
 import { getMedia, type Block } from "@/content/media";
 import { track } from "@/lib/track";
 import { Reveal } from "../Page";
+import { Monogram } from "../Logo";
 
 const Arrow = () => (
   <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
@@ -247,6 +248,35 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
 }
 
 /* ---------- Brochures ---------- */
+/* Brochure cover in the house style: black, amber rail, duotone site photo */
+function BrochureCover({ title, photo, label, brand, year, no }: { title: string; photo: string; label: string; brand: string; year: string; no: number }) {
+  return (
+    <span className="relative flex aspect-[3/4] flex-col overflow-hidden rounded-sm bg-black shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] ring-1 ring-steel-700 transition-transform duration-500 group-hover:-translate-y-1">
+      <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
+      <span className="relative h-[58%] overflow-hidden">
+        <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-105" />
+        <span className="absolute inset-0 bg-amber mix-blend-multiply opacity-60" />
+        <span className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black" />
+        <span className="absolute start-4 top-5">
+          <Monogram className="h-5 w-auto" title="" />
+        </span>
+        <span className="absolute end-4 top-5 font-display text-sm font-bold text-bone/80">
+          <span dir="ltr">{String(no).padStart(2, "0")}</span>
+        </span>
+      </span>
+      <span className="relative flex flex-1 flex-col justify-end p-4 sm:p-5">
+        <span className="mb-3 block h-1 w-10 bg-amber" />
+        <span className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-amber">{label}</span>
+        <span className="mt-2 font-display text-[1.65rem] font-extrabold uppercase leading-[0.95] text-bone">{title}</span>
+        <span className="mt-4 flex items-center justify-between border-t border-steel-700 pt-3 text-[0.65rem] text-galv">
+          <span>{brand}</span>
+          <span dir="ltr">{year}</span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
 export function BrochuresPage({ locale }: { locale: Locale }) {
   const b = getMedia(locale).brochures;
   return (
@@ -255,14 +285,8 @@ export function BrochuresPage({ locale }: { locale: Locale }) {
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {b.items.map((x, i) => (
             <Reveal as="li" key={x.file} delay={i * 0.06} className="flex flex-col rounded-md border border-steel-700 bg-steel-900 p-7">
-              <a href={x.file} target="_blank" rel="noopener" tabIndex={-1} aria-hidden className="group relative mb-8 block aspect-[4/3] overflow-hidden rounded-sm bg-black">
-                <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
-                <img
-                  src={x.file.replace("/brochures/", "/media/brochures/").replace(/\.pdf$/, ".webp")}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
-                />
+              <a href={x.file} target="_blank" rel="noopener" tabIndex={-1} aria-hidden className="group mb-8 block">
+                <BrochureCover title={x.title} photo={x.cover} label={b.coverLabel} brand={b.coverBrand} year={b.coverYear} no={i + 1} />
               </a>
               <h2 className="font-display text-2xl font-bold uppercase leading-tight">{x.title}</h2>
               <p className="mt-2 flex-1 text-galv">{x.body}</p>
