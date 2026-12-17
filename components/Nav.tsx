@@ -1,13 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dict, Locale } from "@/content";
 import { Lockup } from "./Logo";
 import { Magnetic } from "./fx";
 
+export function navLinks(t: Dict, locale: Locale) {
+  return [
+    [`/${locale}/services`, t.nav.services],
+    [`/${locale}/projects`, t.nav.projects],
+    [`/${locale}/safety`, t.nav.safety],
+    [`/${locale}/rental`, t.nav.rental],
+    [`/${locale}/careers`, t.nav.careers],
+    [`/${locale}/about`, t.nav.about],
+  ] as const;
+}
+
 export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
+  const pathname = usePathname();
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -17,14 +30,13 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
     setHidden(v > prev && v > 400 && !open);
     setSolid(v > 40);
   });
+  useEffect(() => setOpen(false), [pathname]);
+
   const other = locale === "en" ? "ar" : "en";
-  const links = [
-    ["#services", t.nav.services],
-    ["#projects", t.nav.projects],
-    ["#safety", t.nav.safety],
-    ["#group", t.nav.group],
-    ["#careers", t.nav.careers],
-  ] as const;
+  const otherPath = pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${other}`);
+  const links = navLinks(t, locale);
+  const mobile = [...links, [`/${locale}/media`, t.nav.media] as const, [`/${locale}/contact`, t.nav.contact] as const];
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
     <>
@@ -32,7 +44,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         {t.skip}
       </a>
       <motion.header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid ? "bg-black/75 backdrop-blur-xl" : ""}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open ? "bg-black/75 backdrop-blur-xl" : ""}`}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       >
@@ -40,18 +52,24 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
           <Link href={`/${locale}`} aria-label="RGS home">
             <Lockup name={t.brandName} />
           </Link>
-          <ul className="hidden items-center gap-8 text-sm text-bone/80 lg:flex">
+          <ul className="hidden items-center gap-7 text-sm lg:flex">
             {links.map(([href, label]) => (
               <li key={href}>
-                <a href={href} className="relative py-2 transition-colors hover:text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-amber after:transition-transform after:duration-300 hover:after:scale-x-100 rtl:after:origin-right">
+                <Link
+                  href={href}
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className={`relative py-2 transition-colors hover:text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-amber after:transition-transform after:duration-300 hover:after:scale-x-100 rtl:after:origin-right ${
+                    isActive(href) ? "text-bone after:scale-x-100" : "text-bone/75 after:scale-x-0"
+                  }`}
+                >
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
           <div className="flex items-center gap-3">
             <Link
-              href={`/${other}`}
+              href={otherPath}
               hrefLang={other}
               aria-label={t.nav.langLabel}
               className="rounded-full px-3 py-2 text-sm text-bone/80 transition-colors hover:text-amber"
@@ -61,9 +79,9 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
             </Link>
             <span className="hidden sm:block">
               <Magnetic strength={0.25}>
-                <a href="#quote" className="inline-flex h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone">
+                <Link href={`/${locale}/contact`} className="inline-flex h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone">
                   {t.nav.quote}
-                </a>
+                </Link>
               </Magnetic>
             </span>
             <button
@@ -84,18 +102,18 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col justify-end bg-black px-6 pb-12 pt-24 lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-end overflow-y-auto bg-black px-6 pb-12 pt-24 lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
           >
             <ul className="space-y-1">
-              {[...links, ["#quote", t.nav.quote] as const].map(([href, label], i) => (
-                <motion.li key={href} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05 }}>
-                  <a href={href} onClick={() => setOpen(false)} className="t-h2 block py-1 hover:text-amber">
+              {mobile.map(([href, label], i) => (
+                <motion.li key={href} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.04 }}>
+                  <Link href={href} onClick={() => setOpen(false)} className={`t-h2 block py-1 hover:text-amber ${isActive(href) ? "text-amber" : ""}`}>
                     {label}
-                  </a>
+                  </Link>
                 </motion.li>
               ))}
             </ul>

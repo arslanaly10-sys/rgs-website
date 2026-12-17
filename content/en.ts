@@ -14,6 +14,10 @@ export const en = {
     projects: "Projects",
     safety: "Safety",
     group: "Tamimi Group",
+    rental: "Rental",
+    about: "About",
+    media: "Media",
+    contact: "Contact",
     careers: "Careers",
     quote: "Request a quote",
     lang: "عربي",
@@ -50,6 +54,7 @@ export const en = {
   services: {
     title: "Access for every kind of job.",
     lead: "One partner, from the first ledger going up to the last tube coming down.",
+    more: "Learn more",
     ask: "Ask about this service",
     items: [
       {
@@ -156,6 +161,7 @@ export const en = {
     title: "Where we've worked",
     lead: "Offshore, onshore, high-rise and harbourside. A few of the jobs we're proud of.",
     cta: "Discuss a project like these",
+    all: "See all projects",
     items: [
       {
         name: "KARAN 52/60, KARAN 7 & TP-1 auxiliary platforms",
@@ -205,6 +211,7 @@ export const en = {
     title: "Green tag or no go.",
     body: "Every scaffold we build carries a tag. Nobody climbs until an inspector has checked it, signed it and hung the green tag. It's a small piece of plastic. It's also a promise to everyone who goes up, and to the families waiting for them at home.",
     hint: "Tap a tag to read it",
+    more: "How we keep sites safe",
     tags: [
       {
         tone: "green",
@@ -263,6 +270,7 @@ export const en = {
     who: "Mujeeb Mohammed",
     role: "Project Management, PMP",
     cta: "Email us your CV",
+    more: "See open roles",
   },
   quote: {
     title: "Tell us about your job.",

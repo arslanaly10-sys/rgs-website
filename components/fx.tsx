@@ -11,14 +11,21 @@ import {
   animate,
 } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Monogram } from "./Logo";
 
 /* Smooth scroll for the whole page. Off when the visitor prefers reduced motion. */
+let lenisRef: Lenis | null = null;
 export function SmoothScroll() {
   const reduce = useReducedMotion();
+  const pathname = usePathname();
+  useEffect(() => {
+    lenisRef?.scrollTo(0, { immediate: true });
+  }, [pathname]);
   useEffect(() => {
     if (reduce) return;
     const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+    lenisRef = lenis;
     let id = 0;
     const raf = (t: number) => {
       lenis.raf(t);
@@ -28,7 +35,9 @@ export function SmoothScroll() {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null;
       if (!a) return;
-      const el = document.querySelector(a.getAttribute("href")!);
+      const href = a.getAttribute("href")!;
+      if (href === "#") return;
+      const el = document.querySelector(href);
       if (!el) return;
       e.preventDefault();
       lenis.scrollTo(el as HTMLElement, { offset: -72, duration: 1.4 });
@@ -38,6 +47,7 @@ export function SmoothScroll() {
       cancelAnimationFrame(id);
       document.removeEventListener("click", onClick);
       lenis.destroy();
+      lenisRef = null;
     };
   }, [reduce]);
   return null;
@@ -235,4 +245,12 @@ export function RiseLines({
       ))}
     </span>
   );
+}
+
+/* Smoothly scroll to an element, via Lenis when it is running */
+export function scrollToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (lenisRef) lenisRef.scrollTo(el, { offset: -72, duration: 1.4 });
+  else el.scrollIntoView({ behavior: "smooth" });
 }

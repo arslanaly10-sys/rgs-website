@@ -24,7 +24,7 @@ const anatomy = [
 export default async function Brand({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   return (
-    <main className="min-h-screen bg-black px-5 pb-32 sm:px-8" dir="ltr" lang="en">
+    <div className="min-h-screen bg-black px-5 pb-32 pt-20 sm:px-8" dir="ltr" lang="en">
       <div className="mx-auto max-w-[1280px]">
         <header className="flex h-20 items-center justify-between">
           <Link href={`/${lang}`} className="text-sm text-galv hover:text-amber">Back to the homepage</Link>
@@ -163,6 +163,6 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

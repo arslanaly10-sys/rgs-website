@@ -19,3 +19,20 @@ export const WHATSAPP = "966507249944";
 export const PHONE = "920016980";
 
 export type { Dict };
+
+import { pagesEn, type PagesDict } from "./pages.en";
+import { pagesAr } from "./pages.ar";
+export type { PagesDict };
+export function getPages(locale: Locale): PagesDict {
+  return locale === "ar" ? pagesAr : pagesEn;
+}
+
+/* Which services each homepage project used, by project index */
+export const projectServices: string[][] = [
+  ["scaffolding", "rental"],
+  ["scaffolding", "insulation"],
+  ["mast-climbers", "hoists"],
+  ["scaffolding", "cradles"],
+  ["scaffolding", "cradles"],
+  ["scaffolding", "shoring"],
+];

@@ -11,7 +11,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import type { Dict } from "@/content";
+import Link from "next/link";
+import type { Dict, Locale } from "@/content";
 import { Magnetic, RiseLines, useIntroReady } from "./fx";
 
 const XS = [40, 172, 304, 436, 568];
@@ -81,7 +82,7 @@ function Lift({ k, p }: { k: number; p: MotionValue<number> }) {
   );
 }
 
-export function Hero({ t }: { t: Dict }) {
+export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
@@ -131,9 +132,9 @@ export function Hero({ t }: { t: Dict }) {
                   {t.hero.primary}
                 </a>
               </Magnetic>
-              <a href="#projects" className="inline-flex h-14 items-center rounded-full border border-steel-600 px-7 text-bone transition-colors hover:border-bone">
+              <Link href={`/${locale}/projects`} className="inline-flex h-14 items-center rounded-full border border-steel-600 px-7 text-bone transition-colors hover:border-bone">
                 {t.hero.secondary}
-              </a>
+              </Link>
             </motion.div>
 
             <ol className="mt-12 hidden gap-2 sm:flex" aria-label="Build progress">

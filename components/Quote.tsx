@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
 import { Monogram } from "./Logo";
 
@@ -56,12 +57,14 @@ function Field({ id, label, type = "text", value, onChange, required, autoComple
   );
 }
 
-export function Quote({ t, locale, selected, setSelected }: {
+export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
   t: Dict;
   locale: Locale;
   selected: string[];
   setSelected: (s: string[]) => void;
+  headingLevel?: 1 | 2;
 }) {
+  const H = headingLevel === 1 ? "h1" : "h2";
   const [region, setRegion] = useState<string | null>(null);
   const [start, setStart] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", company: "", phone: "", email: "", details: "" });
@@ -98,7 +101,7 @@ export function Quote({ t, locale, selected, setSelected }: {
       <Monogram className="pointer-events-none absolute -end-20 -top-10 w-[720px] opacity-[0.04]" showCouplers={false} title="" />
       <div className="relative mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1fr_1.5fr]">
         <div>
-          <h2 id="quote-title" className="t-mega">{t.quote.title}</h2>
+          <H id="quote-title" className="t-mega">{t.quote.title}</H>
           <p className="t-lead mt-8 text-bone/75">{t.quote.lead}</p>
           <div className="mt-12 space-y-2">
             <p className="text-galv">{t.quote.or}</p>
@@ -187,7 +190,7 @@ export function Quote({ t, locale, selected, setSelected }: {
   );
 }
 
-export function Footer({ t }: { t: Dict }) {
+export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
   const social = [
     ["LinkedIn", "https://www.linkedin.com/company/resa-gulf-scaffolding-co-ltd"],
     ["Instagram", "https://www.instagram.com/resagulf"],
@@ -195,12 +198,14 @@ export function Footer({ t }: { t: Dict }) {
     ["Facebook", "https://www.facebook.com/Resagulf"],
   ];
   const links = [
-    ["#services", t.nav.services],
-    ["#projects", t.nav.projects],
-    ["#safety", t.nav.safety],
-    ["#group", t.nav.group],
-    ["#careers", t.nav.careers],
-    ["#quote", t.nav.quote],
+    [`/${locale}/services`, t.nav.services],
+    [`/${locale}/projects`, t.nav.projects],
+    [`/${locale}/safety`, t.nav.safety],
+    [`/${locale}/rental`, t.nav.rental],
+    [`/${locale}/careers`, t.nav.careers],
+    [`/${locale}/media`, t.nav.media],
+    [`/${locale}/about`, t.nav.about],
+    [`/${locale}/contact`, t.nav.contact],
   ];
   return (
     <footer className="relative overflow-hidden bg-black px-5 pt-24 sm:px-8">
@@ -227,12 +232,12 @@ export function Footer({ t }: { t: Dict }) {
           </address>
           <nav aria-label={t.footer.explore}>
             <p className="mb-3 text-sm text-galv">{t.footer.explore}</p>
-            <ul className="space-y-1">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
               {links.map(([h, l]) => (
                 <li key={h}>
-                  <a href={h} className="text-bone/75 hover:text-amber">
+                  <Link href={h} className="text-bone/75 hover:text-amber">
                     {l}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -250,13 +255,15 @@ export function Footer({ t }: { t: Dict }) {
             </ul>
           </div>
         </div>
-        <Monogram className="mt-24 w-full opacity-90" title="RGS" />
+        <div className="mt-20 h-[19vw] max-h-[260px] overflow-hidden" aria-hidden>
+          <Monogram className="w-full" title="" />
+        </div>
         <div className="flex flex-col gap-4 border-t border-steel-700 py-8 text-sm text-galv sm:flex-row sm:items-center sm:justify-between">
           <p>{t.footer.rights}</p>
           <div className="flex gap-6">
             <a href="https://www.rgsksa.com/privacy" className="hover:text-bone">{t.footer.privacy}</a>
             <a href="https://www.rgsksa.com/terms" className="hover:text-bone">{t.footer.terms}</a>
-            <a href="#main" className="hover:text-amber">{t.footer.top}</a>
+            <a href="#main" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); document.getElementById("main")?.focus(); }} className="hover:text-amber">{t.footer.top}</a>
           </div>
         </div>
       </div>

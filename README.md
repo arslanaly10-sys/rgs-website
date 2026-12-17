@@ -1,9 +1,19 @@
-# RGS website, phase 1
+# RGS website
 
-Redesign of rgsksa.com for Resa Gulf Scaffolding (RGS): new identity plus a bilingual (English / Arabic) homepage.
+Redesign of rgsksa.com for Resa Gulf Scaffolding (RGS): new identity and a full bilingual (English / Arabic) site. Every page exists at `/en/...` and `/ar/...` (Arabic is fully right-to-left).
 
-- `/en`, `/ar`: homepage (Arabic is fully right-to-left)
-- `/en/brand`: logo concepts, colour and type
+| Page | Path |
+| --- | --- |
+| Home | `/en` |
+| Services overview and 9 service pages | `/en/services`, `/en/services/[slug]` |
+| Projects (filter by sector) | `/en/projects` |
+| Safety & certifications | `/en/safety` |
+| Equipment rental (build a request, send on WhatsApp) | `/en/rental` |
+| Careers | `/en/careers` |
+| Media (gallery with viewer) | `/en/media` |
+| About (incl. Tamimi Holdings) | `/en/about` |
+| Contact (quote form) | `/en/contact` |
+| Logo concepts (not indexed) | `/en/brand` |
 
 ## Run it
 
@@ -20,7 +30,11 @@ Next.js 16 (App Router, static), Tailwind CSS 4, Motion, Lenis smooth scroll. Fo
 
 ## Where things live
 
-- `content/en.ts`, `content/ar.ts`: all copy. Edit text here, not in components.
+- `content/en.ts`, `content/ar.ts`: homepage and shared copy. Edit text here, not in components.
+- `content/pages.en.ts`, `content/pages.ar.ts`: copy for inner pages (service details, rental catalogue, roles, etc.).
+- `components/Shell.tsx`: nav, footer, smooth scroll and cursor shared by every page.
+- `components/Page.tsx`: page header, closing call-to-action band, reveal helper.
+- `components/pages/`: page bodies.
 - `components/Logo.tsx`, `components/logo-geometry.ts`: the scaffold-grid monogram.
 - `components/Hero.tsx`: scroll-built scaffold hero.
 - `components/Sections.tsx`: services, process, projects, safety tags, clients, Tamimi, careers.
@@ -36,3 +50,7 @@ Next.js 16 (App Router, static), Tailwind CSS 4, Motion, Lenis smooth scroll. Fo
 - Client names shown in the marquee.
 - Stock photos from Unsplash should be replaced with real RGS project photos.
 - Arabic copy should get a native copywriter review.
+- Safety page record (man-hours, inspections, certified scaffolders) and office hours are placeholders, marked with *.
+- Open roles on the careers page are examples until a real job board is connected. Applications go to info@rgsksa.com.
+- The news section is an empty state until there are real posts.
+- Rental catalogue items and specs are indicative.

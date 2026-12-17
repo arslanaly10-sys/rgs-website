@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Big_Shoulders, IBM_Plex_Sans_Arabic, Instrument_Sans } from "next/font/google";
 import { getDict, isLocale, locales } from "@/content";
+import { Shell } from "@/components/Shell";
 import "../globals.css";
 
 const shoulders = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-shoulders" });
@@ -19,9 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) return {};
   const t = getDict(lang);
   return {
-    title: t.meta.title,
+    metadataBase: new URL("https://www.rgsksa.com"),
+    title: { default: t.meta.title, template: `%s | RGS` },
     description: t.meta.description,
-    alternates: { languages: { en: "/en", ar: "/ar" } },
+    
     openGraph: { title: t.meta.title, description: t.meta.description, locale: lang === "ar" ? "ar_SA" : "en_US", type: "website" },
     icons: { icon: "/icon.svg" },
   };
@@ -32,7 +34,11 @@ export default async function RootLayout({ children, params }: { children: React
   if (!isLocale(lang)) notFound();
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${shoulders.variable} ${instrument.variable} ${plexArabic.variable}`}>
-      <body className="min-h-screen overflow-x-clip bg-black">{children}</body>
+      <body className="min-h-screen overflow-x-clip bg-black">
+        <Shell t={getDict(lang)} locale={lang}>
+          {children}
+        </Shell>
+      </body>
     </html>
   );
 }

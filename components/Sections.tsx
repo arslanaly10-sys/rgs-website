@@ -10,7 +10,8 @@ import {
   useTransform,
 } from "motion/react";
 import { useRef, useState } from "react";
-import { unsplash, type Dict } from "@/content";
+import Link from "next/link";
+import { unsplash, type Dict, type Locale } from "@/content";
 import { Counter, Magnetic, RiseLines } from "./fx";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -50,7 +51,7 @@ export function Intro({ t }: { t: Dict }) {
 }
 
 /* ---------- Services: big rows, a photo follows the pointer, rows open on click ---------- */
-export function Services({ t, onAsk }: { t: Dict; onAsk: (slug: string) => void }) {
+export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk: (slug: string) => void }) {
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<number | null>(0);
   const listRef = useRef<HTMLUListElement>(null);
@@ -148,12 +149,20 @@ export function Services({ t, onAsk }: { t: Dict; onAsk: (slug: string) => void 
                         </div>
                         <div className="flex flex-col justify-between gap-6">
                           <p className="max-w-xl text-lg leading-relaxed text-bone/80">{s.detail}</p>
-                          <button
-                            onClick={() => onAsk(s.slug)}
-                            className="inline-flex h-12 w-fit items-center rounded-full border border-amber px-6 text-sm font-semibold text-amber transition-colors hover:bg-amber hover:text-black"
-                          >
-                            {t.services.ask}
-                          </button>
+                          <div className="flex flex-wrap gap-3">
+                            <Link
+                              href={`/${locale}/services/${s.slug}`}
+                              className="inline-flex h-12 w-fit items-center rounded-full bg-amber px-6 text-sm font-semibold text-black transition-colors hover:bg-bone"
+                            >
+                              {t.services.more}
+                            </Link>
+                            <button
+                              onClick={() => onAsk(s.slug)}
+                              className="inline-flex h-12 w-fit items-center rounded-full border border-amber px-6 text-sm font-semibold text-amber transition-colors hover:bg-amber hover:text-black"
+                            >
+                              {t.services.ask}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </motion.div>
@@ -227,7 +236,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
 }
 
 /* ---------- Projects: asymmetric gallery with clip reveals and parallax ---------- */
-function ProjectCard({ p, i }: { p: Dict["projects"]["items"][number]; i: number }) {
+export function ProjectCard({ p, i }: { p: Dict["projects"]["items"][number]; i: number }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -266,7 +275,7 @@ function ProjectCard({ p, i }: { p: Dict["projects"]["items"][number]; i: number
   );
 }
 
-export function Projects({ t }: { t: Dict }) {
+export function Projects({ t, locale }: { t: Dict; locale: Locale }) {
   return (
     <section id="projects" className="bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="projects-title">
       <div className="mx-auto max-w-[1440px]">
@@ -281,12 +290,15 @@ export function Projects({ t }: { t: Dict }) {
             <ProjectCard key={p.name} p={p} i={i} />
           ))}
         </div>
-        <div className="mt-14 flex justify-center">
+        <div className="mt-14 flex flex-wrap justify-center gap-4">
           <Magnetic>
-            <a href="#quote" className="inline-flex h-14 items-center rounded-full border border-bone px-8 transition-colors hover:border-amber hover:bg-amber hover:text-black">
-              {t.projects.cta}
-            </a>
+            <Link href={`/${locale}/projects`} className="inline-flex h-14 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
+              {t.projects.all}
+            </Link>
           </Magnetic>
+          <a href="#quote" className="inline-flex h-14 items-center rounded-full border border-steel-600 px-8 transition-colors hover:border-bone">
+            {t.projects.cta}
+          </a>
         </div>
       </div>
     </section>
@@ -300,7 +312,7 @@ const tagColor: Record<string, string> = {
   red: "bg-tag-red",
 };
 
-function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: number }) {
+export function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: number }) {
   const [flipped, setFlipped] = useState(false);
   const reduce = useReducedMotion();
   return (
@@ -341,7 +353,7 @@ function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: number 
   );
 }
 
-export function Safety({ t }: { t: Dict }) {
+export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
   return (
     <section id="safety" className="relative overflow-hidden bg-steel-900 px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="safety-title">
       <div className="mx-auto max-w-[1440px]">
@@ -352,6 +364,9 @@ export function Safety({ t }: { t: Dict }) {
             </h2>
             <p className="t-lead mt-8 text-bone/75">{t.safety.body}</p>
             <p className="mt-6 text-sm text-galv">{t.safety.hint}</p>
+            <Link href={`/${locale}/safety`} className="mt-8 inline-flex h-12 items-center rounded-full border border-bone px-6 text-sm transition-colors hover:border-amber hover:bg-amber hover:text-black">
+              {t.safety.more}
+            </Link>
           </div>
           <div>
             {/* the tube the tags hang from */}
@@ -459,7 +474,7 @@ export function Tamimi({ t }: { t: Dict }) {
 }
 
 /* ---------- Careers ---------- */
-export function Careers({ t }: { t: Dict }) {
+export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -476,7 +491,10 @@ export function Careers({ t }: { t: Dict }) {
               <RiseLines lines={[t.careers.title]} inViewOnly />
             </h2>
             <p className="t-lead mt-8 text-bone/80">{t.careers.body}</p>
-            <div className="mt-10">
+            <div className="mt-10 flex flex-wrap gap-4">
+              <Link href={`/${locale}/careers`} className="inline-flex h-14 items-center rounded-full border border-bone px-8 transition-colors hover:border-amber hover:text-amber">
+                {t.careers.more}
+              </Link>
               <Magnetic>
                 <a href="mailto:info@rgsksa.com?subject=Careers%20at%20RGS" className="inline-flex h-14 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
                   {t.careers.cta}
