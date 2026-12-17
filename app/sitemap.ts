@@ -1,8 +1,9 @@
+import { SITE_URL } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { en } from "@/content/en";
 import { projectSlugs } from "@/content";
 
-const BASE = "https://www.rgsksa.com";
+const BASE = SITE_URL;
 const paths = ["", "/services", "/projects", "/safety", "/rental", "/careers", "/media", "/about", "/contact", "/privacy", ...en.services.items.map((s) => `/services/${s.slug}`), ...projectSlugs.map((s) => `/projects/${s}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {

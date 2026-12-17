@@ -16,6 +16,8 @@ export function pageMeta(locale: Locale, path: string, title: string, descriptio
       canonical: `/${locale}${path}`,
       languages: { en: `/en${path}`, ar: `/ar${path}` },
     },
-    openGraph: { title, description },
+    // Repeat the share image: a page's own openGraph object replaces the layout's.
+    openGraph: { title, description, images: [{ url: `/${locale}/opengraph-image`, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" as const, images: [`/${locale}/opengraph-image`] },
   };
 }

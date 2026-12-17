@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const pr = getDict(lang).projects.items[i];
   return {
     ...pageMeta(lang, `/projects/${slug}`, pr.name, pr.body),
-    openGraph: { title: pr.name, description: pr.body, images: pr.image.startsWith("/") ? [pr.image] : undefined },
+    // The project's own photo when it is RGS's, otherwise the branded card
+    openGraph: { title: pr.name, description: pr.body, images: [pr.image.startsWith("/") ? pr.image : `/${lang}/opengraph-image`] },
+    twitter: { card: "summary_large_image", images: [pr.image.startsWith("/") ? pr.image : `/${lang}/opengraph-image`] },
   };
 }
 
