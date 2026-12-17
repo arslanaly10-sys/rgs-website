@@ -20,7 +20,10 @@ export function SmoothScroll() {
   const reduce = useReducedMotion();
   const pathname = usePathname();
   useEffect(() => {
-    lenisRef?.scrollTo(0, { immediate: true });
+    // New page: start at the top, unless the link points at a section (e.g. /contact#prequal).
+    const el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (el) requestAnimationFrame(() => (lenisRef ? lenisRef.scrollTo(el, { offset: -72, immediate: true }) : el.scrollIntoView()));
+    else lenisRef?.scrollTo(0, { immediate: true });
   }, [pathname]);
   useEffect(() => {
     if (reduce) return;

@@ -6,6 +6,7 @@ import { Loader, scrollToId } from "./fx";
 import { Hero } from "./Hero";
 import { Quote } from "./Quote";
 import { Careers, Clients, Intro, Process, Projects, Safety, Services, Tamimi } from "./Sections";
+import { Testimonials } from "./Extras";
 
 export function Home({ t, locale }: { t: Dict; locale: Locale }) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -23,6 +24,7 @@ export function Home({ t, locale }: { t: Dict; locale: Locale }) {
       <Projects t={t} locale={locale} />
       <Safety t={t} locale={locale} />
       <Clients t={t} />
+      <Testimonials locale={locale} />
       <Tamimi t={t} />
       <Careers t={t} locale={locale} />
       <Quote t={t} locale={locale} selected={selected} setSelected={setSelected} />

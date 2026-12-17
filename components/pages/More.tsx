@@ -2,6 +2,7 @@
 
 import { Prequal } from "../Prequal";
 import { Apply } from "../Apply";
+import { Team } from "../Extras";
 import { getExtras } from "@/content/extras";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -95,7 +96,7 @@ export function ProjectsPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: 
 }
 
 /* ---------- Safety ---------- */
-export function SafetyPage({ t, p }: { t: Dict; p: PagesDict }) {
+export function SafetyPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Locale }) {
   const s = p.safetyPage;
   return (
     <>
@@ -168,9 +169,9 @@ export function SafetyPage({ t, p }: { t: Dict; p: PagesDict }) {
               <h2 className="t-h3">{s.policyTitle}</h2>
               <p className="mt-3 max-w-xl text-bone/70">{s.policyBody}</p>
             </div>
-            <a href="mailto:info@rgsksa.com?subject=HSE%20documents%20request" className="inline-flex h-14 shrink-0 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
+            <Link href={`/${locale}/contact#prequal`} className="inline-flex h-14 shrink-0 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
               {s.policyButton}
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -648,6 +649,8 @@ export function AboutPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Loc
           </ul>
         </div>
       </section>
+
+      <Team locale={locale} />
 
       <Tamimi t={t} />
 
