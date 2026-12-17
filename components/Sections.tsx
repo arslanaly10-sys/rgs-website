@@ -1,0 +1,499 @@
+"use client";
+
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { useRef, useState } from "react";
+import { unsplash, type Dict } from "@/content";
+import { Counter, Magnetic, RiseLines } from "./fx";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+/* ---------- Stats + intro ---------- */
+export function Intro({ t }: { t: Dict }) {
+  return (
+    <section className="relative border-t border-steel-700 bg-black px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="intro-title">
+      <div className="mx-auto max-w-[1440px]">
+        <dl className="grid grid-cols-2 gap-y-10 border-b border-steel-700 pb-16 lg:grid-cols-4">
+          {t.stats.items.map((s) => (
+            <div key={s.label} className="flex flex-col border-s border-steel-700 ps-5">
+              <dt className="order-2 mt-2 text-sm text-galv">{s.label}</dt>
+              <dd className="font-display text-6xl font-extrabold text-bone sm:text-7xl">
+                <Counter to={s.value} />
+                <span className="text-amber">{s.suffix}</span>
+                <sup className="ms-1 align-super text-base text-galv">*</sup>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-xs text-steel-400">{t.stats.note}</p>
+
+        <div className="mt-24 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
+          <h2 id="intro-title" className="t-h2">
+            <RiseLines lines={[t.intro.title]} inViewOnly />
+          </h2>
+          <div className="space-y-6 text-lg leading-relaxed text-bone/75 lg:pt-3">
+            {t.intro.body.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Services: big rows, a photo follows the pointer, rows open on click ---------- */
+export function Services({ t, onAsk }: { t: Dict; onAsk: (slug: string) => void }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 180, damping: 22 });
+  const y = useSpring(my, { stiffness: 180, damping: 22 });
+  const reduce = useReducedMotion();
+
+  return (
+    <section id="services" className="relative bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="services-title">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
+          <h2 id="services-title" className="t-h2">
+            <RiseLines lines={[t.services.title]} inViewOnly />
+          </h2>
+          <p className="t-lead text-bone/70 lg:justify-self-end">{t.services.lead}</p>
+        </div>
+
+        <ul
+          ref={listRef}
+          className="relative mt-16 border-t border-steel-700"
+          onPointerMove={(e) => {
+            const r = listRef.current!.getBoundingClientRect();
+            mx.set(e.clientX - r.left);
+            my.set(e.clientY - r.top);
+          }}
+          onPointerLeave={() => setHover(null)}
+        >
+          {/* floating photo, fine pointers only */}
+          {!reduce && (
+            <motion.div
+              className="pointer-events-none absolute left-0 top-0 z-20 hidden h-56 w-80 overflow-hidden rounded-md [@media(pointer:fine)]:block"
+              style={{ x, y, translateX: "-50%", translateY: "-115%" }}
+              animate={{ opacity: hover !== null && hover !== open ? 1 : 0, scale: hover !== null && hover !== open ? 1 : 0.7 }}
+              transition={{ duration: 0.35, ease }}
+              aria-hidden
+            >
+              {t.services.items.map((s, i) => (
+                <motion.img
+                  key={s.slug}
+                  src={unsplash(s.image, 640)}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  animate={{ opacity: hover === i ? 1 : 0, scale: hover === i ? 1 : 1.15 }}
+                  transition={{ duration: 0.5, ease }}
+                />
+              ))}
+            </motion.div>
+          )}
+
+          {t.services.items.map((s, i) => {
+            const isOpen = open === i;
+            return (
+              <li key={s.slug} className="border-b border-steel-700" onPointerEnter={() => setHover(i)}>
+                <button
+                  className="group grid w-full grid-cols-[1fr_auto] items-center gap-4 py-7 text-start sm:py-9"
+                  aria-expanded={isOpen}
+                  aria-controls={`svc-${s.slug}`}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                >
+                  <span>
+                    <span className={`t-h3 block transition-colors duration-300 ${isOpen ? "text-amber" : "group-hover:text-amber"}`}>{s.name}</span>
+                    <span className="mt-2 block text-base text-galv">{s.line}</span>
+                  </span>
+                  <motion.span
+                    className="relative flex h-12 w-12 items-center justify-center rounded-full border border-steel-600"
+                    animate={{ rotate: isOpen ? 45 : 0, borderColor: isOpen ? "var(--color-amber)" : "var(--color-steel-600)" }}
+                    aria-hidden
+                  >
+                    <span className="absolute h-0.5 w-4 bg-bone" />
+                    <span className="absolute h-4 w-0.5 bg-bone" />
+                  </motion.span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={`svc-${s.slug}`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.55, ease }}
+                      className="overflow-hidden"
+                    >
+                      <div className="grid gap-8 pb-10 md:grid-cols-[1fr_1.1fr]">
+                        <div className="relative aspect-[16/10] overflow-hidden rounded-md">
+                          <motion.img
+                            src={unsplash(s.image, 1000)}
+                            alt=""
+                            className="h-full w-full object-cover"
+                            initial={{ scale: 1.2 }}
+                            animate={{ scale: 1 }}
+                            transition={{ duration: 1.2, ease }}
+                          />
+                        </div>
+                        <div className="flex flex-col justify-between gap-6">
+                          <p className="max-w-xl text-lg leading-relaxed text-bone/80">{s.detail}</p>
+                          <button
+                            onClick={() => onAsk(s.slug)}
+                            className="inline-flex h-12 w-fit items-center rounded-full border border-amber px-6 text-sm font-semibold text-amber transition-colors hover:bg-amber hover:text-black"
+                          >
+                            {t.services.ask}
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Process: a pinned ledger you travel along ---------- */
+export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const n = t.process.steps.length;
+  const x = useTransform(scrollYProgress, [0.05, 0.95], ["0%", `${(rtl ? 1 : -1) * ((n - 1) / (n + 0.6)) * 100}%`]);
+  const line = useTransform(scrollYProgress, [0.05, 0.95], [0, 1]);
+
+  if (reduce) {
+    return (
+      <section className="bg-steel-900 px-5 py-28 sm:px-8" aria-labelledby="process-title">
+        <div className="mx-auto max-w-[1440px]">
+          <h2 id="process-title" className="t-h2">{t.process.title}</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-5">
+            {t.process.steps.map((s, i) => (
+              <li key={s.name}>
+                <span className="font-display text-5xl text-amber">{i + 1}</span>
+                <h3 className="t-h3 mt-3">{s.name}</h3>
+                <p className="mt-3 text-galv">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={ref} className="relative bg-steel-900" style={{ height: `${n * 75}svh` }} aria-labelledby="process-title">
+      <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8">
+          <h2 id="process-title" className="t-h2">{t.process.title}</h2>
+          <p className="t-lead mt-4 text-galv">{t.process.lead}</p>
+        </div>
+        <div className="relative mt-16">
+          {/* the ledger */}
+          <div className="absolute inset-x-0 top-[34px] h-1.5 bg-steel-700" />
+          <motion.div className="absolute inset-x-0 top-[34px] h-1.5 bg-amber" style={{ scaleX: line, transformOrigin: rtl ? "right" : "left" }} />
+          <motion.ol className="flex w-max gap-0 ps-5 sm:ps-8 lg:ps-[max(2rem,calc((100vw-1440px)/2+2rem))]" style={{ x }}>
+            {t.process.steps.map((s, i) => (
+              <li key={s.name} className="w-[78vw] shrink-0 pe-10 sm:w-[46vw] lg:w-[30vw]">
+                <div className="relative flex h-[76px] items-center">
+                  <span className="relative z-10 flex h-[76px] w-[76px] items-center justify-center rounded-full border-4 border-steel-900 bg-amber font-display text-3xl font-extrabold text-black">
+                    {i + 1}
+                  </span>
+                </div>
+                <h3 className="t-h3 mt-8">{s.name}</h3>
+                <p className="mt-4 max-w-sm text-lg leading-relaxed text-bone/70">{s.body}</p>
+              </li>
+            ))}
+          </motion.ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Projects: asymmetric gallery with clip reveals and parallax ---------- */
+function ProjectCard({ p, i }: { p: Dict["projects"]["items"][number]; i: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-8%", "8%"]);
+  const wide = i % 3 === 0;
+  return (
+    <motion.article
+      ref={ref}
+      className={`group ${wide ? "md:col-span-2" : ""}`}
+      initial={reduce ? false : { clipPath: "inset(18% 0 0 0)", opacity: 0 }}
+      whileInView={{ clipPath: "inset(0% 0 0 0)", opacity: 1 }}
+      viewport={{ once: true, margin: "-10%" }}
+      transition={{ duration: 1.1, ease }}
+    >
+      <div className={`relative overflow-hidden rounded-md ${wide ? "aspect-[16/8]" : "aspect-[4/3]"}`}>
+        <motion.img
+          src={unsplash(p.image, wide ? 1800 : 1100)}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-[116%] w-full -translate-y-[8%] object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-105"
+          style={{ y: imgY }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+        <div className="absolute start-5 top-5 flex gap-2 text-xs">
+          <span className="rounded-full bg-amber px-3 py-1 font-semibold text-black">{p.sector}</span>
+          <span className="rounded-full bg-black/60 px-3 py-1 text-bone backdrop-blur">{p.place}</span>
+        </div>
+        <div className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7">
+          <h3 className="t-h3 max-w-2xl">{p.name}</h3>
+          <p className="mt-3 max-w-xl text-bone/75 transition-all duration-500 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
+            {p.body}
+          </p>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+export function Projects({ t }: { t: Dict }) {
+  return (
+    <section id="projects" className="bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="projects-title">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
+          <h2 id="projects-title" className="t-h2">
+            <RiseLines lines={[t.projects.title]} inViewOnly />
+          </h2>
+          <p className="t-lead text-bone/70 lg:justify-self-end">{t.projects.lead}</p>
+        </div>
+        <div className="mt-16 grid gap-5 md:grid-cols-2">
+          {t.projects.items.map((p, i) => (
+            <ProjectCard key={p.name} p={p} i={i} />
+          ))}
+        </div>
+        <div className="mt-14 flex justify-center">
+          <Magnetic>
+            <a href="#quote" className="inline-flex h-14 items-center rounded-full border border-bone px-8 transition-colors hover:border-amber hover:bg-amber hover:text-black">
+              {t.projects.cta}
+            </a>
+          </Magnetic>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Safety: physical scaffold tags that swing and flip ---------- */
+const tagColor: Record<string, string> = {
+  green: "bg-tag-green",
+  amber: "bg-amber",
+  red: "bg-tag-red",
+};
+
+function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: number }) {
+  const [flipped, setFlipped] = useState(false);
+  const reduce = useReducedMotion();
+  return (
+    <motion.li
+      className="flex flex-col items-center"
+      initial={reduce ? false : { rotate: -40, opacity: 0 }}
+      whileInView={{ rotate: [-40, 14, -6, 0], opacity: 1 }}
+      viewport={{ once: true, margin: "-15%" }}
+      transition={{ duration: 1.6, delay: i * 0.18, ease: "easeOut" }}
+      style={{ transformOrigin: "50% 0%" }}
+    >
+      <span className="h-10 w-0.5 bg-galv sm:h-14" aria-hidden />
+      <motion.button
+        className="relative h-[200px] w-full max-w-[240px] [perspective:1000px] sm:h-[300px]"
+        whileHover={reduce ? undefined : { rotate: i === 1 ? -4 : 4 }}
+        onClick={() => setFlipped((f) => !f)}
+        aria-pressed={flipped}
+        aria-label={tag.title}
+        style={{ transformOrigin: "50% 0%" }}
+      >
+        <motion.span
+          className="absolute inset-0 block [transform-style:preserve-3d]"
+          animate={{ rotateY: flipped ? 180 : 0 }}
+          transition={{ duration: 0.7, ease }}
+        >
+          <span className={`absolute inset-0 flex flex-col items-center rounded-2xl ${tagColor[tag.tone]} p-3 text-black sm:p-6 [backface-visibility:hidden]`}>
+            <span className="h-4 w-4 rounded-full bg-black" />
+            <span className="mt-auto font-display text-2xl font-extrabold uppercase leading-[0.9] sm:text-4xl">{tag.title}</span>
+            <span className="mt-6 h-1 w-full rounded bg-black/25" />
+            <span className="mt-2 h-1 w-2/3 self-start rounded bg-black/25" />
+          </span>
+          <span className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-steel-600 bg-steel-800 p-3 text-center text-sm leading-snug sm:p-6 sm:text-lg text-bone [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            {tag.body}
+          </span>
+        </motion.span>
+      </motion.button>
+    </motion.li>
+  );
+}
+
+export function Safety({ t }: { t: Dict }) {
+  return (
+    <section id="safety" className="relative overflow-hidden bg-steel-900 px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="safety-title">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="grid gap-16 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+          <div className="lg:sticky lg:top-32">
+            <h2 id="safety-title" className="t-mega">
+              <RiseLines lines={[t.safety.title]} inViewOnly />
+            </h2>
+            <p className="t-lead mt-8 text-bone/75">{t.safety.body}</p>
+            <p className="mt-6 text-sm text-galv">{t.safety.hint}</p>
+          </div>
+          <div>
+            {/* the tube the tags hang from */}
+            <div className="h-2 rounded-full bg-galv/60" aria-hidden />
+            <ul className="grid grid-cols-3 gap-3 sm:gap-5">
+              {t.safety.tags.map((tag, i) => (
+                <SafetyTag key={tag.title} tag={tag} i={i} />
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-28 border-t border-steel-700 pt-12">
+          <h3 className="t-h3 max-w-xl">{t.safety.certsTitle}</h3>
+          <ul className="mt-10 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
+            {t.safety.certs.map((c) => (
+              <li key={c.name} className="bg-steel-900 p-7">
+                <p className="font-display text-3xl font-bold">
+                  {c.name}
+                  {c.placeholder && <sup className="ms-1 text-base text-galv">*</sup>}
+                </p>
+                <p className="mt-2 text-galv">{c.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Clients marquee ---------- */
+export function Clients({ t }: { t: Dict }) {
+  const names = [...t.clients.names, ...t.clients.names];
+  return (
+    <section className="overflow-hidden border-y border-steel-700 bg-black py-16" aria-labelledby="clients-title">
+      <h2 id="clients-title" className="mx-auto max-w-[1440px] px-5 text-sm text-galv sm:px-8">
+        {t.clients.title}
+      </h2>
+      <div className="mt-10 flex w-max marquee-track" aria-hidden>
+        {[0, 1].map((k) => (
+          <ul key={k} className="flex shrink-0 items-center">
+            {names.map((n, i) => (
+              <li key={`${k}-${i}`} className="flex items-center whitespace-nowrap font-display text-5xl font-extrabold uppercase text-steel-400 sm:text-7xl">
+                <span className="px-10 transition-colors hover:text-bone">{n}</span>
+                <span className="h-3 w-3 rounded-full bg-amber" />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+      <ul className="sr-only">
+        {t.clients.names.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Tamimi group: sectors as a lit coupler grid ---------- */
+export function Tamimi({ t }: { t: Dict }) {
+  const [active, setActive] = useState<number | null>(null);
+  const reduce = useReducedMotion();
+  return (
+    <section id="group" className="relative bg-black px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="group-title">
+      <div className="mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <h2 id="group-title" className="t-h2">
+            <RiseLines lines={[t.tamimi.title]} inViewOnly />
+          </h2>
+          <p className="t-lead mt-8 text-bone/75">{t.tamimi.body}</p>
+          <p className="mt-10 font-display text-[8rem] font-extrabold leading-none text-amber sm:text-[11rem]">15</p>
+          <p className="text-galv">{t.tamimi.sectorsLabel}</p>
+        </div>
+        <ul className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-md bg-steel-700 sm:grid-cols-3" onPointerLeave={() => setActive(null)}>
+          {t.tamimi.sectors.map((s, i) => {
+            const on = active === i;
+            const isRgs = s === "Construction" || s === "الإنشاءات";
+            return (
+              <motion.li
+                key={s}
+                onPointerEnter={() => setActive(i)}
+                className={`relative flex min-h-[120px] flex-col justify-between p-5 sm:min-h-[140px] ${isRgs ? "bg-amber text-black" : "bg-black"}`}
+                initial={reduce ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.04 }}
+              >
+                <motion.span
+                  className={`h-2.5 w-2.5 rounded-full ${isRgs ? "bg-black" : "bg-steel-600"}`}
+                  animate={{ scale: on ? 1.8 : 1, backgroundColor: on && !isRgs ? "#ffb81c" : undefined }}
+                />
+                <span className={`text-lg leading-tight ${isRgs ? "font-semibold" : on ? "text-bone" : "text-bone/70"}`}>
+                  {s}
+                  {isRgs && <span className="mt-1 block font-display text-3xl font-extrabold">RGS</span>}
+                </span>
+              </motion.li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Careers ---------- */
+export function Careers({ t }: { t: Dict }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 0.5], reduce ? [1, 1] : [0.82, 1]);
+  const radius = useTransform(scrollYProgress, [0, 0.5], reduce ? [6, 6] : [48, 6]);
+  return (
+    <section id="careers" ref={ref} className="bg-black px-3 py-10 sm:px-5" aria-labelledby="careers-title">
+      <motion.div className="relative mx-auto max-w-[1600px] overflow-hidden" style={{ scale, borderRadius: radius }}>
+        <img src={unsplash("photo-1541888946425-d81bb19240f5", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-black/70" />
+        <div className="relative grid gap-12 px-6 py-24 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-32">
+          <div>
+            <h2 id="careers-title" className="t-h2">
+              <RiseLines lines={[t.careers.title]} inViewOnly />
+            </h2>
+            <p className="t-lead mt-8 text-bone/80">{t.careers.body}</p>
+            <div className="mt-10">
+              <Magnetic>
+                <a href="mailto:info@rgsksa.com?subject=Careers%20at%20RGS" className="inline-flex h-14 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
+                  {t.careers.cta}
+                </a>
+              </Magnetic>
+            </div>
+          </div>
+          <figure className="self-end border-s-4 border-amber ps-6">
+            <blockquote lang="en" className="font-display text-3xl font-bold leading-tight sm:text-4xl">
+              “{t.careers.quote}”
+            </blockquote>
+            <figcaption className="mt-5 text-sm text-galv">
+              <span className="text-bone">{t.careers.who}</span>, {t.careers.role}
+            </figcaption>
+          </figure>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

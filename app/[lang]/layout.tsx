@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { Big_Shoulders, IBM_Plex_Sans_Arabic, Instrument_Sans } from "next/font/google";
+import { getDict, isLocale, locales } from "@/content";
+import "../globals.css";
+
+const shoulders = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-shoulders" });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-arabic" });
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export const viewport: Viewport = { themeColor: "#000000" };
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = getDict(lang);
+  return {
+    title: t.meta.title,
+    description: t.meta.description,
+    alternates: { languages: { en: "/en", ar: "/ar" } },
+    openGraph: { title: t.meta.title, description: t.meta.description, locale: lang === "ar" ? "ar_SA" : "en_US", type: "website" },
+    icons: { icon: "/icon.svg" },
+  };
+}
+
+export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return (
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${shoulders.variable} ${instrument.variable} ${plexArabic.variable}`}>
+      <body className="min-h-screen overflow-x-clip bg-black">{children}</body>
+    </html>
+  );
+}
