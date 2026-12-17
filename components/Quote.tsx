@@ -6,6 +6,7 @@ import { submitLead, track } from "@/lib/track";
 import Link from "next/link";
 import { openConsent } from "./Consent";
 import { getLegal } from "@/content/legal";
+import { getMedia } from "@/content/media";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
 import { Monogram } from "./Logo";
 
@@ -277,6 +278,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
     [`/${locale}/rental`, t.nav.rental],
     [`/${locale}/careers`, t.nav.careers],
     [`/${locale}/media`, t.nav.media],
+    ...getMedia(locale).hub.sections.map((x) => [`/${locale}/${x.key}`, x.name]),
     [`/${locale}/about`, t.nav.about],
     [`/${locale}/contact`, t.nav.contact],
   ];

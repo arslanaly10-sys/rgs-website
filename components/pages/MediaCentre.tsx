@@ -1,0 +1,359 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useState } from "react";
+import type { Locale, PagesDict } from "@/content";
+import { getMedia, type Block } from "@/content/media";
+import { track } from "@/lib/track";
+import { Reveal } from "../Page";
+
+const Arrow = () => (
+  <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
+    →
+  </span>
+);
+
+/* ---------- Photo viewer shared by the gallery ---------- */
+type Photo = { src: string; caption: string };
+function Lightbox({ photos, idx, setIdx, labels }: { photos: Photo[]; idx: number | null; setIdx: (i: number | null) => void; labels: PagesDict["mediaPage"] }) {
+  const reduce = useReducedMotion();
+  const step = useCallback((d: number) => setIdx(idx === null ? null : (idx + d + photos.length) % photos.length), [idx, photos.length, setIdx]);
+  useEffect(() => {
+    if (idx === null) return;
+    const on = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIdx(null);
+      if (e.key === "ArrowRight") step(document.dir === "rtl" ? -1 : 1);
+      if (e.key === "ArrowLeft") step(document.dir === "rtl" ? 1 : -1);
+    };
+    window.addEventListener("keydown", on);
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", on);
+      document.documentElement.style.overflow = "";
+    };
+  }, [idx, step, setIdx]);
+  return (
+    <AnimatePresence>
+      {idx !== null && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={photos[idx].caption}
+          className="fixed inset-0 z-[95] flex flex-col bg-black/95 p-4 backdrop-blur sm:p-8"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setIdx(null)}
+          data-lenis-prevent
+        >
+          <div className="flex items-center justify-between gap-4 text-sm" onClick={(e) => e.stopPropagation()}>
+            <span className="text-galv" dir="ltr">
+              {idx + 1} / {photos.length}
+            </span>
+            <button autoFocus onClick={() => setIdx(null)} className="h-11 rounded-full border border-steel-600 px-5 hover:border-amber">
+              {labels.close}
+            </button>
+          </div>
+          <div className="relative flex flex-1 items-center justify-center py-6">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={photos[idx].src}
+                src={photos[idx].src}
+                alt={photos[idx].caption}
+                className="max-h-[78vh] max-w-full rounded-md object-contain"
+                initial={reduce ? false : { opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </AnimatePresence>
+          </div>
+          <div className="flex items-center justify-between gap-4" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => step(-1)} className="h-12 rounded-full border border-steel-600 px-5 hover:border-amber">
+              {labels.prev}
+            </button>
+            <p className="hidden text-center sm:block">{photos[idx].caption}</p>
+            <button onClick={() => step(1)} className="h-12 rounded-full border border-steel-600 px-5 hover:border-amber">
+              {labels.next}
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function PhotoGrid({ photos, onOpen, offset = 0 }: { photos: Photo[]; onOpen: (i: number) => void; offset?: number }) {
+  return (
+    <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+      {photos.map((ph, i) => (
+        <Reveal as="li" key={ph.src} delay={(i % 3) * 0.06} className="mb-4 break-inside-avoid">
+          <button onClick={() => onOpen(offset + i)} className="group relative block w-full overflow-hidden rounded-md bg-steel-900" aria-label={ph.caption}>
+            <img src={ph.src} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-start text-sm opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              {ph.caption}
+            </span>
+          </button>
+        </Reveal>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------- Gallery ---------- */
+export function GalleryPage({ locale, p, projectPhotos }: { locale: Locale; p: PagesDict; projectPhotos: Photo[] }) {
+  const m = getMedia(locale).gallery;
+  const all = [...m.items, ...projectPhotos];
+  const [idx, setIdx] = useState<number | null>(null);
+  return (
+    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36" aria-label={m.title}>
+      <div className="mx-auto max-w-[1440px]">
+        <PhotoGrid photos={m.items} onOpen={setIdx} />
+        {projectPhotos.length > 0 && (
+          <>
+            <h2 className="t-h3 mb-8 mt-20">{m.more}</h2>
+            <PhotoGrid photos={projectPhotos} onOpen={setIdx} offset={m.items.length} />
+          </>
+        )}
+      </div>
+      <Lightbox photos={all} idx={idx} setIdx={setIdx} labels={p.mediaPage} />
+    </section>
+  );
+}
+
+/* ---------- Videos ---------- */
+export function VideosPage({ locale }: { locale: Locale }) {
+  const m = getMedia(locale).videos;
+  return (
+    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36" aria-label={m.title}>
+      <ul className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-2">
+        {m.items.map((v, i) => (
+          <Reveal as="li" key={v.src} delay={i * 0.08}>
+            <div className="overflow-hidden rounded-md border border-steel-700 bg-steel-900">
+              <video
+                controls
+                playsInline
+                preload="none"
+                poster={v.poster}
+                className="aspect-video w-full bg-black object-contain"
+                onPlay={() => track("video_play", { video: v.src, locale })}
+              >
+                <source src={v.src} type="video/mp4" />
+                {m.noVideo}
+              </video>
+            </div>
+            <p className="mt-5 text-sm text-galv">{v.place}</p>
+            <h2 className="t-h3 mt-1">{v.title}</h2>
+            <p className="mt-3 max-w-xl text-bone/75">{v.body}</p>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- News and blog lists ---------- */
+type Card = { slug: string; date: string; iso: string; title: string; summary: string; image: string; meta: string };
+function ArticleList({ items, base, more }: { items: Card[]; base: string; more: string }) {
+  const [first, ...rest] = items;
+  return (
+    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36">
+      <div className="mx-auto max-w-[1440px]">
+        {first && (
+          <Reveal>
+            <Link href={`${base}/${first.slug}`} className="group grid overflow-hidden rounded-md border border-steel-700 bg-steel-900 transition-colors hover:border-amber lg:grid-cols-[1.2fr_1fr]">
+              <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto">
+                <img src={first.image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              </div>
+              <div className="flex flex-col justify-between gap-10 p-8 sm:p-10">
+                <div>
+                  <p className="text-sm text-galv">
+                    <time dateTime={first.iso}>{first.date}</time> · {first.meta}
+                  </p>
+                  <h2 className="t-h3 mt-4 transition-colors group-hover:text-amber">{first.title}</h2>
+                  <p className="mt-4 text-lg text-bone/75">{first.summary}</p>
+                </div>
+                <span className="inline-flex items-center gap-2 font-semibold text-amber">
+                  {more} <Arrow />
+                </span>
+              </div>
+            </Link>
+          </Reveal>
+        )}
+        {rest.length > 0 && (
+          <ul className="mt-6 grid gap-6 md:grid-cols-2">
+            {rest.map((x, i) => (
+              <Reveal as="li" key={x.slug} delay={i * 0.08}>
+                <Link href={`${base}/${x.slug}`} className="group flex h-full flex-col overflow-hidden rounded-md border border-steel-700 transition-colors hover:border-amber">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-steel-900">
+                    <img src={x.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between gap-8 p-7">
+                    <div>
+                      <p className="text-sm text-galv">
+                        <time dateTime={x.iso}>{x.date}</time> · {x.meta}
+                      </p>
+                      <h2 className="mt-3 font-display text-3xl font-bold uppercase leading-tight transition-colors group-hover:text-amber">{x.title}</h2>
+                      <p className="mt-3 text-bone/70">{x.summary}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-amber">
+                      {more} <Arrow />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function NewsPage({ locale }: { locale: Locale }) {
+  const n = getMedia(locale).news;
+  return <ArticleList base={`/${locale}/news`} more={n.readMore} items={n.items.map((x) => ({ ...x, meta: x.source }))} />;
+}
+export function BlogPage({ locale }: { locale: Locale }) {
+  const b = getMedia(locale).blog;
+  return <ArticleList base={`/${locale}/blog`} more={b.readMore} items={b.items.map((x) => ({ ...x, meta: `${x.category} · ${x.readTime}` }))} />;
+}
+
+/* ---------- One article (news or blog) ---------- */
+export function ArticleBody({ blocks }: { blocks: Block[] }) {
+  return (
+    <div className="space-y-6 text-lg leading-relaxed text-bone/85">
+      {blocks.map((b, i) =>
+        "h" in b ? (
+          <h2 key={i} className="t-h3 !mt-14 text-bone">
+            {b.h}
+          </h2>
+        ) : "ul" in b ? (
+          <ul key={i} className="space-y-3 ps-6">
+            {b.ul.map((li) => (
+              <li key={li} className="relative before:absolute before:-start-5 before:top-3 before:h-1.5 before:w-1.5 before:rounded-full before:bg-amber">
+                {li}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{b.p}</p>
+        ),
+      )}
+    </div>
+  );
+}
+
+/* ---------- Brochures ---------- */
+export function BrochuresPage({ locale }: { locale: Locale }) {
+  const b = getMedia(locale).brochures;
+  return (
+    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36" aria-label={b.title}>
+      <div className="mx-auto max-w-[1440px]">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {b.items.map((x, i) => (
+            <Reveal as="li" key={x.file} delay={i * 0.06} className="flex flex-col rounded-md border border-steel-700 bg-steel-900 p-7">
+              <a href={x.file} target="_blank" rel="noopener" tabIndex={-1} aria-hidden className="group relative mb-8 block aspect-[4/3] overflow-hidden rounded-sm bg-black">
+                <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
+                <img
+                  src={x.file.replace("/brochures/", "/media/brochures/").replace(/\.pdf$/, ".webp")}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </a>
+              <h2 className="font-display text-2xl font-bold uppercase leading-tight">{x.title}</h2>
+              <p className="mt-2 flex-1 text-galv">{x.body}</p>
+              <div className="mt-6 flex items-center gap-3">
+                <a
+                  href={x.file}
+                  download
+                  onClick={() => track("brochure_download", { file: x.file, locale })}
+                  className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone"
+                >
+                  {b.download}
+                </a>
+                <a href={x.file} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-full border border-steel-600 px-4 text-sm hover:border-amber" aria-label={`${b.view}: ${x.title}`}>
+                  {b.view}
+                </a>
+              </div>
+              <p className="mt-3 text-xs text-steel-400" dir="ltr">PDF · {x.size}</p>
+            </Reveal>
+          ))}
+        </ul>
+        <div className="mt-16 flex flex-col gap-6 rounded-md border border-steel-700 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+          <div>
+            <h2 className="t-h3">{b.askTitle}</h2>
+            <p className="mt-3 max-w-xl text-bone/70">{b.askBody}</p>
+          </div>
+          <Link href={`/${locale}/contact#prequal`} className="inline-flex h-14 shrink-0 items-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
+            {b.askButton}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Hub ---------- */
+export function MediaHub({ locale }: { locale: Locale }) {
+  const m = getMedia(locale);
+  const cover: Record<string, string> = {
+    gallery: m.gallery.items[0].src,
+    videos: m.videos.items[0].poster,
+    news: m.news.items[0].image,
+    blog: m.blog.items[0].image,
+    brochures: "/images/tube-stock.webp",
+  };
+  const latest = [
+    ...m.blog.items.map((x) => ({ ...x, href: `/${locale}/blog/${x.slug}`, kind: m.hub.sections[3].name })),
+    ...m.news.items.map((x) => ({ ...x, href: `/${locale}/news/${x.slug}`, kind: m.hub.sections[2].name })),
+  ]
+    .sort((a, b) => b.iso.localeCompare(a.iso))
+    .slice(0, 3);
+  return (
+    <>
+      <section className="bg-black px-5 pb-24 sm:px-8 lg:pb-32">
+        <ul className="mx-auto grid max-w-[1440px] gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          {m.hub.sections.map((s, i) => (
+            <Reveal as="li" key={s.key} delay={i * 0.06} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+              <Link href={`/${locale}/${s.key}`} className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-md">
+                <img src={cover[s.key]} alt="" loading={i < 2 ? undefined : "lazy"} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/10" />
+                <span className="relative p-6 sm:p-8">
+                  <span className="t-h3 flex items-center gap-3 transition-colors group-hover:text-amber">
+                    {s.name} <Arrow />
+                  </span>
+                  <span className="mt-2 block text-bone/75">{s.line}</span>
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+      <section className="bg-steel-900 px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="latest-title">
+        <div className="mx-auto max-w-[1440px]">
+          <h2 id="latest-title" className="t-h2">{m.hub.latest}</h2>
+          <ul className="mt-12 border-t border-steel-700">
+            {latest.map((x) => (
+              <li key={x.href} className="border-b border-steel-700">
+                <Link href={x.href} className="group grid gap-2 py-7 sm:grid-cols-[180px_1fr_auto] sm:items-center sm:gap-8">
+                  <span className="text-sm text-galv">
+                    {x.kind} · <time dateTime={x.iso}>{x.date}</time>
+                  </span>
+                  <span className="text-xl font-semibold transition-colors group-hover:text-amber sm:text-2xl">{x.title}</span>
+                  <span className="hidden text-amber sm:block">
+                    <Arrow />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
+  );
+}
+

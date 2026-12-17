@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PHONE, WHATSAPP, projectSlugs, unsplash, type Dict, type Locale } from "@/content";
 import { Lockup } from "./Logo";
+import { getMedia } from "@/content/media";
 import { Magnetic } from "./fx";
 
 export function navLinks(t: Dict, locale: Locale) {
@@ -14,6 +15,7 @@ export function navLinks(t: Dict, locale: Locale) {
     [`/${locale}/projects`, t.nav.projects],
     [`/${locale}/safety`, t.nav.safety],
     [`/${locale}/rental`, t.nav.rental],
+    [`/${locale}/media`, t.nav.media],
     [`/${locale}/careers`, t.nav.careers],
     [`/${locale}/about`, t.nav.about],
   ] as const;
@@ -55,7 +57,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
   const other = locale === "en" ? "ar" : "en";
   const otherPath = pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${other}`);
   const links = navLinks(t, locale);
-  const mobile = [...links, [`/${locale}/media`, t.nav.media] as const, [`/${locale}/contact`, t.nav.contact] as const];
+  const mobile = [...links, [`/${locale}/contact`, t.nav.contact] as const];
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
@@ -259,6 +261,7 @@ function MobileMenu({
   const sub: Record<string, { href: string; name: string }[]> = {
     services: t.services.items.map((s) => ({ href: `/${locale}/services/${s.slug}`, name: s.name })),
     projects: t.projects.items.map((p, i) => ({ href: `/${locale}/projects/${projectSlugs[i]}`, name: p.name })),
+    media: getMedia(locale).hub.sections.map((s) => ({ href: `/${locale}/${s.key}`, name: s.name })),
   };
 
   return (
@@ -332,7 +335,7 @@ function MobileMenu({
                       ))}
                       <li className="pb-3">
                         <Link href={href} onClick={onClose} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-amber">
-                          {key === "services" ? t.nav.allServices : t.projects.all}
+                          {key === "services" ? t.nav.allServices : key === "media" ? getMedia(locale).common.all : t.projects.all}
                           <span aria-hidden className="rtl:rotate-180">→</span>
                         </Link>
                       </li>
