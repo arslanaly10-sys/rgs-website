@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BayMark, GridMonogram, Monogram, RgsBadge, TagMark } from "@/components/Logo";
+import { BayMark, GridMonogram, Monogram, TagMark } from "@/components/Logo";
 import { WORD_BRACES, WORD_LETTERS, WORD_RAIL, WORD_SLANTS } from "@/components/logo-geometry";
 
 export const metadata: Metadata = { title: "RGS | Logo concepts", robots: { index: false } };
@@ -10,7 +10,7 @@ const palette = [
   { name: "Mist", hex: "#F3F4F6", use: "Panels and alternate sections.", cls: "bg-steel-800 border border-steel-700" },
   { name: "Slate", hex: "#4B5563", use: "Secondary text.", cls: "bg-galv" },
   { name: "Ink", hex: "#111827", use: "Headings and body text.", cls: "bg-bone" },
-  { name: "RGS orange", hex: "#F25F2C", use: "The badge. Decorative only: too light for small text.", cls: "bg-rgs" },
+  { name: "Rail amber", hex: "#FFB81C", use: "The guardrail over the RGS wordmark. Logo only.", cls: "bg-rail" },
   { name: "Action orange", hex: "#C2410C", use: "Buttons, links and focus. Passes 4.5:1 on white and under white text.", cls: "bg-amber" },
   { name: "Footer brown", hex: "#2A0F05", use: "The orange-to-brown footer gradient.", cls: "bg-[#2A0F05]" },
   { name: "Tag green", hex: "#15803D", use: "Only for the safe-to-use tag.", cls: "bg-tag-green" },
@@ -30,13 +30,13 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
       <div className="mx-auto max-w-[1280px]">
         <header className="flex h-20 items-center justify-between">
           <Link href={`/${lang}`} className="text-sm text-galv hover:text-amber">Back to the homepage</Link>
-          <span className="text-sm text-galv">RGS identity, v3 (rgsksa.com theme)</span>
+          <span className="text-sm text-galv">RGS identity, v3 (rgsksa.com colours, RGS wordmark)</span>
         </header>
 
         <section className="grid min-h-[80vh] place-items-center bg-elevation">
           <div className="w-full max-w-3xl text-center">
-            <RgsBadge animate className="mx-auto w-full max-w-xs" />
-            <p className="mt-10 text-lg text-galv">The RGS badge from rgsksa.com, redrawn as a sharp vector. The wordmark concepts below are kept for reference.</p>
+            <Monogram animate className="mx-auto w-full max-w-2xl" />
+            <p className="mt-10 text-lg text-galv">The RGS wordmark, the primary logo: heavy letters under an amber guardrail, with a braced spine.</p>
           </div>
         </section>
 

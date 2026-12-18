@@ -7,7 +7,7 @@ import type { Locale, PagesDict } from "@/content";
 import { getMedia, type Block } from "@/content/media";
 import { track } from "@/lib/track";
 import { Reveal } from "../Page";
-import { RgsBadge } from "../Logo";
+import { Monogram } from "../Logo";
 
 const Arrow = () => (
   <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
@@ -258,7 +258,7 @@ function BrochureCover({ title, photo, label, brand, year, no }: { title: string
         <span className="absolute inset-0 bg-amber mix-blend-multiply opacity-60" />
         <span className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black" />
         <span className="absolute start-4 top-5">
-          <RgsBadge className="h-9 w-9" title="" />
+          <Monogram className="h-6 w-auto" title="" />
         </span>
         <span className="absolute end-4 top-5 font-display text-sm font-bold text-bone/80">
           <span dir="ltr">{String(no).padStart(2, "0")}</span>

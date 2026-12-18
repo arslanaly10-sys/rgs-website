@@ -1,6 +1,8 @@
 // English copy for the RGS website.
 // Figures marked with `placeholder: true` are illustrative and must be confirmed by RGS before launch.
 
+import { CLIENT_LOGOS } from "./clients";
+
 export const en = {
   meta: {
     title: "RGS | Scaffolding & Access Across Saudi Arabia",
@@ -248,11 +250,7 @@ export const en = {
   },
   clients: {
     title: "Trusted on sites that can't afford mistakes",
-    names: ["Saudi Aramco", "Sadara Chemical Company", "Tamimi Group", "Qiddiya", "Al Bargash"],
-    logos: [
-      { name: "Saudi Aramco", src: "/images/logo-aramco.webp" },
-      { name: "Tamimi Group", src: "/images/logo-tamimi.webp" },
-    ],
+    logos: CLIENT_LOGOS,
   },
   tamimi: {
     title: "Part of Tamimi Holdings",

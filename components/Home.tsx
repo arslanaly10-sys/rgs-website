@@ -23,7 +23,7 @@ export function Home({ t, locale }: { t: Dict; locale: Locale }) {
       <Process t={t} rtl={locale === "ar"} />
       <Projects t={t} locale={locale} />
       <Safety t={t} locale={locale} />
-      <Clients t={t} />
+      <Clients t={t} locale={locale} />
       <Testimonials locale={locale} />
       <Tamimi t={t} />
       <Careers t={t} locale={locale} />

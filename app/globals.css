@@ -20,6 +20,8 @@
   --color-tag-green: #15803d;
   --color-tag-red: #dc2626;
   --color-rgs: #f25f2c;
+  /* The logo's guardrail stays safety amber, as in the client-approved wordmark */
+  --color-rail: #ffb81c;
 
   --font-display: var(--font-poppins), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -211,6 +213,12 @@ html[lang="ar"] .t-h2 {
 }
 html[dir="rtl"] .marquee-track {
   animation-name: marquee-rtl;
+}
+.marquee-slow {
+  animation-duration: 80s;
+}
+.marquee-slow:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

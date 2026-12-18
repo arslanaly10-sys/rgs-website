@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 
 export default async function Image() {
-  const svg = await readFile(join(process.cwd(), "public/brand/rgs-badge.svg"), "utf8");
+  const svg = await readFile(join(process.cwd(), "public/brand/rgs-logo.svg"), "utf8");
   const logo = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   return new ImageResponse(
     (
@@ -31,7 +31,7 @@ export default async function Image() {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} width={170} height={170} alt="" />
+        <img src={logo} width={420} height={150} alt="" />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.05, maxWidth: 900 }}>Scaffolding and access across Saudi Arabia</div>
           <div style={{ marginTop: 28, display: "flex", alignItems: "center", fontSize: 28, color: "#4B5563" }}>

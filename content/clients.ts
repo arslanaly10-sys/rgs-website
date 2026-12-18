@@ -1,0 +1,32 @@
+/*
+  Client logos for the "Trusted on sites" strip, from the client's logo pack (Dec 2026).
+  Left out on purpose, following the pack's own review notes: software providers (Microsoft,
+  Autodesk), the IPAF training badge, and the Penetron and Bitumat material brands, which are
+  suppliers rather than clients.
+  `dark: true` marks logos drawn in white, which need a dark tile.
+  Files in the pack's "For review" folder still need RGS to confirm the relationship and current artwork.
+*/
+export type ClientLogo = { name: string; ar: string; src: string; dark?: boolean; review?: boolean };
+
+export const CLIENT_LOGOS: ClientLogo[] = [
+  { name: "Saudi Aramco", ar: "أرامكو السعودية", src: "/clients/aramco.webp" },
+  { name: "Sadara Chemical Company", ar: "صدارة للكيميائيات", src: "/clients/sadara.svg", dark: true },
+  { name: "SABIC", ar: "سابك", src: "/clients/sabic.webp", review: true },
+  { name: "YASREF", ar: "ياسرف", src: "/clients/yasref.webp" },
+  { name: "Qiddiya", ar: "القدية", src: "/clients/qiddiya.webp", review: true },
+  { name: "Consolidated Contractors Company", ar: "شركة اتحاد المقاولين", src: "/clients/ccc.svg" },
+  { name: "El Seif Engineering Contracting", ar: "السيف مهندسون مقاولون", src: "/clients/el-seif.webp" },
+  { name: "Almana", ar: "المانع", src: "/clients/almana.svg", dark: true },
+  { name: "SRACO", ar: "سراكو", src: "/clients/sraco.webp", dark: true },
+  { name: "Saipem", ar: "سايبم", src: "/clients/saipem.webp", review: true },
+  { name: "Hyundai E&C", ar: "هيونداي للهندسة والإنشاءات", src: "/clients/hyundai-ec.webp", review: true },
+  { name: "Sinopec", ar: "سينوبك", src: "/clients/sinopec.webp", review: true },
+  { name: "SEPCO", ar: "سيبكو", src: "/clients/sepco.webp", review: true },
+  { name: "COOEC", ar: "كووك", src: "/clients/cooec.webp" },
+  { name: "ENPPI", ar: "إنبي", src: "/clients/enppi.webp" },
+  { name: "Petrojet", ar: "بتروجت", src: "/clients/petrojet.webp" },
+  { name: "ANABEEB", ar: "أنابيب", src: "/clients/anabeeb.webp" },
+  { name: "BCC", ar: "BCC", src: "/clients/bcc.webp", dark: true },
+  { name: "Star", ar: "ستار", src: "/clients/star.svg" },
+  { name: "Eastern Cement", ar: "أسمنت الشرقية", src: "/clients/eastern-cement.webp", review: true },
+];

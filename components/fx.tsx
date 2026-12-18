@@ -12,7 +12,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { RgsBadge } from "./Logo";
+import { Monogram } from "./Logo";
 
 /* Smooth scroll for the whole page. Off when the visitor prefers reduced motion. */
 let lenisRef: Lenis | null = null;
@@ -105,7 +105,7 @@ export function Loader({ label }: { label: string }) {
           transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
           aria-hidden
         >
-          <RgsBadge animate className="w-32 sm:w-40" />
+          <Monogram animate pace={0.55} className="w-48 sm:w-64" />
           <motion.p
             className="text-sm text-galv"
             initial={{ opacity: 0 }}

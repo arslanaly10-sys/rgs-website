@@ -476,38 +476,32 @@ export function CertBadge({ c }: { c: Dict["safety"]["certs"][number] }) {
   );
 }
 
-/* ---------- Clients marquee ---------- */
-export function Clients({ t }: { t: Dict }) {
-  const names = [...t.clients.names, ...t.clients.names];
+/* ---------- Clients marquee: the client's logo pack on a moving strip ---------- */
+export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
+  const logos = t.clients.logos;
+  const ar = locale === "ar";
   return (
     <section className="overflow-hidden border-y border-steel-700 bg-black py-16" aria-labelledby="clients-title">
       <h2 id="clients-title" className="mx-auto max-w-[1440px] px-5 text-sm text-galv sm:px-8">
         {t.clients.title}
       </h2>
-      <div className="mt-10 flex w-max marquee-track" aria-hidden>
+      <div className="group/m mt-10 flex w-max marquee-track marquee-slow" aria-hidden>
         {[0, 1].map((k) => (
-          <ul key={k} className="flex shrink-0 items-center">
-            {names.map((n, i) => (
-              <li key={`${k}-${i}`} className="flex items-center whitespace-nowrap font-display text-5xl font-extrabold uppercase text-steel-400 sm:text-7xl">
-                <span className="px-10 transition-colors hover:text-bone">{n}</span>
-                <span className="h-3 w-3 rounded-full bg-amber" />
-                {i % t.clients.names.length === 1 && (
-                  <span className="ms-10 flex items-center gap-4">
-                    {t.clients.logos.map((l) => (
-                      <span key={l.name} className="flex h-20 items-center rounded-md bg-white px-6 ring-1 ring-steel-700">
-                        <img src={l.src} alt="" className="h-12 w-auto object-contain" />
-                      </span>
-                    ))}
-                  </span>
-                )}
+          <ul key={k} className="flex shrink-0 items-center gap-4 pe-4">
+            {logos.map((l) => (
+              <li
+                key={`${k}-${l.src}`}
+                className={`flex h-24 w-52 shrink-0 items-center justify-center rounded-xl px-6 ring-1 sm:h-28 sm:w-60 ${l.dark ? "bg-[#111827] ring-[#111827]" : "bg-white ring-steel-700"}`}
+              >
+                <img src={l.src} alt="" loading="lazy" className="max-h-14 max-w-full object-contain sm:max-h-16" />
               </li>
             ))}
           </ul>
         ))}
       </div>
       <ul className="sr-only">
-        {t.clients.names.map((n) => (
-          <li key={n}>{n}</li>
+        {logos.map((l) => (
+          <li key={l.src}>{ar ? l.ar : l.name}</li>
         ))}
       </ul>
     </section>

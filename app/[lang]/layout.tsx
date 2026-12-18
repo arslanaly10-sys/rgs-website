@@ -22,7 +22,7 @@ function orgJsonLd(lang: "en" | "ar") {
     name: "Resa Gulf Scaffolding Co. Ltd.",
     alternateName: ["RGS", "ريسا الخليج للسقالات"],
     url: `${SITE_URL}/${lang}`,
-    logo: `${SITE_URL}/brand/rgs-badge.svg`,
+    logo: `${SITE_URL}/brand/rgs-logo.svg`,
     image: `${SITE_URL}/images/offshore-night.webp`,
     description: t.meta.description,
     telephone: "+966-920016980",
