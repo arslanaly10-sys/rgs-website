@@ -1,19 +1,21 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { WHATSAPP, type Locale } from "@/content";
 import { getExtras } from "@/content/extras";
 import { submitLead, track } from "@/lib/track";
-
-const input =
-  "h-12 w-full rounded-md border border-steel-600 bg-black px-4 text-bone outline-none placeholder:text-steel-400 focus:border-amber";
+import { Field } from "./Field";
 
 /**
  * "Request the prequalification pack": procurement teams pick the documents they need.
  * Sent as a lead until RGS supplies the real PDFs to link directly.
  */
 export function Prequal({ locale, tone = "dark" }: { locale: Locale; tone?: "dark" | "panel" }) {
-  const x = getExtras(locale).prequal;
+  const ex = getExtras(locale);
+  const x = ex.prequal;
+  const uid = useId();
+  const [tried, setTried] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const [docs, setDocs] = useState<string[]>([x.docs[0]]);
   const [f, setF] = useState({ name: "", company: "", phone: "", email: "" });
   const [state, setState] = useState<"idle" | "error" | "sending" | "sent" | "failed">("idle");
@@ -25,12 +27,23 @@ export function Prequal({ locale, tone = "dark" }: { locale: Locale; tone?: "dar
     setF((v) => ({ ...v, [k]: e.target.value }));
   };
   const toggle = (d: string) => setDocs((s) => (s.includes(d) ? s.filter((v) => v !== d) : [...s, d]));
-  const valid = f.name.trim().length > 1 && f.phone.replace(/[^\d]/g, "").length >= 6 && /\S+@\S+\.\S+/.test(f.email);
+  const errs = {
+    name: f.name.trim().length > 1 ? "" : ex.form.errName,
+    phone: f.phone.replace(/[^\d]/g, "").length >= 6 ? "" : ex.form.errPhone,
+    email: /\S+@\S+\.\S+/.test(f.email) ? "" : ex.form.errEmail,
+  };
+  const valid = !errs.name && !errs.phone && !errs.email;
+  const show = (k: keyof typeof errs) => (tried ? errs[k] : "");
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (state === "sending") return;
-    if (!valid) return setState("error");
+    setTried(true);
+    if (!valid) {
+      setState("error");
+      requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>("[aria-invalid=true]")?.focus());
+      return;
+    }
     setState("sending");
     const r = await submitLead({
       source: "prequal",
@@ -60,7 +73,7 @@ export function Prequal({ locale, tone = "dark" }: { locale: Locale; tone?: "dar
           <p className="t-lead mt-6 text-bone/75">{x.lead}</p>
           <p className="mt-6 text-sm text-steel-400">{x.note}</p>
         </div>
-        <form onSubmit={submit} noValidate lang={locale} className="relative">
+        <form ref={form} onSubmit={submit} noValidate lang={locale} className="relative">
           <fieldset>
             <legend className="text-lg font-semibold">{x.docsLabel}</legend>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -83,23 +96,24 @@ export function Prequal({ locale, tone = "dark" }: { locale: Locale; tone?: "dar
             </p>
           ) : (
             <>
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <input aria-label={x.name} placeholder={x.name} autoComplete="name" value={f.name} onChange={set("name")} className={input} />
-                <input aria-label={x.company} placeholder={x.company} autoComplete="organization" value={f.company} onChange={set("company")} className={input} />
-                <input aria-label={x.phone} placeholder={x.phone} type="tel" dir="ltr" autoComplete="tel" value={f.phone} onChange={set("phone")} className={`${input} rtl:text-right`} />
-                <input aria-label={x.email} placeholder={x.email} type="email" dir="ltr" autoComplete="email" value={f.email} onChange={set("email")} className={`${input} rtl:text-right`} />
+              <p className="mt-8 text-sm text-galv">{ex.form.requiredNote}</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <Field id={`${uid}-name`} label={x.name} required autoComplete="name" value={f.name} onChange={set("name")} error={show("name")} />
+                <Field id={`${uid}-company`} label={x.company} autoComplete="organization" value={f.company} onChange={set("company")} />
+                <Field id={`${uid}-phone`} label={x.phone} required type="tel" ltr autoComplete="tel" value={f.phone} onChange={set("phone")} error={show("phone")} />
+                <Field id={`${uid}-email`} label={x.email} required type="email" ltr autoComplete="email" value={f.email} onChange={set("email")} error={show("email")} />
               </div>
               <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <button type="submit" disabled={state === "sending" || docs.length === 0} className="inline-flex h-14 items-center justify-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone disabled:opacity-60">
                   {state === "sending" ? x.sending : x.send}
                 </button>
-                <a href={wa} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { from: "prequal", locale })} className="text-sm text-galv underline underline-offset-4 hover:text-amber">
+                <a href={wa} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { from: "prequal", locale })} className="inline-flex min-h-11 items-center text-sm text-galv underline underline-offset-4 hover:text-amber">
                   {x.whatsapp}
                 </a>
               </div>
-              {(state === "error" || state === "failed") && (
+              {state === "failed" && (
                 <p role="alert" className="mt-4 max-w-lg text-sm text-tag-red">
-                  {state === "error" ? x.error : x.failed}
+                  {x.failed}
                 </p>
               )}
             </>

@@ -34,7 +34,7 @@ export function PageHero({
               <li key={c.href} className="flex items-center gap-2">
                 {i > 0 && <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden />}
                 {i < crumbs.length - 1 ? (
-                  <Link href={c.href} className="hover:text-bone">
+                  <Link href={c.href} className="inline-flex min-h-11 items-center hover:text-bone sm:min-h-6">
                     {c.label}
                   </Link>
                 ) : (

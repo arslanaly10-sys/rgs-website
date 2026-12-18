@@ -310,7 +310,7 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
       <div className="pointer-events-none mt-5 sm:absolute sm:inset-x-7 sm:bottom-7 sm:mt-0 [&_a]:pointer-events-auto">
           <h3 className="t-h3 max-w-2xl">
             {href ? (
-              <Link href={href} className="relative z-10 transition-colors hover:text-amber">
+              <Link href={href} className="relative z-10 inline-flex min-h-11 items-center transition-colors hover:text-amber">
                 {p.name}
               </Link>
             ) : (

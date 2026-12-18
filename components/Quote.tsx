@@ -149,10 +149,10 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
           <p className="t-lead mt-8 text-bone/75">{t.quote.lead}</p>
           <div className="mt-12 space-y-2">
             <p className="text-galv">{t.quote.or}</p>
-            <a href={`tel:${PHONE}`} className="block font-display text-4xl font-bold transition-colors hover:text-amber" dir="ltr">
+            <a href={`tel:${PHONE}`} className="flex min-h-12 items-center font-display text-4xl font-bold transition-colors hover:text-amber" dir="ltr">
               {t.quote.call}
             </a>
-            <a href={`mailto:${t.quote.mail}`} className="block text-lg text-bone/80 underline decoration-steel-600 underline-offset-4 hover:decoration-amber">
+            <a href={`mailto:${t.quote.mail}`} className="flex min-h-11 items-center text-lg text-bone/80 underline decoration-steel-600 underline-offset-4 hover:decoration-amber">
               {t.quote.mail}
             </a>
           </div>
@@ -231,7 +231,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
                   target="_blank"
                   rel="noopener"
                   onClick={() => track("whatsapp_click", { from: "quote", locale })}
-                  className="text-sm text-galv underline decoration-steel-600 underline-offset-4 hover:text-amber hover:decoration-amber"
+                  className="inline-flex min-h-11 items-center text-sm text-galv underline decoration-steel-600 underline-offset-4 hover:text-amber hover:decoration-amber"
                 >
                   {t.quote.whatsapp}
                 </a>
@@ -336,7 +336,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
         </div>
         <div className="flex flex-col gap-4 border-t border-steel-700 py-8 text-sm text-galv sm:flex-row sm:items-center sm:justify-between">
           <p>{t.footer.rights}</p>
-          <div className="flex gap-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
+          <div className="flex gap-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:min-w-11 [&>a]:items-center [&>a]:justify-center">
             <Link href={`/${locale}/privacy`} className="hover:text-bone">{t.footer.privacy}</Link>
             <button type="button" onClick={openConsent} className="inline-flex min-h-11 items-center hover:text-bone">{getLegal(locale).consent.settings}</button>
             <a href="https://www.rgsksa.com/terms" className="hover:text-bone">{t.footer.terms}</a>

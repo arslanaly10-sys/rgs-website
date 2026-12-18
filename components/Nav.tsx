@@ -72,7 +72,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         onPointerLeave={leaveMega}
       >
         <nav className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8" aria-label="Main">
-          <Link href={`/${locale}`} aria-label="RGS home">
+          <Link href={`/${locale}`} aria-label="RGS home" className="flex min-h-11 items-center">
             <Lockup name={t.brandName} />
           </Link>
           <ul className="hidden items-center gap-7 text-sm lg:flex">
@@ -129,7 +129,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
               href={otherPath}
               hrefLang={other}
               aria-label={t.nav.langLabel}
-              className="rounded-full px-3 py-2 text-sm text-bone/80 transition-colors hover:text-amber"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm text-bone/80 transition-colors hover:text-amber"
               lang={other}
             >
               {t.nav.lang}

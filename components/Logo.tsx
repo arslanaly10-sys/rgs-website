@@ -103,7 +103,7 @@ export function Lockup({ name, className }: { name: string; className?: string }
   return (
     <span className={`inline-flex items-center gap-3 ${className ?? ""}`}>
       <Monogram className="h-8 w-auto" />
-      <span className="hidden border-s border-steel-600 ps-3 text-[0.7rem] leading-tight text-galv sm:block">
+      <span className="hidden border-s border-steel-600 ps-3 text-xs leading-tight text-galv sm:block">
         {name}
       </span>
     </span>

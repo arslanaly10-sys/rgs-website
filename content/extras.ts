@@ -3,6 +3,13 @@
 
 export const extrasEn = {
   sampleTag: "Sample · awaiting RGS",
+  form: {
+    requiredNote: "Fields marked * are required.",
+    errName: "Enter your name.",
+    errPhone: "Enter a phone number with at least 6 digits.",
+    errEmail: "Enter an email address, like name@company.com.",
+    errCv: "Attach your CV as a PDF or Word file.",
+  },
   prequal: {
     title: "Prequalification pack",
     lead: "Vendor registration or a tender coming up? Ask for our pack and we'll email it within one working day.",
@@ -104,6 +111,13 @@ export type Extras = typeof extrasEn;
 
 export const extrasAr: Extras = {
   sampleTag: "نموذج · بانتظار RGS",
+  form: {
+    requiredNote: "الحقول المعلّمة بـ * مطلوبة.",
+    errName: "أدخل اسمك.",
+    errPhone: "أدخل رقم جوال من 6 أرقام على الأقل.",
+    errEmail: "أدخل بريداً إلكترونياً مثل name@company.com.",
+    errCv: "أرفق سيرتك الذاتية بصيغة PDF أو Word.",
+  },
   prequal: {
     title: "ملف التأهيل المسبق",
     lead: "لديك تسجيل موردين أو مناقصة قادمة؟ اطلب ملفنا وسنرسله إلى بريدك خلال يوم عمل واحد.",

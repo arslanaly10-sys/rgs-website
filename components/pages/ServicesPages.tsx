@@ -144,7 +144,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-end justify-between gap-6">
             <h2 id="svc-more" className="t-h3">{p.serviceDetail.more}</h2>
-            <Link href={`/${locale}/services`} className="text-sm text-galv hover:text-amber">
+            <Link href={`/${locale}/services`} className="inline-flex min-h-11 items-center text-sm text-galv hover:text-amber">
               {p.common.allServices}
             </Link>
           </div>

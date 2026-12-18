@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/content";
 import { getExtras } from "@/content/extras";
 import { track } from "@/lib/track";
+import { Field, fieldInput } from "./Field";
 
 const MAX = 4 * 1024 * 1024;
-const input =
-  "h-12 w-full rounded-md border border-steel-600 bg-black px-4 text-bone outline-none placeholder:text-steel-400 focus:border-amber";
+const input = `${fieldInput} border-steel-600`;
 
 /** Job application with a CV upload. The CV is emailed to HR as an attachment; nothing is stored. */
 export function Apply({ locale, roles, role, setRole }: { locale: Locale; roles: string[]; role: string; setRole: (r: string) => void }) {
-  const x = getExtras(locale).apply;
+  const ex = getExtras(locale);
+  const x = ex.apply;
+  const uid = useId();
+  const [tried, setTried] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const [f, setF] = useState({ name: "", phone: "", email: "", experience: "" });
   const [cv, setCv] = useState<File | null>(null);
   const [state, setState] = useState<"idle" | "error" | "tooBig" | "badType" | "sending" | "sent" | "failed">("idle");
@@ -39,10 +43,24 @@ export function Apply({ locale, roles, role, setRole }: { locale: Locale; roles:
     if (state !== "sending") setState("idle");
   };
 
+  const errs = {
+    name: f.name.trim().length > 1 ? "" : ex.form.errName,
+    phone: f.phone.replace(/[^\d]/g, "").length >= 6 ? "" : ex.form.errPhone,
+    email: /\S+@\S+\.\S+/.test(f.email) ? "" : ex.form.errEmail,
+    cv: cv ? "" : ex.form.errCv,
+  };
+  const valid = !errs.name && !errs.phone && !errs.email && !errs.cv;
+  const show = (k: keyof typeof errs) => (tried ? errs[k] : "");
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (state === "sending") return;
-    if (f.name.trim().length < 2 || f.phone.replace(/[^\d]/g, "").length < 6 || !/\S+@\S+\.\S+/.test(f.email) || !cv) return setState("error");
+    setTried(true);
+    if (!valid || !cv) {
+      setState("error");
+      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+      return;
+    }
     setState("sending");
     const body = new FormData();
     body.set("locale", locale);
@@ -75,12 +93,13 @@ export function Apply({ locale, roles, role, setRole }: { locale: Locale; roles:
     );
   }
 
-  const msg = state === "error" ? x.error : state === "tooBig" ? x.tooBig : state === "badType" ? x.badType : state === "failed" ? x.failed : "";
+  const msg = state === "error" ? "" : state === "tooBig" ? x.tooBig : state === "badType" ? x.badType : state === "failed" ? x.failed : "";
 
   return (
-    <form id="apply" onSubmit={submit} noValidate lang={locale} className="relative scroll-mt-28 space-y-3">
+    <form ref={form} id="apply" onSubmit={submit} noValidate lang={locale} className="relative scroll-mt-28 space-y-3">
+      <p className="text-sm text-galv">{ex.form.requiredNote}</p>
       <label className="block">
-        <span className="mb-2 block text-sm text-galv">{x.role}</span>
+        <span className="mb-2 block text-sm text-bone/85">{x.role}</span>
         <select value={role} onChange={(e) => setRole(e.target.value)} className={input}>
           <option value="">{x.roleAny}</option>
           {roles.map((r) => (
@@ -90,27 +109,46 @@ export function Apply({ locale, roles, role, setRole }: { locale: Locale; roles:
           ))}
         </select>
       </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <input aria-label={x.name} placeholder={x.name} autoComplete="name" value={f.name} onChange={set("name")} className={input} />
-        <input aria-label={x.experience} placeholder={x.experience} inputMode="numeric" value={f.experience} onChange={set("experience")} className={input} />
-        <input aria-label={x.phone} placeholder={x.phone} type="tel" dir="ltr" autoComplete="tel" value={f.phone} onChange={set("phone")} className={`${input} rtl:text-right`} />
-        <input aria-label={x.email} placeholder={x.email} type="email" dir="ltr" autoComplete="email" value={f.email} onChange={set("email")} className={`${input} rtl:text-right`} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id={`${uid}-name`} label={x.name} required autoComplete="name" value={f.name} onChange={set("name")} error={show("name")} />
+        <Field id={`${uid}-exp`} label={x.experience} inputMode="numeric" value={f.experience} onChange={set("experience")} />
+        <Field id={`${uid}-phone`} label={x.phone} required type="tel" ltr autoComplete="tel" value={f.phone} onChange={set("phone")} error={show("phone")} />
+        <Field id={`${uid}-email`} label={x.email} required type="email" ltr autoComplete="email" value={f.email} onChange={set("email")} error={show("email")} />
       </div>
-      <label className="flex min-h-14 cursor-pointer flex-wrap items-center gap-3 rounded-md border border-dashed border-steel-600 px-4 py-3 transition-colors hover:border-amber focus-within:border-amber">
+      <p id={`${uid}-cv-label`} className="pt-1 text-sm text-bone/85">
+        {x.cv}
+        <span className="ms-1 text-amber" aria-hidden>
+          *
+        </span>
+      </p>
+      <label className={`flex min-h-14 cursor-pointer flex-wrap items-center gap-3 rounded-md border border-dashed px-4 py-3 transition-colors hover:border-amber focus-within:border-amber ${show("cv") ? "border-tag-red" : "border-steel-600"}`}>
         <span className="inline-flex h-9 items-center rounded-full bg-steel-700 px-4 text-sm font-semibold">{x.cvChoose}</span>
         <span className="min-w-0 flex-1 truncate text-sm text-bone/80">{cv ? cv.name : `${x.cv} · ${x.cvHint}`}</span>
         <input
           type="file"
           accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           onChange={(e) => pick(e.target.files?.[0] ?? null)}
+          aria-labelledby={`${uid}-cv-label`}
+          aria-required
+          aria-invalid={show("cv") ? true : undefined}
+          aria-describedby={show("cv") ? `${uid}-cv-err` : `${uid}-cv-hint`}
           className="sr-only"
         />
       </label>
+      {show("cv") ? (
+        <p id={`${uid}-cv-err`} className="text-sm text-tag-red">
+          {show("cv")}
+        </p>
+      ) : (
+        <span id={`${uid}-cv-hint`} className="sr-only">
+          {x.cvHint}
+        </span>
+      )}
       <div className="flex flex-col gap-4 pt-3 sm:flex-row sm:items-center">
         <button type="submit" disabled={state === "sending"} className="inline-flex h-14 items-center justify-center rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone disabled:opacity-60">
           {state === "sending" ? x.sending : x.send}
         </button>
-        <Link href={`/${locale}/privacy`} className="text-xs text-steel-400 underline underline-offset-4 hover:text-bone">
+        <Link href={`/${locale}/privacy`} className="inline-flex min-h-11 items-center text-xs text-galv underline underline-offset-4 hover:text-bone">
           {x.privacy}
         </Link>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Prequal } from "../Prequal";
+import { Field } from "../Field";
 import { Apply } from "../Apply";
 import { Team } from "../Extras";
 import { getExtras } from "@/content/extras";
@@ -65,12 +66,12 @@ export function ProjectsPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: 
                     </div>
                   </Link>
                   <h2 className="t-h3 mt-6">
-                    <Link href={`/${locale}/projects/${projectSlugs[i]}`} className="transition-colors hover:text-amber">
+                    <Link href={`/${locale}/projects/${projectSlugs[i]}`} className="inline-flex min-h-11 items-center transition-colors hover:text-amber">
                       {pr.name}
                     </Link>
                   </h2>
                   <p className="mt-3 max-w-xl text-lg text-bone/75">{pr.body}</p>
-                  <Link href={`/${locale}/projects/${projectSlugs[i]}`} className="mt-4 inline-flex items-center gap-2 font-semibold text-amber hover:text-bone">
+                  <Link href={`/${locale}/projects/${projectSlugs[i]}`} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-amber hover:text-bone">
                     {t.projects.read}
                     <span aria-hidden className="rtl:rotate-180">→</span>
                   </Link>
@@ -78,7 +79,7 @@ export function ProjectsPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: 
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {(projectServices[i] ?? []).map((slug) => (
                       <li key={slug}>
-                        <Link href={`/${locale}/services/${slug}`} className="inline-flex rounded-full border border-steel-600 px-3 py-1 text-sm hover:border-amber hover:text-amber">
+                        <Link href={`/${locale}/services/${slug}`} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm hover:border-amber hover:text-amber sm:min-h-9">
                           {names[slug]}
                         </Link>
                       </li>
@@ -256,7 +257,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
     }
   };
 
-  const panel = (
+  const panel = (k: string) => (
     <div className="rounded-md border border-steel-700 bg-steel-900 p-6">
       <h2 className="t-h3">{r.listTitle}</h2>
       {chosen.length === 0 ? (
@@ -279,7 +280,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
                   </button>
                 </div>
                 <div className="mt-2 flex items-center gap-2" role="group" aria-label={`${ex.qty}: ${x.name}`}>
-                  <button type="button" aria-label={ex.less} onClick={() => setQty(x.id, picked[x.id] - 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-steel-600 text-lg leading-none hover:border-amber">−</button>
+                  <button type="button" aria-label={ex.less} onClick={() => setQty(x.id, picked[x.id] - 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-steel-600 text-lg leading-none hover:border-amber sm:h-9 sm:w-9">−</button>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -291,7 +292,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
                     className="h-9 w-16 rounded-md border border-steel-600 bg-black text-center text-bone outline-none focus:border-amber"
                     dir="ltr"
                   />
-                  <button type="button" aria-label={ex.more} onClick={() => setQty(x.id, picked[x.id] + 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-steel-600 text-lg leading-none hover:border-amber">+</button>
+                  <button type="button" aria-label={ex.more} onClick={() => setQty(x.id, picked[x.id] + 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-steel-600 text-lg leading-none hover:border-amber sm:h-9 sm:w-9">+</button>
                 </div>
               </motion.li>
             ))}
@@ -307,24 +308,8 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
           {chosen.length > 0 && (
             <div className="mt-6 space-y-3">
               <p className="text-sm font-semibold">{r.contactTitle}</p>
-              <input
-                aria-label={r.name}
-                placeholder={r.name}
-                autoComplete="name"
-                value={who.name}
-                onChange={(e) => setWho((w) => ({ ...w, name: e.target.value }))}
-                className="h-12 w-full rounded-md border border-steel-600 bg-black px-4 text-bone outline-none placeholder:text-steel-400 focus:border-amber"
-              />
-              <input
-                aria-label={r.phone}
-                placeholder={r.phone}
-                type="tel"
-                autoComplete="tel"
-                dir="ltr"
-                value={who.phone}
-                onChange={(e) => setWho((w) => ({ ...w, phone: e.target.value }))}
-                className="h-12 w-full rounded-md border border-steel-600 bg-black px-4 text-bone outline-none placeholder:text-steel-400 focus:border-amber rtl:text-right"
-              />
+              <Field id={`rental-${k}-name`} label={r.name} required autoComplete="name" value={who.name} onChange={(e) => setWho((w) => ({ ...w, name: e.target.value }))} />
+              <Field id={`rental-${k}-phone`} label={r.phone} required type="tel" ltr autoComplete="tel" value={who.phone} onChange={(e) => setWho((w) => ({ ...w, phone: e.target.value }))} />
             </div>
           )}
           <button
@@ -341,7 +326,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
               target="_blank"
               rel="noopener"
               onClick={() => track("whatsapp_click", { from: "rental", locale })}
-              className="mt-3 block text-center text-sm text-galv underline underline-offset-4 hover:text-amber"
+              className="mt-3 flex min-h-11 items-center justify-center text-sm text-galv underline underline-offset-4 hover:text-amber"
             >
               {r.whatsapp}
             </a>
@@ -363,6 +348,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
   return (
     <section className="bg-black px-5 pb-28 sm:px-8" aria-label={r.title}>
       <div className="mx-auto max-w-[1440px]">
+        <h2 className="sr-only">{r.title}</h2>
         <FilterChips items={cats} active={cat} onPick={setCat} label="category" />
         <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
           <motion.ul layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -407,7 +393,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
             </AnimatePresence>
           </motion.ul>
           <aside className="hidden lg:block">
-            <div className="sticky top-28">{panel}</div>
+            <div className="sticky top-28">{panel("side")}</div>
           </aside>
         </div>
       </div>
@@ -417,7 +403,7 @@ export function RentalPage({ p, locale }: { p: PagesDict; locale: Locale }) {
         <AnimatePresence>
           {open && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="mb-2 max-h-[60vh] overflow-y-auto">
-              {panel}
+              {panel("sheet")}
             </motion.div>
           )}
         </AnimatePresence>
