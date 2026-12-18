@@ -1,14 +1,15 @@
 import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Big_Shoulders, IBM_Plex_Sans_Arabic, Instrument_Sans } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Inter, Poppins } from "next/font/google";
 import { getDict, isLocale, locales } from "@/content";
 import { Shell } from "@/components/Shell";
 import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 
-const shoulders = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-shoulders" });
-const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
+/* rgsksa.com type: Poppins for headings, Inter for text */
+const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-poppins" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-arabic" });
 
 /* Business details for Google search and Maps (schema.org) */
@@ -21,7 +22,7 @@ function orgJsonLd(lang: "en" | "ar") {
     name: "Resa Gulf Scaffolding Co. Ltd.",
     alternateName: ["RGS", "ريسا الخليج للسقالات"],
     url: `${SITE_URL}/${lang}`,
-    logo: `${SITE_URL}/brand/rgs-logo-black.svg`,
+    logo: `${SITE_URL}/brand/rgs-badge.svg`,
     image: `${SITE_URL}/images/offshore-night.webp`,
     description: t.meta.description,
     telephone: "+966-920016980",
@@ -51,7 +52,7 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export const viewport: Viewport = { themeColor: "#000000" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -72,7 +73,7 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${shoulders.variable} ${instrument.variable} ${plexArabic.variable}`}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${poppins.variable} ${inter.variable} ${plexArabic.variable}`}>
       <body className="min-h-screen overflow-x-clip bg-black">
         <noscript>
           {/* Without JavaScript, show every animated element in its finished state */}

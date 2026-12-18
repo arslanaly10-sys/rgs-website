@@ -64,7 +64,7 @@ export function PageHero({
       {image && (
         <motion.div
           ref={ref}
-          className="relative mx-auto mb-24 aspect-[16/9] max-w-[1600px] overflow-hidden rounded-md sm:aspect-[21/9] lg:mb-32"
+          className="theme-dark relative mx-auto mb-24 aspect-[16/9] max-w-[1600px] overflow-hidden rounded-md sm:aspect-[21/9] lg:mb-32"
           initial={reduce ? false : { clipPath: "inset(12% 6% 12% 6% round 12px)" }}
           animate={{ clipPath: "inset(0% 0% 0% 0% round 6px)" }}
           transition={{ duration: 1.4, delay: 0.2, ease }}
@@ -135,7 +135,7 @@ export function CtaBand({ p, locale }: { p: PagesDict; locale: Locale }) {
     { href: `https://wa.me/${WHATSAPP}`, label: c.wa, line: c.waLine, primary: false, external: true },
   ];
   return (
-    <section className="relative isolate overflow-hidden bg-black px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="cta-title">
+    <section className="theme-dark relative isolate overflow-hidden bg-black px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="cta-title">
       <div className="absolute inset-0 -z-10 grid grid-cols-3 gap-1 lg:grid-cols-6" aria-hidden>
         {CTA_MOSAIC.map((src, i) => (
           <div key={src} className={`overflow-hidden ${i === 0 ? "col-span-2" : ""}`}>

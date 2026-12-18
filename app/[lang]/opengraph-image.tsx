@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 
 export default async function Image() {
-  const svg = await readFile(join(process.cwd(), "public/brand/rgs-logo-dark.svg"), "utf8");
+  const svg = await readFile(join(process.cwd(), "public/brand/rgs-badge.svg"), "utf8");
   const logo = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   return new ImageResponse(
     (
@@ -24,22 +24,22 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "#000",
-          backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)",
+          background: "#ffffff",
+          backgroundImage: "linear-gradient(rgba(17,24,39,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,24,39,0.05) 1px, transparent 1px)",
           backgroundSize: "80px 80px",
-          color: "#ECE8DF",
+          color: "#111827",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} width={420} height={150} alt="" />
+        <img src={logo} width={170} height={170} alt="" />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.05, maxWidth: 900 }}>Scaffolding and access across Saudi Arabia</div>
-          <div style={{ marginTop: 28, display: "flex", alignItems: "center", fontSize: 28, color: "#9AA0A6" }}>
-            <div style={{ width: 16, height: 16, borderRadius: 8, background: "#FFB81C", marginRight: 16 }} />
+          <div style={{ marginTop: 28, display: "flex", alignItems: "center", fontSize: 28, color: "#4B5563" }}>
+            <div style={{ width: 16, height: 16, borderRadius: 8, background: "#F25F2C", marginRight: 16 }} />
             Resa Gulf Scaffolding Co. Ltd. · Al Khobar · Part of Tamimi Holdings
           </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 14, background: "#FFB81C", display: "flex" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 14, background: "#F25F2C", display: "flex" }} />
       </div>
     ),
     size,

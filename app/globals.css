@@ -1,35 +1,80 @@
 @import "tailwindcss";
 
 /*
-  RGS design tokens
-  Black: true black, the night shift on site.
-  Steel: galvanized tube greys.
-  Bone: off-white text, like sun-bleached site boards.
-  Amber: safety amber, used for couplers, actions and focus only.
+  RGS design tokens, in the rgsksa.com theme: white pages, ink text, RGS orange.
+  Token names are kept from the first (dark) build so every component follows the swap:
+  "black" is the page colour, "bone" is the text colour, "amber" is the brand orange.
+  The orange is darkened to #C2410C so it passes 4.5:1 as text on white and under white button text.
 */
 @theme {
-  --color-black: #000000;
-  --color-steel-900: #0e1114;
-  --color-steel-800: #14181c;
-  --color-steel-700: #1f252b;
-  --color-steel-600: #2c343b;
-  --color-steel-400: #7c858d;
-  --color-galv: #8c949b;
-  --color-bone: #ece8df;
-  --color-amber: #ffb81c;
-  --color-amber-deep: #e08e00;
-  --color-tag-green: #2fbf71;
-  --color-tag-red: #e5484d;
+  --color-black: #ffffff;
+  --color-steel-900: #f9fafb;
+  --color-steel-800: #f3f4f6;
+  --color-steel-700: #e5e7eb;
+  --color-steel-600: #d1d5db;
+  --color-steel-400: #5f6672;
+  --color-galv: #4b5563;
+  --color-bone: #111827;
+  --color-amber: #c2410c;
+  --color-amber-deep: #9a3412;
+  --color-tag-green: #15803d;
+  --color-tag-red: #dc2626;
+  --color-rgs: #f25f2c;
 
-  --font-display: var(--font-shoulders), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-poppins), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-arabic: var(--font-plex-arabic), system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
+  color-scheme: light;
+}
+
+/*
+  Dark islands: photo overlays, the footer and the brand loader keep light text on dark,
+  like the orange-to-brown footer on rgsksa.com. Inside, the same tokens flip back.
+*/
+.theme-dark {
+  --color-black: #120904;
+  --color-steel-900: #1c120c;
+  --color-steel-800: #261811;
+  --color-steel-700: #3a2a21;
+  --color-steel-600: #5a463b;
+  --color-steel-400: #b3a69e;
+  --color-galv: #d6ccc5;
+  --color-bone: #ffffff;
+  --color-amber: #fb8a4c;
+  --color-amber-deep: #f97316;
+  --color-tag-green: #2fbf71;
+  --color-tag-red: #f87171;
+  color: var(--color-bone);
   color-scheme: dark;
+}
+/* Project cards: text sits under the photo on phones, over its dark foot from 640px */
+@media (width >= 40rem) {
+  .theme-dark-sm {
+    --color-black: #120904;
+    --color-steel-900: #1c120c;
+    --color-steel-800: #261811;
+    --color-steel-700: #3a2a21;
+    --color-steel-600: #5a463b;
+    --color-steel-400: #b3a69e;
+    --color-galv: #d6ccc5;
+    --color-bone: #ffffff;
+    --color-amber: #fb8a4c;
+    --color-amber-deep: #f97316;
+    --color-tag-green: #2fbf71;
+    --color-tag-red: #f87171;
+    color: var(--color-bone);
+    color-scheme: dark;
+  }
+}
+
+/* rgsksa.com footer: RGS orange into dark brown */
+.bg-rgs-footer {
+  background: linear-gradient(160deg, #9a3412 0%, #7c2d12 30%, #2a0f05 75%, #120904 100%);
 }
 
 html,
@@ -75,8 +120,8 @@ label:has(> input[type="file"]) {
 }
 
 ::selection {
-  background: var(--color-amber);
-  color: var(--color-black);
+  background: #fed7aa;
+  color: #111827;
 }
 
 :focus-visible {
@@ -85,28 +130,33 @@ label:has(> input[type="file"]) {
   border-radius: 2px;
 }
 
-/* Display type scale (major third, condensed display face) */
+/* Display type scale: Poppins in normal case, as on rgsksa.com */
 .t-mega {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(3.4rem, 9.2vw, 9.5rem);
-  line-height: 0.86;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 6.4vw, 6.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
 }
 .t-h2 {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.1rem, 6vw, 5.6rem);
-  line-height: 0.9;
-  text-transform: uppercase;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.2vw, 3.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 .t-h3 {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.5rem, 2.8vw, 2.6rem);
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2vw, 1.9rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+/* The dark build set many labels in uppercase display type; the rgsksa.com theme does not */
+.font-display,
+.uppercase.font-display {
+  text-transform: none;
+  letter-spacing: -0.01em;
 }
 html[lang="ar"] .t-mega,
 html[lang="ar"] .t-h2,
@@ -131,8 +181,8 @@ html[lang="ar"] .t-h2 {
 /* Hairline steel grid used behind sections, like a scaffold elevation drawing */
 .bg-elevation {
   background-image:
-    linear-gradient(to right, rgb(140 148 155 / 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(140 148 155 / 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgb(17 24 39 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 24 39 / 0.05) 1px, transparent 1px);
   background-size: 96px 96px;
 }
 
@@ -141,7 +191,7 @@ html[lang="ar"] .t-h2 {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.06;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 

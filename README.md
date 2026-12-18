@@ -27,7 +27,7 @@ Then open http://localhost:3000.
 
 ## Stack
 
-Next.js 16 (App Router, static), Tailwind CSS 4, Motion, Lenis smooth scroll. Fonts: Big Shoulders, Instrument Sans, IBM Plex Sans Arabic.
+Next.js 16 (App Router, static), Tailwind CSS 4, Motion, Lenis smooth scroll. Fonts: Poppins (headings), Inter (text) and IBM Plex Sans Arabic, matching the rgsksa.com theme.
 
 ## Leads, AI assistant and tracking
 

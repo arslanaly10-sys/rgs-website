@@ -8,7 +8,7 @@ import { openConsent } from "./Consent";
 import { getLegal } from "@/content/legal";
 import { getMedia } from "@/content/media";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
-import { Monogram } from "./Logo";
+import { RgsBadge } from "./Logo";
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
@@ -142,7 +142,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
 
   return (
     <section id="quote" className="relative overflow-hidden bg-steel-900 px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="quote-title">
-      <Monogram className="pointer-events-none absolute -end-20 -top-10 w-[720px] opacity-[0.04]" showCouplers={false} title="" />
+      <RgsBadge className="pointer-events-none absolute -end-24 -top-16 w-[560px] opacity-[0.05]" title="" />
       <div className="relative mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1fr_1.5fr]">
         <div>
           <H id="quote-title" className="t-mega">{t.quote.title}</H>
@@ -283,7 +283,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
     [`/${locale}/contact`, t.nav.contact],
   ];
   return (
-    <footer className="relative overflow-hidden bg-black px-5 pt-24 sm:px-8">
+    <footer className="theme-dark bg-rgs-footer relative overflow-hidden px-5 pt-24 sm:px-8">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -331,7 +331,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
           </div>
         </div>
         <div className="mt-20 flex items-end justify-between gap-8 border-t border-steel-700 pb-12 pt-14" aria-hidden>
-          <Monogram className="w-[min(560px,70vw)]" title="" />
+          <RgsBadge className="w-[min(180px,36vw)] shrink-0" title="" />
           <p className="hidden text-end text-sm leading-relaxed text-steel-400 md:block">Resa Gulf Scaffolding Co. Ltd.<br />{t.tamimi.title}</p>
         </div>
         <div className="flex flex-col gap-4 border-t border-steel-700 py-8 text-sm text-galv sm:flex-row sm:items-center sm:justify-between">

@@ -7,7 +7,7 @@ import type { Locale, PagesDict } from "@/content";
 import { getMedia, type Block } from "@/content/media";
 import { track } from "@/lib/track";
 import { Reveal } from "../Page";
-import { Monogram } from "../Logo";
+import { RgsBadge } from "../Logo";
 
 const Arrow = () => (
   <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
@@ -41,7 +41,7 @@ function Lightbox({ photos, idx, setIdx, labels }: { photos: Photo[]; idx: numbe
           role="dialog"
           aria-modal="true"
           aria-label={photos[idx].caption}
-          className="fixed inset-0 z-[95] flex flex-col bg-black/95 p-4 backdrop-blur sm:p-8"
+          className="theme-dark fixed inset-0 z-[95] flex flex-col bg-black/95 p-4 backdrop-blur sm:p-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -91,7 +91,7 @@ function PhotoGrid({ photos, onOpen, offset = 0 }: { photos: Photo[]; onOpen: (i
     <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
       {photos.map((ph, i) => (
         <Reveal as="li" key={ph.src} delay={(i % 3) * 0.06} className="mb-4 break-inside-avoid">
-          <button onClick={() => onOpen(offset + i)} className="group relative block w-full overflow-hidden rounded-md bg-steel-900" aria-label={ph.caption}>
+          <button onClick={() => onOpen(offset + i)} className="theme-dark group relative block w-full overflow-hidden rounded-md bg-steel-900" aria-label={ph.caption}>
             <img src={ph.src} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-start text-sm opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               {ph.caption}
@@ -251,14 +251,14 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
 /* Brochure cover in the house style: black, amber rail, duotone site photo */
 function BrochureCover({ title, photo, label, brand, year, no }: { title: string; photo: string; label: string; brand: string; year: string; no: number }) {
   return (
-    <span className="relative flex aspect-[3/4] flex-col overflow-hidden rounded-sm bg-black shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] ring-1 ring-steel-700 transition-transform duration-500 group-hover:-translate-y-1">
+    <span className="theme-dark relative flex aspect-[3/4] flex-col overflow-hidden rounded-sm bg-black shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] ring-1 ring-steel-700 transition-transform duration-500 group-hover:-translate-y-1">
       <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
       <span className="relative h-[58%] overflow-hidden">
         <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-105" />
         <span className="absolute inset-0 bg-amber mix-blend-multiply opacity-60" />
         <span className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black" />
         <span className="absolute start-4 top-5">
-          <Monogram className="h-5 w-auto" title="" />
+          <RgsBadge className="h-9 w-9" title="" />
         </span>
         <span className="absolute end-4 top-5 font-display text-sm font-bold text-bone/80">
           <span dir="ltr">{String(no).padStart(2, "0")}</span>
@@ -343,7 +343,7 @@ export function MediaHub({ locale }: { locale: Locale }) {
         <ul className="mx-auto grid max-w-[1440px] gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {m.hub.sections.map((s, i) => (
             <Reveal as="li" key={s.key} delay={i * 0.06} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
-              <Link href={`/${locale}/${s.key}`} className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-md">
+              <Link href={`/${locale}/${s.key}`} className="theme-dark group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-md">
                 <img src={cover[s.key]} alt="" loading={i < 2 ? undefined : "lazy"} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/10" />
                 <span className="relative p-6 sm:p-8">

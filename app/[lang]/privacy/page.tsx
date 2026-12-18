@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       />
       <section className="bg-black px-5 pb-28 pt-4 sm:px-8 lg:pb-36">
         <div className="mx-auto max-w-[760px]">
-          <p className="rounded-md border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber">{l.privacy.draft}</p>
+          <p className="rounded-md border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber-deep">{l.privacy.draft}</p>
           <p className="mt-6 text-sm text-galv">{l.privacy.updated}</p>
           {l.privacy.sections.map((s) => (
             <div key={s.h} className="mt-12">

@@ -66,7 +66,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         {t.skip}
       </a>
       <motion.header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open || mega ? "bg-black/80 backdrop-blur-xl" : "bg-gradient-to-b from-black/85 via-black/50 to-transparent"}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open || mega ? "bg-black/90 shadow-[0_1px_0_rgb(17_24_39/0.08)] backdrop-blur-xl" : "bg-black/70 backdrop-blur-md"}`}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         onPointerLeave={leaveMega}
@@ -183,7 +183,7 @@ function MegaPanel({ which, t, locale, onPick }: { which: "services" | "projects
     : t.projects.items.map((p, i) => ({ href: `/${locale}/projects/${projectSlugs[i]}`, name: p.name, line: `${p.sector} · ${p.place}`, img: p.image }));
   return (
     <div className="mx-auto mt-2 grid max-w-[1376px] grid-cols-[minmax(280px,1fr)_2.4fr] gap-2 rounded-xl border border-steel-700 bg-steel-900 p-2 shadow-2xl shadow-black/60">
-      <Link href={feature.href} onClick={onPick} className="group relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-lg p-6">
+      <Link href={feature.href} onClick={onPick} className="theme-dark group relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-lg p-6">
         <img src={unsplash(feature.img, 700)} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         <span className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/10" aria-hidden />
         <span className="relative font-display text-3xl font-extrabold uppercase leading-[0.95]">{feature.title}</span>

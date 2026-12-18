@@ -61,7 +61,7 @@ function IntroPhoto({ caption }: { caption: string }) {
   return (
     <motion.figure
       ref={ref}
-      className="relative mt-20 overflow-hidden rounded-md"
+      className="theme-dark relative mt-20 overflow-hidden rounded-md"
       initial={reduce ? false : { clipPath: "inset(10% 8% 10% 8% round 16px)" }}
       whileInView={{ clipPath: "inset(0% 0% 0% 0% round 6px)" }}
       viewport={{ once: true, margin: "-15%" }}
@@ -285,7 +285,7 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
   return (
     <motion.article
       ref={ref}
-      className={`group relative ${wide ? "md:col-span-2" : ""}`}
+      className={`theme-dark-sm group relative ${wide ? "md:col-span-2" : ""}`}
       initial={reduce ? false : { clipPath: "inset(18% 0 0 0)", opacity: 0 }}
       whileInView={{ clipPath: "inset(0% 0 0 0)", opacity: 1 }}
       viewport={{ once: true, margin: "-10%" }}
@@ -460,17 +460,17 @@ export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
 export function CertBadge({ c }: { c: Dict["safety"]["certs"][number] }) {
   const iso = c.logo ? null : /^ISO (\d+)/.exec(c.name);
   return (
-    <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-bone p-2">
+    <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-white p-2 ring-1 ring-steel-700">
       {c.logo ? (
         <img src={c.logo} alt={`${c.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
       ) : iso ? (
-        <span className="flex flex-col items-center leading-none text-black" dir="ltr" aria-hidden>
+        <span className="flex flex-col items-center leading-none text-[#111827]" dir="ltr" aria-hidden>
           <span className="font-display text-sm font-extrabold tracking-[0.2em]">ISO</span>
           <span className="mt-0.5 h-0.5 w-8 bg-amber" />
           <span className="mt-1 font-display text-2xl font-extrabold">{iso[1]}</span>
         </span>
       ) : (
-        <span className="font-display text-xl font-extrabold text-black">{c.name}</span>
+        <span className="font-display text-xl font-extrabold text-[#111827]">{c.name}</span>
       )}
     </span>
   );
@@ -494,7 +494,7 @@ export function Clients({ t }: { t: Dict }) {
                 {i % t.clients.names.length === 1 && (
                   <span className="ms-10 flex items-center gap-4">
                     {t.clients.logos.map((l) => (
-                      <span key={l.name} className="flex h-20 items-center rounded-md bg-bone px-6">
+                      <span key={l.name} className="flex h-20 items-center rounded-md bg-white px-6 ring-1 ring-steel-700">
                         <img src={l.src} alt="" className="h-12 w-auto object-contain" />
                       </span>
                     ))}
@@ -539,7 +539,7 @@ export function Tamimi({ t }: { t: Dict }) {
   return (
     <section id="group" className="relative overflow-hidden bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="group-title">
       <div className="mx-auto max-w-[1440px]">
-        <div className="relative overflow-hidden rounded-md">
+        <div className="theme-dark relative overflow-hidden rounded-md">
           <img src="/images/riyadh-skyline.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20 rtl:bg-gradient-to-l" />
           <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.3fr_auto] lg:items-end lg:p-16">
@@ -550,7 +550,7 @@ export function Tamimi({ t }: { t: Dict }) {
               <p className="t-lead mt-6 text-bone/85">{t.tamimi.body}</p>
             </div>
             <div className="flex items-end gap-6">
-              <span className="flex h-28 w-28 items-center justify-center rounded-md bg-bone p-3">
+              <span className="flex h-28 w-28 items-center justify-center rounded-md bg-white p-3">
                 <img src="/images/logo-tamimi.webp" alt="Tamimi Group logo" loading="lazy" className="max-h-full max-w-full object-contain" />
               </span>
               <p className="leading-none">
@@ -560,7 +560,7 @@ export function Tamimi({ t }: { t: Dict }) {
             </div>
           </div>
         </div>
-        <ul className="mt-px grid grid-cols-2 gap-px overflow-hidden rounded-b-md bg-steel-700 sm:grid-cols-3 lg:grid-cols-5" onPointerLeave={() => setActive(null)}>
+        <ul className="theme-dark mt-px grid grid-cols-2 gap-px overflow-hidden rounded-b-md bg-steel-700 sm:grid-cols-3 lg:grid-cols-5" onPointerLeave={() => setActive(null)}>
           {t.tamimi.sectors.map((s, i) => {
             const on = active === i;
             const isRgs = s === "Construction" || s === "الإنشاءات";
@@ -609,7 +609,7 @@ export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
   const radius = useTransform(scrollYProgress, [0, 0.5], reduce ? [6, 6] : [48, 6]);
   return (
     <section id="careers" ref={ref} className="bg-black py-10 sm:px-5" aria-labelledby="careers-title">
-      <motion.div className="relative mx-auto max-w-[1600px] overflow-hidden" style={{ scale, borderRadius: radius }}>
+      <motion.div className="theme-dark relative mx-auto max-w-[1600px] overflow-hidden" style={{ scale, borderRadius: radius }}>
         <img src={unsplash("photo-1541888946425-d81bb19240f5", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-black/70" />
         <div className="relative grid gap-12 px-5 py-24 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-32">

@@ -110,7 +110,7 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black via-black/60 to-transparent lg:hidden" />
         <div className="relative z-10 mx-auto grid w-full max-w-[1440px] gap-10 px-5 pb-10 pt-28 sm:px-8 [@media(max-height:760px)]:pb-6 [@media(max-height:760px)]:pt-24 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:pb-16">
           <motion.div style={{ y: textY }} className="relative z-10">
-            <h1 id="hero-title" className="t-mega" style={{ fontSize: "clamp(2.9rem, min(7vw, 10.5svh), 8.5rem)" }}>
+            <h1 id="hero-title" className="t-mega" style={{ fontSize: "clamp(2.4rem, min(5.2vw, 8svh), 6.4rem)" }}>
               <RiseLines lines={t.hero.title} play={ready} />
             </h1>
             <motion.p
@@ -132,7 +132,7 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
                   {t.hero.primary}
                 </a>
               </Magnetic>
-              <Link href={`/${locale}/projects`} className="inline-flex h-14 items-center rounded-full border border-steel-600 px-7 text-bone transition-colors hover:border-bone">
+              <Link href={`/${locale}/projects`} className="inline-flex h-14 items-center rounded-full border border-steel-600 bg-black/85 px-7 text-bone backdrop-blur transition-colors hover:border-bone">
                 {t.hero.secondary}
               </Link>
             </motion.div>
