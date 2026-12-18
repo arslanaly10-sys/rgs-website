@@ -61,7 +61,7 @@ export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale:
 export function ServicesClosing({ p, locale }: { p: PagesDict; locale: Locale }) {
   const c = p.servicesIndex.closing;
   return (
-    <section className="relative overflow-hidden border-t border-steel-700 bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="svc-closing">
+    <section className="relative overflow-hidden border-t border-steel-700 bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="svc-closing">
       <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-amber">{c.kicker}</p>
@@ -97,7 +97,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
 
   return (
     <>
-      <section className="bg-black px-5 py-16 sm:px-8 lg:py-20">
+      <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]">
         <div className="mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1.1fr_1fr]">
           <Reveal>
             <p className="text-2xl leading-relaxed text-bone/85 sm:text-3xl sm:leading-snug">{s.detail}</p>
@@ -148,7 +148,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
         </div>
       </section>
 
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="svc-process">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="svc-process">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="svc-process" className="t-h2">
             <RiseLines lines={[p.serviceDetail.processTitle]} inViewOnly />
@@ -171,7 +171,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
       </section>
 
       {related.length > 0 && (
-        <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="svc-related">
+        <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="svc-related">
           <div className="mx-auto max-w-[1440px]">
             <SectionHead id="svc-related" title={p.serviceDetail.projectsTitle} />
             <div className="mt-12 grid gap-5 md:grid-cols-2">

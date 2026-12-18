@@ -148,11 +148,21 @@ export function Cursor() {
       setHover(!!t.closest("a,button,input,select,textarea,label,[data-cursor]"));
     };
     const leave = () => setVisible(false);
+    // hide the ring whenever the pointer leaves the window (toolbar, scrollbar, another app)
+    const out = (e: MouseEvent) => {
+      if (!e.relatedTarget) setVisible(false);
+    };
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
+    document.addEventListener("mouseout", out);
+    window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", leave);
     return () => {
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
+      document.removeEventListener("mouseout", out);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", leave);
     };
   }, [x, y, reduce]);
   if (!enabled) return null;

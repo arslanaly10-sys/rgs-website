@@ -23,7 +23,7 @@ export function WhyChoose({ t, locale }: { t: Dict; locale: Locale }) {
   const w = getP1(locale).why;
   const items = w.items.filter((x) => x.verified);
   return (
-    <section id="why-rgs" className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="why-title">
+    <section id="why-rgs" className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="why-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="why-title" title={w.title} lead={w.lead} />
         <ul className="mt-14 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
@@ -92,7 +92,7 @@ export function EngineeringTeaser({ locale }: { locale: Locale }) {
   const e = getP1(locale).engineering;
   const caps = e.caps.filter((c) => c.verified);
   return (
-    <section className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="eng-title">
+    <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="eng-title">
       <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
         <div>
           <h2 id="eng-title" className="t-h2">
@@ -163,7 +163,7 @@ export function IndustriesGrid({ t, locale, teaser = false }: { t: Dict; locale:
   );
   if (!teaser) return <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-label={x.title}><div className="mx-auto max-w-[1440px]">{body}</div></section>;
   return (
-    <section id="industries" className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="ind-title">
+    <section id="industries" className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="ind-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="ind-title" title={x.teaserTitle} lead={x.lead} />
         {body}
@@ -212,7 +212,7 @@ function EquipmentRows({ t, locale, compact }: { t: Dict; locale: Locale; compac
 export function EquipmentTeaser({ t, locale }: { t: Dict; locale: Locale }) {
   const q = getP1(locale).equipment;
   return (
-    <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="equip-title">
+    <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="equip-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="equip-title" title={q.teaserTitle} lead={q.lead} />
         <div className="mt-12">
@@ -257,7 +257,7 @@ export function EquipmentPage({ t, locale }: { t: Dict; locale: Locale }) {
           )}
         </div>
       </section>
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="rent-title">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="rent-title">
         <div className="mx-auto grid max-w-[1440px] gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <h2 id="rent-title" className="t-h2">{q.rentalTitle}</h2>
@@ -312,7 +312,7 @@ export function EngineeringCaps({ locale }: { locale: Locale }) {
 export function ConsultBand({ locale }: { locale: Locale }) {
   const e = getP1(locale).engineering;
   return (
-    <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="consult-title">
+    <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="consult-title">
       <div className="mx-auto grid max-w-[1440px] gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
         <div>
           <h2 id="consult-title" className="t-h2">{e.consultTitle}</h2>
@@ -400,7 +400,7 @@ export function CertificationsPage({ locale }: { locale: Locale }) {
 export function ResourcesBand({ locale }: { locale: Locale }) {
   const r = getP1(locale).resources;
   return (
-    <section className="border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="res-title">
+    <section className="border-t border-steel-700 bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="res-title">
       <div className="mx-auto grid max-w-[1440px] gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
         <div>
           <h2 id="res-title" className="t-h2">{r.title}</h2>
@@ -426,7 +426,7 @@ export function GmMessage({ locale }: { locale: Locale }) {
   const a = getP1(locale).about;
   if (!a.gm.verified || !a.gm.body.length) return null;
   return (
-    <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="gm-title">
+    <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="gm-title">
       <div className="mx-auto max-w-[1440px]">
         <p id="gm-title" className="text-sm text-galv">{a.gmTitle}</p>
         <blockquote className="mt-6">
@@ -451,7 +451,7 @@ export function History({ locale }: { locale: Locale }) {
   const items = a.history.filter((h) => h.verified);
   if (!items.length) return null;
   return (
-    <section id="history" className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="history-title">
+    <section id="history" className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="history-title">
       <div className="mx-auto max-w-[1440px]">
         <h2 id="history-title" className="t-h2">{a.historyTitle}</h2>
         <ol className="mt-12 border-s border-steel-700">

@@ -21,7 +21,7 @@ export function Testimonials({ locale }: { locale: Locale }) {
   const items = x.items.filter((q) => q.verified);
   if (!items.length) return null;
   return (
-    <section className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="testimonials-title">
+    <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="testimonials-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="testimonials-title" title={x.title} lead={x.lead} />
         <ul className="mt-14 grid gap-5 lg:grid-cols-3">
@@ -53,7 +53,7 @@ export function HseKpis({ locale }: { locale: Locale }) {
   const stats = x.stats.filter((s) => s.verified);
   if (!stats.length) return null;
   return (
-    <section className="border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="kpi-title">
+    <section className="border-t border-steel-700 bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="kpi-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="kpi-title" title={x.statsTitle} lead={x.statsLead} />
         <dl className="mt-14 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
@@ -74,7 +74,7 @@ export function HseKpis({ locale }: { locale: Locale }) {
 export function HseDocs({ locale }: { locale: Locale }) {
   const x = getExtras(locale).hse;
   return (
-    <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="docs-title">
+    <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="docs-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="docs-title" title={x.docsTitle} lead={x.docsLead} />
         <ul className="mt-12 border-t border-steel-700">
@@ -105,7 +105,7 @@ export function Team({ locale }: { locale: Locale }) {
   const members = x.members.filter((m) => m.verified);
   if (!members.length) return null;
   return (
-    <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="team-title">
+    <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="team-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="team-title" title={x.title} lead={x.lead} />
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

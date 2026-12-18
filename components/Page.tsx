@@ -137,7 +137,7 @@ export function CtaBand({ p, locale }: { p: PagesDict; locale: Locale }) {
     { href: `https://wa.me/${WHATSAPP}`, label: c.wa, line: c.waLine, primary: false, external: true },
   ];
   return (
-    <section className="theme-dark relative isolate overflow-hidden bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cta-title">
+    <section className="theme-dark relative isolate overflow-hidden bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="cta-title">
       <div className="absolute inset-0 -z-10 grid grid-cols-3 gap-1 lg:grid-cols-6" aria-hidden>
         {CTA_MOSAIC.map((src, i) => (
           <div key={src} className={`overflow-hidden ${i === 0 ? "col-span-2" : ""}`}>

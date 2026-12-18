@@ -47,7 +47,7 @@ export function Stats({ t }: { t: Dict }) {
 /* ---------- Intro ---------- */
 export function Intro({ t }: { t: Dict }) {
   return (
-    <section className="relative border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="intro-title">
+    <section className="relative border-t border-steel-700 bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="intro-title">
       <div className="mx-auto max-w-[1440px]">
         <IntroPhoto caption={t.intro.caption} />
 
@@ -105,7 +105,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
   const reduce = useReducedMotion();
 
   return (
-    <section id="services" className="relative bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="services-title">
+    <section id="services" className="relative bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="services-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
           <h2 id="services-title" className="t-h2">
@@ -240,7 +240,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
 
   if (reduce) {
     return (
-      <section className="bg-steel-900 px-5 py-16 sm:px-8" aria-labelledby="process-title">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8" aria-labelledby="process-title">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="process-title" className="t-h2">{t.process.title}</h2>
           <ol className="mt-12 grid gap-10 md:grid-cols-5">
@@ -350,7 +350,7 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
 
 export function Projects({ t, locale }: { t: Dict; locale: Locale }) {
   return (
-    <section id="projects" className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="projects-title">
+    <section id="projects" className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="projects-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
           <h2 id="projects-title" className="t-h2">
@@ -428,7 +428,7 @@ export function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: 
 
 export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
   return (
-    <section id="safety" className="relative overflow-hidden bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="safety-title">
+    <section id="safety" className="relative overflow-hidden bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="safety-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div className="lg:sticky lg:top-32">
@@ -572,7 +572,7 @@ export function Tamimi({ t }: { t: Dict }) {
   const [active, setActive] = useState<number | null>(null);
   const reduce = useReducedMotion();
   return (
-    <section id="group" className="relative overflow-hidden bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="group-title">
+    <section id="group" className="relative overflow-hidden bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="group-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="theme-dark relative overflow-hidden rounded-md">
           <img src={unsplash("/images/riyadh-skyline.webp", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

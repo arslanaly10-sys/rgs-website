@@ -55,7 +55,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
       </section>
 
       {/* challenge */}
-      <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cs-challenge">
+      <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="cs-challenge">
         <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1fr_1.4fr]">
           <h2 id="cs-challenge" className="t-h2">{L.challenge}</h2>
           <Reveal>
@@ -67,7 +67,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
       {/* approach: shown once RGS confirms the narrative */}
       {cs.verified && (
         <>
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cs-approach">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="cs-approach">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="cs-approach" title={L.approach} />
           <ol className="mt-14 grid gap-px overflow-hidden rounded-md bg-steel-700 md:grid-cols-2">
@@ -85,7 +85,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
       )}
 
       {/* gallery */}
-      <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cs-gallery">
+      <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="cs-gallery">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="cs-gallery" title={L.gallery} />
           <div className={`mt-12 grid gap-5 ${gallery.length >= 3 ? "md:grid-cols-[1.4fr_1fr] md:grid-rows-2" : "md:grid-cols-2"}`}>

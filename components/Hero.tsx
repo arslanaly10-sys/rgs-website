@@ -154,7 +154,7 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
 
           {/* The scaffold */}
           <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[560px] opacity-[0.12] lg:relative lg:max-w-none lg:opacity-100">
-            <div className="relative aspect-[640/720] w-full">
+            <div className="relative aspect-[640/720] w-full lg:ms-auto lg:h-[min(45rem,calc(100svh-11rem))] lg:w-auto lg:max-w-full">
               <svg viewBox="0 0 640 720" style={{ direction: "ltr" }} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
                 <line x1={-400} y1={GROUND + 2} x2={1040} y2={GROUND + 2} stroke="var(--color-steel-600)" strokeWidth={2} />
                 {XS.map((x) => (

@@ -123,7 +123,7 @@ export function SafetyPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Lo
         </div>
       </section>
 
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="principles-title">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="principles-title">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="principles-title" title={s.principlesTitle} />
           <ul className="mt-14 grid gap-px overflow-hidden rounded-md bg-steel-700 md:grid-cols-2">
@@ -138,7 +138,7 @@ export function SafetyPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Lo
         </div>
       </section>
 
-      <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="record-title">
+      <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="record-title">
         <div className="mx-auto max-w-[1440px]">
           {s.stats.some((x) => x.verified) && (
           <>
@@ -449,7 +449,7 @@ export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
       </section>
 
       {c.roles.some((r) => r.verified) && (
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="roles-title">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="roles-title">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="roles-title" title={c.rolesTitle} lead={c.rolesNote} />
           <ul className="mt-12 border-t border-steel-700">
@@ -474,7 +474,7 @@ export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
       </section>
       )}
 
-      <section className="bg-black px-5 py-16 sm:px-8 lg:py-20">
+      <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]">
         <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-start">
           <figure className="border-s-4 border-amber ps-6">
             <blockquote lang="en" className="font-display text-4xl font-bold leading-tight sm:text-5xl">“{t.careers.quote}”</blockquote>
@@ -514,7 +514,7 @@ export function AboutPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Loc
         </div>
       </section>
 
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="values-title">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="values-title">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="values-title" title={a.valuesTitle} />
           <ul className="mt-14 grid gap-px overflow-hidden rounded-md bg-steel-700 md:grid-cols-2">
@@ -549,7 +549,7 @@ export function AboutPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Loc
 
 function Office({ t, title, map, hours }: { t: Dict; title: string; map: string; hours?: string }) {
   return (
-    <section className="border-t border-steel-700 bg-black px-5 py-16 sm:px-8" aria-labelledby="office-title">
+    <section className="border-t border-steel-700 bg-black px-5 py-12 sm:py-14 sm:px-8" aria-labelledby="office-title">
       <div className="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-[1fr_1fr_auto] md:items-end">
         <h2 id="office-title" className="t-h2">{title}</h2>
         <address className="not-italic text-lg text-bone/80">

@@ -168,7 +168,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
   };
 
   return (
-    <section id="quote" className="relative overflow-hidden bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="quote-title">
+    <section id="quote" className="relative overflow-hidden bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="quote-title">
       <Monogram className="pointer-events-none absolute -end-20 -top-10 w-[720px] opacity-[0.05]" showCouplers={false} title="" />
       <div className="relative mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1fr_1.5fr]">
         <div>

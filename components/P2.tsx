@@ -62,7 +62,7 @@ export function IndustryDetail({ t, locale, id }: { t: Dict; locale: Locale; id:
         </div>
       </section>
       {x.projects.length > 0 && (
-        <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="ind-projects">
+        <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="ind-projects">
           <div className="mx-auto max-w-[1440px]">
             <SectionHead id="ind-projects" title={d.projectsTitle} />
             <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -108,7 +108,7 @@ export function CoverageMap({ t, locale }: { t: Dict; locale: Locale }) {
   const r = m.regions.find((x) => x.id === region)!;
   const list = REGION_PROJECTS[region].map((i) => ({ i, p: t.projects.items[i] }));
   return (
-    <section id="coverage" className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="map-title">
+    <section id="coverage" className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="map-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="map-title" title={m.title} lead={m.lead} />
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-start">
@@ -235,7 +235,7 @@ export function ShutdownBody({ locale }: { locale: Locale }) {
           </ul>
         </div>
       </section>
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="sd-steps">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="sd-steps">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="sd-steps" className="t-h2">{s.stepsTitle}</h2>
           <ol className="relative mt-14 grid gap-10 md:grid-cols-5 md:gap-6">
@@ -254,7 +254,7 @@ export function ShutdownBody({ locale }: { locale: Locale }) {
           </Link>
         </div>
       </section>
-      <section id="shutdown-form" className="scroll-mt-24 bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="sd-form">
+      <section id="shutdown-form" className="scroll-mt-24 bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="sd-form">
         <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <h2 id="sd-form" className="t-h2">{s.formTitle}</h2>
@@ -323,7 +323,7 @@ export function ServiceExtras({ t, locale, slug }: { t: Dict; locale: Locale; sl
           </div>
         </section>
       )}
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="svc-faq">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="svc-faq">
         <div className="mx-auto grid max-w-[1440px] gap-14 lg:grid-cols-2 lg:gap-20">
           <div>
             <h2 id="svc-faq" className="t-h2">{x.faqTitle}</h2>
@@ -381,7 +381,7 @@ export function EnquiryChooser({ locale }: { locale: Locale }) {
     if (q && TYPES.includes(q)) setKind(q);
   }, []);
   return (
-    <section id="enquiry" className="scroll-mt-24 border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="enq-title">
+    <section id="enquiry" className="scroll-mt-24 border-t border-steel-700 bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="enq-title">
       <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <h2 id="enq-title" className="t-h2">{e.title}</h2>
@@ -419,7 +419,7 @@ export function DocSlots({ locale }: { locale: Locale }) {
   const items = d.items.filter((x) => x.file);
   if (!items.length) return null;
   return (
-    <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="docs-slots">
+    <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="docs-slots">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="docs-slots" title={d.title} lead={d.lead} />
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -360,7 +360,7 @@ export function MediaHub({ locale }: { locale: Locale }) {
           ))}
         </ul>
       </section>
-      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="latest-title">
+      <section className="bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="latest-title">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="latest-title" className="t-h2">{m.hub.latest}</h2>
           <ul className="mt-12 border-t border-steel-700">
