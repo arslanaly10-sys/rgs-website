@@ -166,7 +166,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
               {t.nav.lang}
             </Link>
             {CLIENT_PORTAL_URL && (
-              <a href={CLIENT_PORTAL_URL} className="hidden min-h-11 items-center rounded-full px-3 text-sm text-bone/80 transition-colors hover:text-amber 2xl:inline-flex">
+              <a href={CLIENT_PORTAL_URL} target="_blank" rel="noopener" className="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm text-bone/80 transition-colors hover:text-amber 2xl:inline-flex">
                 {getP1(locale).nav.clientLogin}
               </a>
             )}
@@ -400,6 +400,11 @@ function MobileMenu({
             {t.nav.lang}
           </Link>
         </div>
+        {CLIENT_PORTAL_URL && (
+          <a href={CLIENT_PORTAL_URL} target="_blank" rel="noopener" className="mt-3 flex min-h-11 items-center justify-center text-sm text-bone/80 underline-offset-4 hover:text-amber hover:underline">
+            {getP1(locale).nav.clientLogin}
+          </a>
+        )}
       </motion.div>
     </motion.div>
   );

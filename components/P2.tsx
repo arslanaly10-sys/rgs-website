@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { projectServices, projectSlugs, unsplash, type Dict, type Locale } from "@/content";
 import { getP1 } from "@/content/p1";
-import { getP2, type EnquiryType } from "@/content/p2";
+import { getP2, CLIENT_PORTAL_URL, type EnquiryType } from "@/content/p2";
 import { KSA_PATH, KSA_VIEW, project } from "@/content/ksa-map";
 import { Reveal, SectionHead } from "./Page";
 import { ProjectCard } from "./Sections";
@@ -444,7 +444,16 @@ export function PortalBody({ locale }: { locale: Locale }) {
     <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-labelledby="portal-features">
       <div className="mx-auto max-w-[1440px]">
         <p className="inline-flex rounded-full bg-amber px-4 py-1.5 text-sm font-semibold text-black">{x.badge}</p>
-        <h2 id="portal-features" className="t-h2 mt-8">{x.featuresTitle}</h2>
+        {CLIENT_PORTAL_URL && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href={CLIENT_PORTAL_URL} target="_blank" rel="noopener" className="group inline-flex h-14 items-center gap-2 rounded-full bg-amber px-8 font-semibold text-black transition-colors hover:bg-bone">
+              {x.open}
+              <Arrow />
+            </a>
+            <p className="max-w-xl text-sm text-bone/70">{x.demoNote}</p>
+          </div>
+        )}
+        <h2 id="portal-features" className="t-h2 mt-14">{x.featuresTitle}</h2>
         <ul className="mt-10 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-3">
           {x.features.map((f, i) => (
             <Reveal as="li" key={f.name} delay={(i % 3) * 0.06} className="bg-steel-900 p-7">

@@ -239,9 +239,11 @@ const en = {
 
   portal: {
     title: "Client portal",
-    lead: "A single place for your projects with RGS. We're building it now.",
-    badge: "Coming soon",
-    featuresTitle: "What it will do",
+    lead: "A single place for your projects with RGS: scaffolds, inspections, progress and documents.",
+    badge: "Demo available",
+    open: "Open the client portal",
+    demoNote: "The portal is in demo with sample data. Your RGS project contact will set up your account when it goes live.",
+    featuresTitle: "What it does",
     features: [
       { name: "Project progress", body: "See the status of each scaffold and work front." },
       { name: "Inspection records", body: "Download inspection certificates and handover records." },
@@ -250,7 +252,7 @@ const en = {
       { name: "Rental management", body: "Track equipment on hire, returns and off-hire dates." },
       { name: "Documents & invoices", body: "Find project documents and invoice status in one place." },
     ],
-    notify: "Interested in early access? Tell us and we'll contact you when it opens.",
+    notify: "Want an account for your project? Tell us and we'll set it up.",
     notifyCta: "Contact us",
   },
 };
@@ -475,9 +477,11 @@ const ar: P2 = {
   },
   portal: {
     title: "بوابة العملاء",
-    lead: "مكان واحد لمشاريعك مع RGS. نعمل على بنائها الآن.",
-    badge: "قريباً",
-    featuresTitle: "ما ستقدمه",
+    lead: "مكان واحد لمشاريعك مع RGS: السقالات والفحوصات والتقدم والمستندات.",
+    badge: "نسخة تجريبية متاحة",
+    open: "افتح بوابة العملاء",
+    demoNote: "البوابة حالياً نسخة تجريبية ببيانات نموذجية. سيُنشئ لك مسؤول مشروعك في RGS حساباً عند الإطلاق.",
+    featuresTitle: "ما تقدمه",
     features: [
       { name: "تقدم المشروع", body: "تابع حالة كل سقالة وجبهة عمل." },
       { name: "سجلات الفحص", body: "حمّل شهادات الفحص وسجلات التسليم." },
@@ -486,12 +490,12 @@ const ar: P2 = {
       { name: "إدارة التأجير", body: "تابع المعدات المؤجرة والمرتجعات ومواعيد الإنهاء." },
       { name: "المستندات والفواتير", body: "مستندات المشروع وحالة الفواتير في مكان واحد." },
     ],
-    notify: "مهتم بالوصول المبكر؟ أخبرنا وسنتواصل معك عند الإطلاق.",
+    notify: "تريد حساباً لمشروعك؟ أخبرنا وسنجهزه لك.",
     notifyCta: "تواصل معنا",
   },
 };
 
 export const getP2 = (locale: "en" | "ar"): P2 => (locale === "ar" ? ar : en);
 
-/** Address of the client portal once it exists; the header "Client login" button appears when set. */
-export const CLIENT_PORTAL_URL = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || "";
+/** Address of the client portal (currently the demo build). Override with NEXT_PUBLIC_CLIENT_PORTAL_URL; empty hides the login links. */
+export const CLIENT_PORTAL_URL = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || "https://rgs-portal-demo.vercel.app/login";
