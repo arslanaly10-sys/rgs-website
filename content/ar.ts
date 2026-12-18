@@ -224,6 +224,8 @@ export const ar: Dict = {
   clients: {
     title: "موثوقون في مواقع لا تحتمل الأخطاء",
     logos: en.clients.logos,
+    partnersTitle: "شركاؤنا وموردونا",
+    partners: en.clients.partners,
   },
   tamimi: {
     title: "جزء من التميمي القابضة",

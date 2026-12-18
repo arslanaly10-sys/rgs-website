@@ -1,7 +1,7 @@
 // English copy for the RGS website.
 // Figures marked with `placeholder: true` are illustrative and must be confirmed by RGS before launch.
 
-import { CLIENT_LOGOS } from "./clients";
+import { CLIENT_LOGOS, PARTNER_GROUPS } from "./clients";
 
 export const en = {
   meta: {
@@ -251,6 +251,8 @@ export const en = {
   clients: {
     title: "Trusted on sites that can't afford mistakes",
     logos: CLIENT_LOGOS,
+    partnersTitle: "Partners and suppliers",
+    partners: PARTNER_GROUPS,
   },
   tamimi: {
     title: "Part of Tamimi Holdings",

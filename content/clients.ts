@@ -1,8 +1,8 @@
 /*
   Client logos for the "Trusted on sites" strip, from the client's logo pack (Dec 2026).
-  Left out on purpose, following the pack's own review notes: software providers (Microsoft,
-  Autodesk), the IPAF training badge, and the Penetron and Bitumat material brands, which are
-  suppliers rather than clients.
+  Software providers (Microsoft, Autodesk), the IPAF training body and the Penetron and Bitumat
+  material brands are kept apart from clients, following the pack's own review notes: they
+  appear in a separate Partners strip (PARTNER_GROUPS below).
   `dark: true` marks logos drawn in white, which need a dark tile.
   Files in the pack's "For review" folder still need RGS to confirm the relationship and current artwork.
 */
@@ -29,4 +29,31 @@ export const CLIENT_LOGOS: ClientLogo[] = [
   { name: "BCC", ar: "BCC", src: "/clients/bcc.webp", dark: true },
   { name: "Star", ar: "ستار", src: "/clients/star.svg" },
   { name: "Eastern Cement", ar: "أسمنت الشرقية", src: "/clients/eastern-cement.webp", review: true },
+];
+
+/* Partners and suppliers, grouped by what they give RGS. Shown under the client strip. */
+export type PartnerGroup = { label: string; ar: string; logos: ClientLogo[] };
+
+export const PARTNER_GROUPS: PartnerGroup[] = [
+  {
+    label: "Waterproofing materials",
+    ar: "مواد العزل المائي",
+    logos: [
+      { name: "Penetron", ar: "بينترون", src: "/clients/penetron.webp" },
+      { name: "Bitumat", ar: "بيتومات", src: "/clients/bitumat.webp" },
+    ],
+  },
+  {
+    label: "Training and certification",
+    ar: "التدريب والاعتماد",
+    logos: [{ name: "IPAF", ar: "IPAF", src: "/clients/ipaf.webp", review: true }],
+  },
+  {
+    label: "Design and software",
+    ar: "التصميم والبرمجيات",
+    logos: [
+      { name: "Autodesk", ar: "أوتوديسك", src: "/clients/autodesk.webp", review: true },
+      { name: "Microsoft", ar: "مايكروسوفت", src: "/clients/microsoft.webp" },
+    ],
+  },
 ];

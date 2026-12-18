@@ -504,6 +504,25 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
           <li key={l.src}>{ar ? l.ar : l.name}</li>
         ))}
       </ul>
+
+      {/* Partners: suppliers, training and software, kept apart from clients */}
+      <div className="mx-auto mt-14 max-w-[1440px] border-t border-steel-700 px-5 pt-10 sm:px-8">
+        <h3 className="text-sm text-galv">{t.clients.partnersTitle}</h3>
+        <div className="mt-6 grid gap-8 md:grid-cols-3">
+          {t.clients.partners.map((g) => (
+            <div key={g.label}>
+              <p className="text-xs font-semibold uppercase tracking-wider text-steel-400">{ar ? g.ar : g.label}</p>
+              <ul className="mt-3 flex flex-wrap gap-3">
+                {g.logos.map((l) => (
+                  <li key={l.src} className="flex h-20 w-40 items-center justify-center rounded-xl bg-white px-5 ring-1 ring-steel-700 sm:w-44">
+                    <img src={l.src} alt={ar ? l.ar : l.name} loading="lazy" className="max-h-10 max-w-full object-contain" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
