@@ -1,4 +1,5 @@
 "use client";
+import { CLIENT_PORTAL_URL } from "@/content/p2";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -346,7 +347,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
     [`/${locale}/projects`, t.nav.projects],
     ...[...g.company, ...g.industries, ...g.equipment, ...g.hseq, ...g.resources]
       .filter((x) => !x.path.includes("#"))
-      .map((x) => [`/${locale}${x.path}`, x.name]),
+      .map((x) => [x.path === "/portal" && CLIENT_PORTAL_URL ? CLIENT_PORTAL_URL : `/${locale}${x.path}`, x.name]),
   ].filter(([h]) => (seen.has(h) ? false : (seen.add(h), true)));
   return (
     <footer className="theme-dark bg-rgs-footer relative overflow-hidden px-5 pt-24 sm:px-8">

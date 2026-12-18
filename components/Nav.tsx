@@ -17,7 +17,7 @@ type NavItem = { key: GroupKey; href: string; label: string; kids: { href: strin
    the other groups open a short described list. Careers and Contact sit under Company. */
 export function navGroups(t: Dict, locale: Locale): NavItem[] {
   const n = getP1(locale).nav;
-  const g = (k: keyof typeof n.groups) => n.groups[k].map((x) => ({ href: `/${locale}${x.path}`, name: x.name, line: x.line }));
+  const g = (k: keyof typeof n.groups) => n.groups[k].map((x) => ({ href: x.path === "/portal" && CLIENT_PORTAL_URL ? CLIENT_PORTAL_URL : `/${locale}${x.path}`, name: x.name, line: x.line }));
   return [
     { key: "company", href: `/${locale}/about`, label: n.company, kids: g("company") },
     { key: "services", href: `/${locale}/services`, label: n.services, kids: null },
