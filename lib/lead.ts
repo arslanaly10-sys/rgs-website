@@ -1,10 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import { Resend } from "resend";
+import { RFQ_PATH, fileLink } from "./rfq-files";
 
 /** Everything a lead can carry, from the quote form, the rental list or the AI assistant. */
 export const LeadSchema = z.object({
-  source: z.enum(["quote", "rental", "assistant", "prequal"]),
+  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal"]),
   locale: z.enum(["en", "ar"]),
   name: z.string().trim().min(2).max(120),
   phone: z
@@ -20,6 +21,24 @@ export const LeadSchema = z.object({
   start: z.string().max(80).optional(),
   items: z.array(z.string().max(120)).max(30).optional(),
   details: z.string().max(4000).optional(),
+  /* Detailed project RFQ */
+  rfq: z
+    .object({
+      project: z.string().trim().max(200).optional(),
+      tenderRef: z.string().trim().max(120).optional(),
+      location: z.string().trim().max(200).optional(),
+      quantities: z.string().trim().max(1000).optional(),
+      height: z.string().trim().max(80).optional(),
+      duration: z.string().trim().max(80).optional(),
+      mobilisation: z.string().trim().max(40).optional(),
+      deadline: z.string().trim().max(40).optional(),
+      technical: z.string().trim().max(4000).optional(),
+    })
+    .optional(),
+  files: z
+    .array(z.object({ kind: z.enum(["boq", "drawing", "photo"]), name: z.string().max(200), pathname: z.string().regex(RFQ_PATH) }))
+    .max(10)
+    .optional(),
   page: z.string().max(300).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
 });
@@ -29,6 +48,7 @@ export type Delivery = { ref: string; emailed: boolean; webhooked: boolean };
 
 const SOURCE_LABEL: Record<Lead["source"], string> = {
   quote: "Quote request",
+  rfq: "Detailed project RFQ",
   rental: "Rental request",
   assistant: "AI assistant",
   prequal: "Prequalification pack request",
@@ -56,6 +76,14 @@ function rows(lead: Lead): [string, string][] {
       [lead.source === "prequal" ? "Documents" : "Equipment", lead.items?.join(", ") ?? ""],
       ["Site", lead.region ?? ""],
       ["Start", lead.start ?? ""],
+      ["Project", lead.rfq?.project ?? ""],
+      ["Tender ref", lead.rfq?.tenderRef ?? ""],
+      ["Location", lead.rfq?.location ?? ""],
+      ["Quantities", lead.rfq?.quantities ?? ""],
+      ["Working height", lead.rfq?.height ?? ""],
+      ["Duration", lead.rfq?.duration ?? ""],
+      ["Mobilisation", lead.rfq?.mobilisation ?? ""],
+      ["Tender deadline", lead.rfq?.deadline ?? ""],
       ["Page", lead.page ?? ""],
       ["Campaign", lead.utm ? Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" ") : ""],
     ] as [string, string][]
@@ -70,10 +98,18 @@ function teamEmail(lead: Lead, ref: string) {
 <table style="border-collapse:collapse;width:100%">${r
     .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`)
     .join("")}</table>
+${lead.rfq?.technical ? `<h3 style="margin:20px 0 6px">Technical requirements</h3><p style="white-space:pre-wrap;margin:0">${esc(lead.rfq.technical)}</p>` : ""}
 ${lead.details ? `<h3 style="margin:20px 0 6px">Details</h3><p style="white-space:pre-wrap;margin:0">${esc(lead.details)}</p>` : ""}
+${lead.files?.length ? `<h3 style="margin:20px 0 6px">Attachments</h3><ul style="margin:0;padding-left:18px">${lead.files.map((f) => `<li><a href="${fileLink(f.pathname)}">${esc(f.name)}</a> (${f.kind})</li>`).join("")}</ul>` : ""}
 <p style="margin-top:24px"><a href="https://wa.me/${lead.phone.replace(/[^\d]/g, "")}">Reply on WhatsApp</a></p>
 </div>`;
-  const text = [`${SOURCE_LABEL[lead.source]} ${ref}`, ...r.map(([k, v]) => `${k}: ${v}`), lead.details ? `\n${lead.details}` : ""].join("\n");
+  const text = [
+    `${SOURCE_LABEL[lead.source]} ${ref}`,
+    ...r.map(([k, v]) => `${k}: ${v}`),
+    lead.rfq?.technical ? `\nTechnical requirements:\n${lead.rfq.technical}` : "",
+    lead.details ? `\n${lead.details}` : "",
+    ...(lead.files ?? []).map((f) => `Attachment (${f.kind}): ${f.name} ${fileLink(f.pathname)}`),
+  ].join("\n");
   return { subject: `[${ref}] ${SOURCE_LABEL[lead.source]} from ${lead.name}${lead.company ? `, ${lead.company}` : ""}`, html, text };
 }
 
@@ -123,7 +159,7 @@ export async function deliverLead(lead: Lead): Promise<Delivery> {
       const res = await fetch(hook, {
         method: "POST",
         headers: { "content-type": "application/json", ...(process.env.LEAD_WEBHOOK_SECRET ? { authorization: `Bearer ${process.env.LEAD_WEBHOOK_SECRET}` } : {}) },
-        body: JSON.stringify({ ref, receivedAt: new Date().toISOString(), ...lead }),
+        body: JSON.stringify({ ref, receivedAt: new Date().toISOString(), ...lead, files: lead.files?.map((f) => ({ ...f, url: fileLink(f.pathname) })) }),
         signal: AbortSignal.timeout(8000),
       });
       webhooked = res.ok;

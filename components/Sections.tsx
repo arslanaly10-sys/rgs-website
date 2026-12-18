@@ -14,17 +14,19 @@ import Link from "next/link";
 import { projectSlugs, isRender, unsplash, type Dict, type Locale } from "@/content";
 import { Counter, Magnetic, RiseLines } from "./fx";
 import { Illus } from "./Illus";
+import { getP1 } from "@/content/p1";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-/* ---------- Stats + intro ---------- */
-export function Intro({ t }: { t: Dict }) {
+/* ---------- Verified company statistics (renders nothing until RGS confirms a figure) ---------- */
+export function Stats({ t }: { t: Dict }) {
+  if (!t.stats.items.some((s) => s.verified)) return null;
   return (
-    <section className="relative border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="intro-title">
+    <section className="bg-black px-5 pt-16 sm:px-8" aria-label={t.stats.title}>
       <div className="mx-auto max-w-[1440px]">
         {/* Only figures RGS has confirmed are shown (verified: true in content) */}
         {t.stats.items.some((s) => s.verified) && (
-        <dl className="grid grid-cols-2 gap-y-10 border-b border-steel-700 pb-16 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-y-10 pb-4 lg:grid-cols-4">
           {t.stats.items.filter((s) => s.verified).map((s) => (
             <div key={s.label} className="flex flex-col border-s border-steel-700 ps-5">
               <dt className="order-2 mt-2 text-sm text-galv">{s.label}</dt>
@@ -37,6 +39,16 @@ export function Intro({ t }: { t: Dict }) {
         </dl>
         )}
 
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Intro ---------- */
+export function Intro({ t }: { t: Dict }) {
+  return (
+    <section className="relative border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="intro-title">
+      <div className="mx-auto max-w-[1440px]">
         <IntroPhoto caption={t.intro.caption} />
 
         <div className="mt-16 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
@@ -63,7 +75,7 @@ function IntroPhoto({ caption }: { caption: string }) {
   return (
     <motion.figure
       ref={ref}
-      className="theme-dark relative mt-14 overflow-hidden rounded-md"
+      className="theme-dark relative overflow-hidden rounded-md"
       initial={reduce ? false : { clipPath: "inset(10% 8% 10% 8% round 16px)" }}
       whileInView={{ clipPath: "inset(0% 0% 0% 0% round 6px)" }}
       viewport={{ once: true, margin: "-15%" }}
@@ -456,6 +468,10 @@ export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
               </li>
             ))}
           </ul>
+          <Link href={`/${locale}/certifications`} className="group mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-amber">
+            {getP1(locale).nav.groups.hseq[1].name}
+            <span aria-hidden className="transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
+          </Link>
         </div>
       </div>
     </section>

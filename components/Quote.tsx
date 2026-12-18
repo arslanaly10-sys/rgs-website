@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { RfqUploads, type RfqFile } from "./RfqUploads";
 import { submitLead, track } from "@/lib/track";
 import Link from "next/link";
 import { openConsent } from "./Consent";
 import { getLegal } from "@/content/legal";
-import { getMedia } from "@/content/media";
+import { getP1 } from "@/content/p1";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
 import { Monogram } from "./Logo";
 
@@ -72,10 +73,26 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
   const [region, setRegion] = useState<string | null>(null);
   const [start, setStart] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", company: "", phone: "", email: "", details: "" });
-  const [status, setStatus] = useState<"idle" | "error" | "sending" | "sent" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "error" | "waiting" | "sending" | "sent" | "failed">("idle");
   const [ref, setRef] = useState("");
   const [trap, setTrap] = useState("");
   const startedAt = useRef<number | null>(null);
+  const r = getP1(locale).rfq;
+  const [mode, setMode] = useState<"quick" | "detailed">("quick");
+  const emptyRfq = { project: "", tenderRef: "", location: "", quantities: "", height: "", duration: "", deadline: "", technical: "" };
+  const [rfq, setRfq] = useState(emptyRfq);
+  const [files, setFiles] = useState<RfqFile[]>([]);
+  const [busy, setBusy] = useState(false);
+  const onFiles = useCallback((f: RfqFile[]) => setFiles(f), []);
+  const onBusy = useCallback((b: boolean) => setBusy(b), []);
+  const detailed = mode === "detailed";
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("type") === "detailed") setMode("detailed");
+  }, []);
+  const setR = (k: keyof typeof rfq) => (v: string) => {
+    if (startedAt.current === null) startedAt.current = Date.now();
+    setRfq((x) => ({ ...x, [k]: v }));
+  };
   const set = (k: keyof typeof form) => (v: string) => {
     if (startedAt.current === null) {
       startedAt.current = Date.now();
@@ -110,21 +127,30 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
       setStatus("error");
       return;
     }
+    if (detailed && busy) {
+      setStatus("waiting");
+      return;
+    }
     setStatus("sending");
-    const r = await submitLead({
-      source: "quote",
+    const res = await submitLead({
+      source: detailed ? "rfq" : "quote",
       locale,
       ...form,
+      company: detailed ? form.company : undefined,
+      details: detailed ? undefined : form.details,
       services: names,
-      region: region ?? undefined,
-      start: start ?? undefined,
+      region: detailed ? region ?? undefined : undefined,
+      start: detailed ? start ?? undefined : undefined,
+      ...(detailed
+        ? { rfq: Object.fromEntries(Object.entries(rfq).filter(([, v]) => v.trim())), files }
+        : {}),
       website: trap,
       elapsed: startedAt.current ? Date.now() - startedAt.current : 0,
     });
-    if (r.ok && r.delivered) {
-      setRef(r.ref ?? "");
+    if (res.ok && res.delivered) {
+      setRef(res.ref ?? "");
       setStatus("sent");
-      track("quote_submitted", { locale, services: names.length, region: region ?? "" });
+      track(detailed ? "rfq_submitted" : "quote_submitted", { locale, services: names.length, region: region ?? "", files: files.length });
     } else {
       setStatus("failed");
       track("quote_failed", { locale });
@@ -136,6 +162,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
     setSelected([]);
     setRegion(null);
     setStart(null);
+    setRfq(emptyRfq);
     setStatus("idle");
     startedAt.current = null;
   };
@@ -159,6 +186,37 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
         </div>
 
         <form onSubmit={submit} noValidate className="space-y-12" lang={locale}>
+          <div role="radiogroup" aria-label={t.quote.title} className="grid gap-2 sm:grid-cols-2">
+            {(["quick", "detailed"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  track("quote_mode", { mode: m, locale });
+                }}
+                className={`rounded-xl border p-5 text-start transition-colors ${mode === m ? "border-amber bg-amber/10" : "border-steel-600 hover:border-bone"}`}
+              >
+                <span className="flex items-center gap-3 text-lg font-semibold">
+                  <span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${mode === m ? "border-amber" : "border-steel-400"}`} aria-hidden>
+                    {mode === m && <span className="h-2.5 w-2.5 rounded-full bg-amber" />}
+                  </span>
+                  {m === "quick" ? r.quick : r.detailed}
+                </span>
+                <span className="mt-1.5 block ps-8 text-sm text-galv">{m === "quick" ? r.quickLine : r.detailedLine}</span>
+              </button>
+            ))}
+          </div>
+          {detailed && (
+            <div className="grid gap-8 md:grid-cols-2">
+              <Field id="company" label={t.quote.company} value={form.company} onChange={set("company")} autoComplete="organization" />
+              <Field id="project" label={r.project} value={rfq.project} onChange={setR("project")} />
+              <Field id="tenderRef" label={r.tenderRef} value={rfq.tenderRef} onChange={setR("tenderRef")} />
+              <Field id="location" label={r.location} value={rfq.location} onChange={setR("location")} />
+            </div>
+          )}
           <fieldset>
             <legend className="text-lg font-semibold">{t.quote.services}</legend>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -169,42 +227,52 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
               ))}
             </div>
           </fieldset>
-          <div className="grid gap-12 md:grid-cols-2">
-            <fieldset>
-              <legend className="text-lg font-semibold">{t.quote.region}</legend>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {t.quote.regions.map((r) => (
-                  <Chip key={r} on={region === r} onClick={() => setRegion(region === r ? null : r)}>
-                    {r}
-                  </Chip>
-                ))}
+          {detailed && (
+            <>
+              <div className="grid gap-12 md:grid-cols-2">
+                <fieldset>
+                  <legend className="text-lg font-semibold">{t.quote.region}</legend>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {t.quote.regions.map((x) => (
+                      <Chip key={x} on={region === x} onClick={() => setRegion(region === x ? null : x)}>
+                        {x}
+                      </Chip>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend className="text-lg font-semibold">{r.mobilisation}</legend>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {t.quote.starts.map((x) => (
+                      <Chip key={x} on={start === x} onClick={() => setStart(start === x ? null : x)}>
+                        {x}
+                      </Chip>
+                    ))}
+                  </div>
+                </fieldset>
               </div>
-            </fieldset>
-            <fieldset>
-              <legend className="text-lg font-semibold">{t.quote.start}</legend>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {t.quote.starts.map((r) => (
-                  <Chip key={r} on={start === r} onClick={() => setStart(start === r ? null : r)}>
-                    {r}
-                  </Chip>
-                ))}
+              <div className="grid gap-8 md:grid-cols-2">
+                <Field id="height" label={r.height} value={rfq.height} onChange={setR("height")} />
+                <Field id="duration" label={r.duration} value={rfq.duration} onChange={setR("duration")} />
+                <Field id="deadline" type="date" label={r.deadline} value={rfq.deadline} onChange={setR("deadline")} />
+                <Field id="quantities" label={r.quantities} value={rfq.quantities} onChange={setR("quantities")} />
               </div>
-            </fieldset>
-          </div>
+            </>
+          )}
           <div className="grid gap-8 md:grid-cols-2">
             <Field id="name" label={t.quote.name} value={form.name} onChange={set("name")} required autoComplete="name" />
-            <Field id="company" label={t.quote.company} value={form.company} onChange={set("company")} autoComplete="organization" />
             <Field id="phone" type="tel" label={t.quote.phone} value={form.phone} onChange={set("phone")} required autoComplete="tel" />
             <Field id="email" type="email" label={t.quote.email} value={form.email} onChange={set("email")} autoComplete="email" />
           </div>
+          {detailed && <RfqUploads r={r} onChange={onFiles} onBusy={onBusy} />}
           <div>
-            <label htmlFor="details" className="text-lg font-semibold">{t.quote.details}</label>
+            <label htmlFor="details" className="text-lg font-semibold">{detailed ? r.technical : t.quote.details}</label>
             <textarea
               id="details"
-              rows={3}
-              value={form.details}
+              rows={detailed ? 4 : 3}
+              value={detailed ? rfq.technical : form.details}
               placeholder={t.quote.detailsHint}
-              onChange={(e) => set("details")(e.target.value)}
+              onChange={(e) => (detailed ? setR("technical") : set("details"))(e.target.value)}
               className="mt-3 w-full resize-none border-0 border-b border-steel-600 bg-transparent py-3 text-lg text-bone outline-none placeholder:text-steel-400 focus:border-amber focus-visible:outline-none"
             />
           </div>
@@ -239,7 +307,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
             )}
           </div>
           <AnimatePresence mode="wait">
-            {(status === "error" || status === "failed") && (
+            {(status === "error" || status === "failed" || status === "waiting") && (
               <motion.p
                 key={status}
                 role="alert"
@@ -248,7 +316,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
                 exit={{ opacity: 0 }}
                 className="-mt-6 max-w-lg text-sm text-tag-red"
               >
-                {status === "error" ? t.quote.error : t.quote.failed}
+                {status === "error" ? t.quote.error : status === "waiting" ? r.waitUploads : t.quote.failed}
               </motion.p>
             )}
           </AnimatePresence>
@@ -271,17 +339,15 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
     ["X", "https://twitter.com/ResaGulf"],
     ["Facebook", "https://www.facebook.com/Resagulf"],
   ];
+  const g = getP1(locale).nav.groups;
+  const seen = new Set<string>();
   const links = [
     [`/${locale}/services`, t.nav.services],
     [`/${locale}/projects`, t.nav.projects],
-    [`/${locale}/safety`, t.nav.safety],
-    [`/${locale}/rental`, t.nav.rental],
-    [`/${locale}/careers`, t.nav.careers],
-    [`/${locale}/media`, t.nav.media],
-    ...getMedia(locale).hub.sections.map((x) => [`/${locale}/${x.key}`, x.name]),
-    [`/${locale}/about`, t.nav.about],
-    [`/${locale}/contact`, t.nav.contact],
-  ];
+    ...[...g.company, ...g.industries, ...g.equipment, ...g.hseq, ...g.resources]
+      .filter((x) => !x.path.includes("#"))
+      .map((x) => [`/${locale}${x.path}`, x.name]),
+  ].filter(([h]) => (seen.has(h) ? false : (seen.add(h), true)));
   return (
     <footer className="theme-dark bg-rgs-footer relative overflow-hidden px-5 pt-24 sm:px-8">
       <div className="mx-auto max-w-[1440px]">

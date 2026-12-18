@@ -6,19 +6,26 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PHONE, WHATSAPP, projectSlugs, unsplash, type Dict, type Locale } from "@/content";
 import { Lockup } from "./Logo";
-import { getMedia } from "@/content/media";
 import { Magnetic } from "./fx";
+import { getP1 } from "@/content/p1";
 
-export function navLinks(t: Dict, locale: Locale) {
+type GroupKey = "company" | "services" | "industries" | "projects" | "equipment" | "hseq" | "resources";
+type NavItem = { key: GroupKey; href: string; label: string; kids: { href: string; name: string; line: string }[] | null };
+
+/* Seven grouped top items (GM review). Services and Projects open the photo mega menus;
+   the other groups open a short described list. Careers and Contact sit under Company. */
+export function navGroups(t: Dict, locale: Locale): NavItem[] {
+  const n = getP1(locale).nav;
+  const g = (k: keyof typeof n.groups) => n.groups[k].map((x) => ({ href: `/${locale}${x.path}`, name: x.name, line: x.line }));
   return [
-    [`/${locale}/services`, t.nav.services],
-    [`/${locale}/projects`, t.nav.projects],
-    [`/${locale}/safety`, t.nav.safety],
-    [`/${locale}/rental`, t.nav.rental],
-    [`/${locale}/media`, t.nav.media],
-    [`/${locale}/careers`, t.nav.careers],
-    [`/${locale}/about`, t.nav.about],
-  ] as const;
+    { key: "company", href: `/${locale}/about`, label: n.company, kids: g("company") },
+    { key: "services", href: `/${locale}/services`, label: n.services, kids: null },
+    { key: "industries", href: `/${locale}/industries`, label: n.industries, kids: null },
+    { key: "projects", href: `/${locale}/projects`, label: n.projects, kids: null },
+    { key: "equipment", href: `/${locale}/equipment`, label: n.equipment, kids: g("equipment") },
+    { key: "hseq", href: `/${locale}/safety`, label: n.hseq, kids: g("hseq") },
+    { key: "resources", href: `/${locale}/media`, label: n.resources, kids: g("resources") },
+  ];
 }
 
 export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
@@ -27,10 +34,10 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mega, setMega] = useState<"services" | "projects" | null>(null);
+  const [mega, setMega] = useState<GroupKey | null>(null);
   const closeMenu = useCallback(() => setOpen(false), []);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const openMega = (m: "services" | "projects") => {
+  const openMega = (m: GroupKey) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setMega(m);
   };
@@ -56,9 +63,9 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
 
   const other = locale === "en" ? "ar" : "en";
   const otherPath = pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${other}`);
-  const links = navLinks(t, locale);
-  const mobile = [...links, [`/${locale}/contact`, t.nav.contact] as const];
+  const groups = navGroups(t, locale);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const groupActive = (it: NavItem) => isActive(it.href) || !!it.kids?.some((k) => !k.href.includes("#") && isActive(k.href));
 
   return (
     <>
@@ -71,27 +78,29 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         onPointerLeave={leaveMega}
       >
-        <nav className="mx-auto flex h-[72px] max-w-[1440px] sm:h-[88px] xl:h-[96px] items-center justify-between gap-6 px-5 sm:px-8 lg:gap-4 lg:px-6 xl:gap-6 xl:px-8" aria-label="Main">
+        <nav className="mx-auto flex h-[72px] max-w-[1440px] sm:h-[88px] xl:h-[96px] items-center justify-between gap-6 px-5 sm:px-8 lg:gap-4 lg:px-6 xl:gap-4 xl:px-8" aria-label="Main">
           <Link href={`/${locale}`} aria-label="RGS home" className="flex min-h-11 shrink-0 items-center">
             <Lockup name={t.brandName} />
           </Link>
-          <ul className="hidden items-center gap-4 text-sm lg:flex xl:gap-7">
-            {links.map(([href, label]) => {
-              const key = href.endsWith("/services") ? "services" : href.endsWith("/projects") ? "projects" : null;
-              const linkCls = `relative py-2 transition-colors hover:text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-amber after:transition-transform after:duration-300 hover:after:scale-x-100 rtl:after:origin-right ${
-                isActive(href) || (key && mega === key) ? "text-bone after:scale-x-100" : "text-bone/75 after:scale-x-0"
+          <ul className="hidden items-center gap-4 text-sm xl:flex 2xl:gap-6">
+            {groups.map((it) => {
+              const { key, href, label } = it;
+              const isMega = key === "services" || key === "projects";
+              const hasMenu = isMega || !!it.kids;
+              const linkCls = `relative whitespace-nowrap py-2 transition-colors hover:text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-amber after:transition-transform after:duration-300 hover:after:scale-x-100 rtl:after:origin-right ${
+                groupActive(it) || mega === key ? "text-bone after:scale-x-100" : "text-bone/75 after:scale-x-0"
               }`;
               return (
                 <li
-                  key={href}
-                  className="flex items-center"
-                  onPointerEnter={() => (key ? openMega(key) : leaveMega())}
-                  onBlur={(e) => key && mega === key && !e.currentTarget.contains(e.relatedTarget as Node | null) && setMega(null)}
+                  key={key}
+                  className={`flex items-center ${isMega ? "" : "relative"}`}
+                  onPointerEnter={() => (hasMenu ? openMega(key) : leaveMega())}
+                  onBlur={(e) => mega === key && !e.currentTarget.contains(e.relatedTarget as Node | null) && setMega(null)}
                 >
                   <Link href={href} aria-current={isActive(href) ? "page" : undefined} className={linkCls}>
                     {label}
                   </Link>
-                  {key && (
+                  {hasMenu && (
                     <button
                       type="button"
                       className="-me-2 ms-0.5 grid h-8 w-6 place-items-center text-bone/60 hover:text-amber"
@@ -107,16 +116,29 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
                     </button>
                   )}
                   <AnimatePresence>
-                    {key && mega === key && (
+                    {hasMenu && mega === key && (
                       <motion.div
                         id={`mega-${key}`}
-                        className="absolute inset-x-0 top-full px-5 text-base sm:px-8"
+                        className={isMega ? "absolute inset-x-0 top-full px-5 text-base sm:px-8" : "absolute start-0 top-full pt-3 text-base"}
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       >
-                        <MegaPanel which={key} t={t} locale={locale} onPick={() => setMega(null)} />
+                        {isMega ? (
+                          <MegaPanel which={key as "services" | "projects"} t={t} locale={locale} onPick={() => setMega(null)} />
+                        ) : (
+                          <ul className="w-80 rounded-xl border border-steel-700 bg-steel-900 p-2 shadow-2xl shadow-black/40">
+                            {it.kids!.map((k) => (
+                              <li key={k.href}>
+                                <Link href={k.href} onClick={() => setMega(null)} className="group block rounded-lg p-3 transition-colors hover:bg-steel-800 focus-visible:bg-steel-800">
+                                  <span className={`block font-semibold leading-tight transition-colors group-hover:text-amber ${isActive(k.href) ? "text-amber" : "text-bone"}`}>{k.name}</span>
+                                  <span className="mt-1 block text-[0.8rem] leading-snug text-galv">{k.line}</span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -142,7 +164,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
               </Magnetic>
             </span>
             <button
-              className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-steel-600 lg:hidden"
+              className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-steel-600 xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? t.nav.close : t.nav.menu}
@@ -160,7 +182,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
           <MobileMenu
             t={t}
             locale={locale}
-            items={mobile}
+            items={groups}
             isActive={isActive}
             otherPath={otherPath}
             other={other}
@@ -216,14 +238,7 @@ function MegaPanel({ which, t, locale, onPick }: { which: "services" | "projects
    (JT Studio), Services and Projects opening in place (Rox, Serbyte), and the main
    actions pinned at the foot (Mora). */
 const MOBILE_THUMBS: Record<string, string> = {
-  services: "/images/tank-scaffold.webp",
-  projects: "/images/offshore-night.webp",
-  safety: "/images/scaffold-tower-crew.webp",
-  rental: "/images/tube-stock.webp",
-  careers: "/images/highrise-scaffold.webp",
-  about: "/images/marine-vessel-scaffold.webp",
-  media: "/images/riyadh-skyline.webp",
-  contact: "/images/facade-mast-climber.webp",
+  industries: "/images/tank-yard.webp",
 };
 
 function MobileMenu({
@@ -237,7 +252,7 @@ function MobileMenu({
 }: {
   t: Dict;
   locale: Locale;
-  items: readonly (readonly [string, string])[];
+  items: NavItem[];
   isActive: (href: string) => boolean;
   otherPath: string;
   other: Locale;
@@ -258,17 +273,18 @@ function MobileMenu({
     };
   }, [onClose]);
 
-  const sub: Record<string, { href: string; name: string }[]> = {
+  const sub: Partial<Record<GroupKey, { href: string; name: string }[]>> = {
     services: t.services.items.map((s) => ({ href: `/${locale}/services/${s.slug}`, name: s.name })),
     projects: t.projects.items.map((p, i) => ({ href: `/${locale}/projects/${projectSlugs[i]}`, name: p.name })),
-    media: getMedia(locale).hub.sections.map((s) => ({ href: `/${locale}/${s.key}`, name: s.name })),
   };
+  for (const it of items) if (it.kids) sub[it.key] = it.kids;
+  const allLabel = (key: GroupKey) => (key === "services" ? t.nav.allServices : key === "projects" ? t.projects.all : null);
 
   return (
     <motion.div
       id="mobile-menu"
       data-lenis-prevent
-      className="fixed inset-0 z-40 flex flex-col bg-black pt-[72px] sm:pt-[88px] lg:hidden"
+      className="fixed inset-0 z-40 flex flex-col bg-black pt-[72px] sm:pt-[88px] xl:hidden"
       initial={{ clipPath: "inset(0 0 100% 0)" }}
       animate={{ clipPath: "inset(0 0 0% 0)" }}
       exit={{ clipPath: "inset(0 0 100% 0)" }}
@@ -276,8 +292,7 @@ function MobileMenu({
     >
       <nav aria-label={t.nav.menu} className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
         <ol className="border-t border-steel-700">
-          {items.map(([href, label], i) => {
-            const key = href.split("/").pop() ?? "";
+          {items.map(({ key, href, label }, i) => {
             const kids = sub[key];
             const isOpen = expanded === key;
             return (
@@ -333,12 +348,16 @@ function MobileMenu({
                           </Link>
                         </li>
                       ))}
-                      <li className="pb-3">
-                        <Link href={href} onClick={onClose} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-amber">
-                          {key === "services" ? t.nav.allServices : key === "media" ? getMedia(locale).common.all : t.projects.all}
-                          <span aria-hidden className="rtl:rotate-180">→</span>
-                        </Link>
-                      </li>
+                      {allLabel(key) ? (
+                        <li className="pb-3">
+                          <Link href={href} onClick={onClose} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-amber">
+                            {allLabel(key)}
+                            <span aria-hidden className="rtl:rotate-180">→</span>
+                          </Link>
+                        </li>
+                      ) : (
+                        <li className="pb-3" aria-hidden />
+                      )}
                     </motion.ul>
                   )}
                 </AnimatePresence>

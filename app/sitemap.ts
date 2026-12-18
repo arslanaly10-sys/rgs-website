@@ -5,7 +5,7 @@ import { projectSlugs } from "@/content";
 import { mediaEn } from "@/content/media";
 
 const BASE = SITE_URL;
-const paths = ["", "/services", "/projects", "/safety", "/rental", "/careers", "/media", "/about", "/contact", "/privacy", "/gallery", "/videos", "/news", "/blog", "/brochures", ...mediaEn.news.items.map((x) => `/news/${x.slug}`), ...mediaEn.blog.items.map((x) => `/blog/${x.slug}`), ...en.services.items.map((s) => `/services/${s.slug}`), ...projectSlugs.map((s) => `/projects/${s}`)];
+const paths = ["", "/services", "/projects", "/safety", "/rental", "/careers", "/media", "/about", "/contact", "/privacy", "/gallery", "/videos", "/news", "/blog", "/brochures", "/engineering", "/equipment", "/certifications", "/industries", ...mediaEn.news.items.map((x) => `/news/${x.slug}`), ...mediaEn.blog.items.map((x) => `/blog/${x.slug}`), ...en.services.items.map((s) => `/services/${s.slug}`), ...projectSlugs.map((s) => `/projects/${s}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.map((path) => ({

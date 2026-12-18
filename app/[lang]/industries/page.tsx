@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { isLocale } from "@/content";
+import { getP1 } from "@/content/p1";
+import { load, pageMeta } from "@/lib";
+import { CtaBand, PageHero } from "@/components/Page";
+import { IndustriesGrid } from "@/components/P1";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const x = getP1(lang).industries;
+  return pageMeta(lang, "/industries", x.title, x.lead);
+}
+
+export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
+  const { locale, t, p } = await load(params);
+  const x = getP1(locale).industries;
+  return (
+    <>
+      <PageHero
+        title={x.title}
+        lead={x.lead}
+        crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/industries`, label: x.title }]}
+      />
+      <IndustriesGrid t={t} locale={locale} />
+      <CtaBand p={p} locale={locale} />
+    </>
+  );
+}

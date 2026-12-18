@@ -45,6 +45,7 @@ export const ar: Dict = {
     tag: { title: "آمنة للاستخدام", by: "فحص RGS", date: "صالحة 7 أيام" },
   },
   stats: {
+    title: "RGS بالأرقام",
     items: [
       { verified: false, value: 20, suffix: "+", label: "عاماً في مواقع المملكة" },
       { verified: false, value: 1200, suffix: "+", label: "مشروع منجز" },

@@ -43,6 +43,7 @@ export const en = {
     tag: { title: "Safe to use", by: "Inspected by RGS", date: "Valid 7 days" },
   },
   stats: {
+    title: "RGS in numbers",
     items: [
       { verified: false, value: 20, suffix: "+", label: "years on Saudi sites" },
       { verified: false, value: 1200, suffix: "+", label: "projects delivered" },

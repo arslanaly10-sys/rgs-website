@@ -15,6 +15,7 @@ import { Reveal, SectionHead } from "../Page";
 import { Quote } from "../Quote";
 import { CertBadge, SafetyTag, Tamimi } from "../Sections";
 import { Illus } from "../Illus";
+import { GmMessage, History } from "../P1";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -527,9 +528,16 @@ export function AboutPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Loc
         </div>
       </section>
 
-      <Team locale={locale} />
+      <History locale={locale} />
 
-      <Tamimi t={t} />
+      <div id="leadership" className="scroll-mt-24">
+        <GmMessage locale={locale} />
+        <Team locale={locale} />
+      </div>
+
+      <div id="group" className="scroll-mt-24">
+        <Tamimi t={t} />
+      </div>
 
       <Prequal locale={locale} tone="panel" />
 
