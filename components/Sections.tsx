@@ -84,6 +84,7 @@ function IntroPhoto({ caption }: { caption: string }) {
       <div className="relative aspect-[4/3] sm:aspect-[21/9]">
         <motion.img src="/images/offshore-night.webp" alt={caption} loading="lazy" className="absolute inset-0 h-[124%] w-full -translate-y-[12%] object-cover" style={{ y, scale }} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+        <Illus src="/images/offshore-night.webp" className="bottom-auto top-4 sm:top-5" />
       </div>
       <figcaption className="absolute bottom-5 start-5 flex items-center gap-3 text-sm text-bone/85 sm:bottom-7 sm:start-7">
         <span className="h-2.5 w-2.5 rounded-full bg-amber" aria-hidden />
@@ -515,7 +516,8 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
                 key={`${k}-${l.src}`}
                 className={`flex h-24 w-52 shrink-0 items-center justify-center rounded-xl px-6 ring-1 sm:h-28 sm:w-60 ${l.dark ? "bg-[#111827] ring-[#111827]" : "bg-white ring-steel-700"}`}
               >
-                <img src={l.src} alt="" loading="lazy" className="max-h-14 max-w-full object-contain sm:max-h-16" />
+                <img src={l.src} alt="" loading="lazy" className={`${l.label ? "max-h-12 sm:max-h-14" : "max-h-14 sm:max-h-16"} max-w-full object-contain`} />
+                {l.label && <span className="ms-3 text-sm font-semibold leading-tight text-[#101820]">{ar ? l.ar : l.name}</span>}
               </li>
             ))}
           </ul>
@@ -595,7 +597,7 @@ export function Tamimi({ t }: { t: Dict }) {
             </div>
           </div>
         </div>
-        <ul className="theme-dark mt-px grid grid-cols-2 gap-px overflow-hidden rounded-b-md bg-steel-700 sm:grid-cols-3 lg:grid-cols-5" onPointerLeave={() => setActive(null)}>
+        <ul className="theme-dark mt-px hidden grid-cols-2 gap-px overflow-hidden rounded-b-md bg-steel-700 sm:grid sm:grid-cols-3 lg:grid-cols-5" onPointerLeave={() => setActive(null)}>
           {t.tamimi.sectors.map((s, i) => {
             const on = active === i;
             const isRgs = s === "Construction" || s === "الإنشاءات";

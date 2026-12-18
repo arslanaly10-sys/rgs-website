@@ -125,22 +125,22 @@ export function IndustriesGrid({ t, locale, teaser = false }: { t: Dict; locale:
   const x = getP1(locale).industries;
   const names = Object.fromEntries(t.services.items.map((s) => [s.slug, s.name]));
   const body = (
-    <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={`grid sm:grid-cols-2 lg:grid-cols-3 ${teaser ? "mt-10 gap-2 sm:mt-14 sm:gap-4" : "mt-14 gap-4"}`}>
       {x.items.map((it, i) => (
         <Reveal as="li" key={it.id} delay={(i % 3) * 0.06}>
           <div id={teaser ? undefined : it.id} className="group relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-md border border-steel-700 bg-steel-900">
-            <div className="theme-dark relative aspect-[16/10] overflow-hidden">
+            <div className={`theme-dark relative aspect-[16/10] overflow-hidden ${teaser ? "hidden sm:block" : ""}`}>
               <img src={unsplash(it.image, 960)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" aria-hidden />
               <Illus src={it.image} />
             </div>
-            <div className="flex flex-1 flex-col p-6">
+            <div className={`flex flex-1 flex-col ${teaser ? "p-4 sm:p-6" : "p-6"}`}>
               <h3 className="text-xl font-semibold">
                 <Link href={`/${locale}/industries/${it.id}`} className="after:absolute after:inset-0 hover:text-amber">
                   {it.name}
                 </Link>
               </h3>
-              <p className="mt-2 text-bone/70">{it.body}</p>
+              <p className={`mt-2 text-bone/70 ${teaser ? "text-sm sm:text-base" : ""}`}>{it.body}</p>
               {!teaser && (
                 <div className="mt-6">
                   <p className="text-sm text-galv">{x.solutions}</p>

@@ -53,7 +53,7 @@ export const en = {
     note: "Figures with an asterisk are placeholders until RGS confirms them.",
   },
   intro: {
-    caption: "KARAN offshore platforms, Arabian Gulf. An RGS site after dark.",
+    caption: "Offshore access work in the Arabian Gulf.",
     title: "Every structure starts with someone standing safely beside it.",
     body: [
       "We're Resa Gulf Scaffolding, RGS for short, based in Al Khobar. Our crews build the access that lets everyone else do their job: welders on offshore platforms, insulators on refinery pipe racks, glaziers on high-rise facades.",

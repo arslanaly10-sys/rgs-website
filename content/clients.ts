@@ -3,10 +3,10 @@
   The IPAF training body and the Penetron and Bitumat material brands are kept apart from clients,
   following the pack's own review notes, in a separate Partners strip (PARTNER_GROUPS below).
   Software vendors (Microsoft, Autodesk) are left out: every company uses them, so they add no proof.
-  `dark: true` marks logos drawn in white, which need a dark tile. `tall: true` lets near-square marks use more of the tile height.
+  `dark: true` marks logos drawn in white, which need a dark tile. `label: true` prints the company name beside a mark that does not spell it out. `tall: true` lets near-square marks use more of the tile height.
   Files in the pack's "For review" folder still need RGS to confirm the relationship and current artwork.
 */
-export type ClientLogo = { name: string; ar: string; src: string; dark?: boolean; review?: boolean; tall?: boolean };
+export type ClientLogo = { name: string; ar: string; src: string; dark?: boolean; review?: boolean; tall?: boolean; label?: boolean };
 
 export const CLIENT_LOGOS: ClientLogo[] = [
   { name: "Saudi Aramco", ar: "أرامكو السعودية", src: "/clients/aramco.webp" },
@@ -14,7 +14,7 @@ export const CLIENT_LOGOS: ClientLogo[] = [
   { name: "SABIC", ar: "سابك", src: "/clients/sabic.webp", review: true },
   { name: "YASREF", ar: "ياسرف", src: "/clients/yasref.webp" },
   { name: "Qiddiya", ar: "القدية", src: "/clients/qiddiya.webp", review: true },
-  { name: "Consolidated Contractors Company", ar: "شركة اتحاد المقاولين", src: "/clients/ccc.svg" },
+  { name: "Consolidated Contractors Company", ar: "شركة اتحاد المقاولين", src: "/clients/ccc-mark.svg", label: true },
   { name: "El Seif Engineering Contracting", ar: "السيف مهندسون مقاولون", src: "/clients/el-seif.webp" },
   { name: "Almana", ar: "المانع", src: "/clients/almana.svg", dark: true },
   { name: "SRACO", ar: "سراكو", src: "/clients/sraco.webp", dark: true },

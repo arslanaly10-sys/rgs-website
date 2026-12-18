@@ -140,7 +140,7 @@ const en = {
   },
 
   faqTitle: "Questions we're often asked",
-  galleryTitle: "From our sites",
+  galleryTitle: "Examples of this work",
   datasheet: "Download the datasheet",
   inlineTitle: "Ask about this service",
   faqs: {
@@ -381,7 +381,7 @@ const ar: P2 = {
     training: "خدمة التدريب لدينا",
   },
   faqTitle: "أسئلة شائعة",
-  galleryTitle: "من مواقعنا",
+  galleryTitle: "أمثلة على هذا العمل",
   datasheet: "حمّل النشرة الفنية",
   inlineTitle: "اسأل عن هذه الخدمة",
   faqs: {

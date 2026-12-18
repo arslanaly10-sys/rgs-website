@@ -70,23 +70,23 @@ export function Consent({ locale }: { locale: Locale }) {
           <motion.div
             role="region"
             aria-label={c.settings}
-            className="fixed inset-x-3 bottom-3 z-[70] rounded-xl border border-steel-700 bg-steel-900 p-5 shadow-2xl sm:inset-x-auto sm:start-5 sm:bottom-5 sm:max-w-sm"
+            className="fixed inset-x-0 bottom-0 z-[70] flex items-center gap-3 border-t border-steel-700 bg-steel-900 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:inset-x-auto sm:start-5 sm:bottom-5 sm:block sm:max-w-sm sm:rounded-xl sm:border sm:p-5"
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-            <p className="text-sm leading-relaxed text-bone/85">
+            <p className="min-w-0 flex-1 text-xs leading-snug text-bone/85 sm:text-sm sm:leading-relaxed">
               {c.text}{" "}
               <Link href={`/${locale}/privacy`} className="text-amber underline underline-offset-4 hover:text-bone">
                 {c.policy}
               </Link>
             </p>
-            <div className="mt-4 flex gap-3">
-              <button type="button" onClick={() => decide("granted")} className="min-h-11 flex-1 rounded-full bg-amber px-5 text-sm font-semibold text-black hover:bg-bone">
+            <div className="flex shrink-0 flex-col gap-2 sm:mt-4 sm:flex-row sm:gap-3">
+              <button type="button" onClick={() => decide("granted")} className="min-h-9 rounded-full bg-amber px-4 text-sm font-semibold text-black hover:bg-bone sm:min-h-11 sm:flex-1 sm:px-5">
                 {c.accept}
               </button>
-              <button type="button" onClick={() => decide("denied")} className="min-h-11 flex-1 rounded-full border border-steel-700 px-5 text-sm font-semibold text-bone hover:border-bone">
+              <button type="button" onClick={() => decide("denied")} className="min-h-9 rounded-full border border-steel-700 px-4 text-sm font-semibold text-bone hover:border-bone sm:min-h-11 sm:flex-1 sm:px-5">
                 {c.reject}
               </button>
             </div>
