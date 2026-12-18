@@ -48,7 +48,7 @@ const en = {
         { path: "/portal", name: "Client portal", line: "Sign in to see your projects (demo)." },
       ],
     },
-    clientLogin: "Client login",
+    clientLogin: "Portal demo",
   },
 
   why: {
@@ -256,7 +256,7 @@ const ar: P1 = {
         { path: "/portal", name: "بوابة العملاء", line: "سجّل الدخول لمتابعة مشاريعك (نسخة تجريبية)." },
       ],
     },
-    clientLogin: "دخول العملاء",
+    clientLogin: "البوابة التجريبية",
   },
 
   why: {
