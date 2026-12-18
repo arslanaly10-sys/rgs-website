@@ -191,7 +191,7 @@ export const en = {
         sector: "High-rise",
         place: "Al Khobar",
         body: "Mast climbing platforms that carried facade and finishing crews up an Al Khobar tower.",
-        image: "/images/facade-mast-climber.webp",
+        image: "/images/al-bargash-facade.webp",
       },
       {
         name: "Safaniyah offshore platform",

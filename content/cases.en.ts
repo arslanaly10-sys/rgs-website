@@ -118,7 +118,7 @@ export const casesEn = {
       ],
       safety:
         "Powered access shifts the risks to the machine: overloading, tie failures and unauthorised use. Platforms carried clear load plates, were inspected on a fixed schedule and could only be operated by briefed users.",
-      gallery: ["/images/render-mast-climber.webp", "/images/scaffold-tower-crew.webp", "/images/highrise-scaffold.webp"],
+      gallery: ["/images/al-bargash-facade.webp", "/images/render-mast-climber.webp", "/images/highrise-scaffold.webp"],
     },
     {
       slug: "safaniyah-offshore-platform",

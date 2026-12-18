@@ -15,7 +15,7 @@ export function getDict(locale: Locale): Dict {
 /* Local RGS photos start with "/", anything else is an Unsplash photo id */
 /* Local photos wider than 960px also ship a 960px copy in /images/w960/, used wherever the
    requested width is 1200px or less (cards, tiles, menu previews), so phones download less. */
-const W960 = new Set(["cinema-sphere-max-3d", "safaniyah-offshore-platform", "marine-vessel-scaffold", "offshore-night", "riyadh-skyline", "suspended-deck-marine", "tank-scaffold", "tank-yard"]);
+const W960 = new Set(["al-bargash-facade", "cinema-sphere-max-3d", "safaniyah-offshore-platform", "marine-vessel-scaffold", "offshore-night", "riyadh-skyline", "suspended-deck-marine", "tank-scaffold", "tank-yard"]);
 export const unsplash = (id: string, w = 1200) => {
   if (!id.startsWith("/")) return `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
   const m = /^\/images\/([a-z0-9-]+)\.webp$/.exec(id);
