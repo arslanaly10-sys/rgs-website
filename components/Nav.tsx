@@ -8,6 +8,7 @@ import { PHONE, WHATSAPP, projectSlugs, unsplash, type Dict, type Locale } from 
 import { Lockup } from "./Logo";
 import { Magnetic } from "./fx";
 import { getP1 } from "@/content/p1";
+import { CLIENT_PORTAL_URL } from "@/content/p2";
 
 type GroupKey = "company" | "services" | "industries" | "projects" | "equipment" | "hseq" | "resources";
 type NavItem = { key: GroupKey; href: string; label: string; kids: { href: string; name: string; line: string }[] | null };
@@ -20,7 +21,15 @@ export function navGroups(t: Dict, locale: Locale): NavItem[] {
   return [
     { key: "company", href: `/${locale}/about`, label: n.company, kids: g("company") },
     { key: "services", href: `/${locale}/services`, label: n.services, kids: null },
-    { key: "industries", href: `/${locale}/industries`, label: n.industries, kids: null },
+    {
+      key: "industries",
+      href: `/${locale}/industries`,
+      label: n.industries,
+      kids: [
+        ...getP1(locale).industries.items.map((x) => ({ href: `/${locale}/industries/${x.id}`, name: x.name, line: "" })),
+        ...g("industries").slice(1),
+      ],
+    },
     { key: "projects", href: `/${locale}/projects`, label: n.projects, kids: null },
     { key: "equipment", href: `/${locale}/equipment`, label: n.equipment, kids: g("equipment") },
     { key: "hseq", href: `/${locale}/safety`, label: n.hseq, kids: g("hseq") },
@@ -128,12 +137,12 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
                         {isMega ? (
                           <MegaPanel which={key as "services" | "projects"} t={t} locale={locale} onPick={() => setMega(null)} />
                         ) : (
-                          <ul className="w-80 rounded-xl border border-steel-700 bg-steel-900 p-2 shadow-2xl shadow-black/40">
+                          <ul className={`rounded-xl border border-steel-700 bg-steel-900 p-2 shadow-2xl shadow-black/40 ${it.kids!.length > 6 ? "grid w-[34rem] grid-cols-2" : "w-80"}`}>
                             {it.kids!.map((k) => (
                               <li key={k.href}>
                                 <Link href={k.href} onClick={() => setMega(null)} className="group block rounded-lg p-3 transition-colors hover:bg-steel-800 focus-visible:bg-steel-800">
                                   <span className={`block font-semibold leading-tight transition-colors group-hover:text-amber ${isActive(k.href) ? "text-amber" : "text-bone"}`}>{k.name}</span>
-                                  <span className="mt-1 block text-[0.8rem] leading-snug text-galv">{k.line}</span>
+                                  {k.line && <span className="mt-1 block text-[0.8rem] leading-snug text-galv">{k.line}</span>}
                                 </Link>
                               </li>
                             ))}
@@ -156,6 +165,11 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
             >
               {t.nav.lang}
             </Link>
+            {CLIENT_PORTAL_URL && (
+              <a href={CLIENT_PORTAL_URL} className="hidden min-h-11 items-center rounded-full px-3 text-sm text-bone/80 transition-colors hover:text-amber 2xl:inline-flex">
+                {getP1(locale).nav.clientLogin}
+              </a>
+            )}
             <span className="hidden sm:block">
               <Magnetic strength={0.15}>
                 <Link href={`/${locale}/contact`} className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone">

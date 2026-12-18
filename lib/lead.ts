@@ -5,7 +5,7 @@ import { RFQ_PATH, fileLink } from "./rfq-files";
 
 /** Everything a lead can carry, from the quote form, the rental list or the AI assistant. */
 export const LeadSchema = z.object({
-  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal"]),
+  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal", "survey", "tender", "consult", "availability", "shutdown"]),
   locale: z.enum(["en", "ar"]),
   name: z.string().trim().min(2).max(120),
   phone: z
@@ -49,6 +49,11 @@ export type Delivery = { ref: string; emailed: boolean; webhooked: boolean };
 const SOURCE_LABEL: Record<Lead["source"], string> = {
   quote: "Quote request",
   rfq: "Detailed project RFQ",
+  survey: "Site survey request",
+  tender: "Tender invitation",
+  consult: "Technical consultation",
+  availability: "Equipment availability",
+  shutdown: "Shutdown planning",
   rental: "Rental request",
   assistant: "AI assistant",
   prequal: "Prequalification pack request",

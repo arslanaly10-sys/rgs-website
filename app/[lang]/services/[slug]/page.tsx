@@ -5,6 +5,8 @@ import { getDict, isLocale, locales } from "@/content";
 import { load, pageMeta } from "@/lib";
 import { ServiceDetail } from "@/components/pages/ServicesPages";
 import { CtaBand, PageHero } from "@/components/Page";
+import { ServiceExtras } from "@/components/P2";
+import { getP2 } from "@/content/p2";
 
 type Params = Promise<{ lang: string; slug: string }>;
 
@@ -38,6 +40,17 @@ export default async function Page({ params }: { params: Params }) {
         ]}
       />
       <ServiceDetail t={t} p={p} locale={locale} slug={slug} />
+      <ServiceExtras t={t} locale={locale} slug={slug} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: (getP2(locale).faqs[slug] ?? []).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <CtaBand p={p} locale={locale} />
     </>
   );

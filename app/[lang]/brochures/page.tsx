@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { isLocale } from "@/content";
 import { getMedia } from "@/content/media";
 import { load, pageMeta } from "@/lib";
+import { DocSlots } from "@/components/P2";
 import { CtaBand, PageHero } from "@/components/Page";
 import { BrochuresPage } from "@/components/pages/MediaCentre";
 
@@ -23,6 +24,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
         crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/media`, label: t.nav.media }, { href: `/${locale}/brochures`, label: m.brochures.title }]}
       />
       <BrochuresPage locale={locale} />
+      <DocSlots locale={locale} />
       <CtaBand p={p} locale={locale} />
     </>
   );

@@ -136,13 +136,9 @@ export function IndustriesGrid({ t, locale, teaser = false }: { t: Dict; locale:
             </div>
             <div className="flex flex-1 flex-col p-6">
               <h3 className="text-xl font-semibold">
-                {teaser ? (
-                  <Link href={`/${locale}/industries#${it.id}`} className="after:absolute after:inset-0 hover:text-amber">
-                    {it.name}
-                  </Link>
-                ) : (
-                  it.name
-                )}
+                <Link href={`/${locale}/industries/${it.id}`} className="after:absolute after:inset-0 hover:text-amber">
+                  {it.name}
+                </Link>
               </h3>
               <p className="mt-2 text-bone/70">{it.body}</p>
               {!teaser && (
@@ -151,7 +147,7 @@ export function IndustriesGrid({ t, locale, teaser = false }: { t: Dict; locale:
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {it.services.map((s) => (
                       <li key={s}>
-                        <Link href={`/${locale}/services/${s}`} className="inline-flex min-h-9 items-center rounded-full border border-steel-600 px-3 text-sm hover:border-amber hover:text-amber">
+                        <Link href={`/${locale}/services/${s}`} className="relative z-10 inline-flex min-h-9 items-center rounded-full border border-steel-600 px-3 text-sm hover:border-amber hover:text-amber">
                           {names[s]}
                         </Link>
                       </li>
@@ -272,7 +268,7 @@ export function EquipmentPage({ t, locale }: { t: Dict; locale: Locale }) {
               {q.rentalCta}
               <Arrow />
             </Link>
-            <Link href={`/${locale}/contact?type=detailed#quote`} className={btn}>
+            <Link href={`/${locale}/contact?enquiry=availability#enquiry`} className={btn}>
               {q.availabilityCta}
             </Link>
           </div>
@@ -323,7 +319,7 @@ export function ConsultBand({ locale }: { locale: Locale }) {
           <p className="t-lead mt-5 text-bone/75">{e.consultBody}</p>
         </div>
         <div className="lg:justify-self-end">
-          <Link href={`/${locale}/contact?type=detailed#quote`} className="group inline-flex h-14 items-center gap-2 rounded-full bg-amber px-7 font-semibold text-black hover:bg-bone">
+          <Link href={`/${locale}/contact?enquiry=consult#enquiry`} className="group inline-flex h-14 items-center gap-2 rounded-full bg-amber px-7 font-semibold text-black hover:bg-bone">
             {e.consultCta}
             <Arrow />
           </Link>
