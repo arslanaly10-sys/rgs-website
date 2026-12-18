@@ -220,10 +220,10 @@ export const mediaEn: MediaDict = {
     askBody: "Certificates, insurance, HSE documents and project references for vendor registration.",
     askButton: "Request the pack",
     items: [
-      { file: "/brochures/rgs-construction.pdf", cover: "/images/highrise-scaffold.webp", title: "Construction", body: "Scaffolding, access and site services for building and civil projects.", size: "2.8 MB" },
-      { file: "/brochures/rgs-industrial-services.pdf", cover: "/images/tank-scaffold.webp", title: "Industrial services", body: "Access, insulation and specialised services for oil, gas and petrochemical plants.", size: "2.9 MB" },
-      { file: "/brochures/rgs-mast-climbers.pdf", cover: "/images/facade-mast-climber.webp", title: "Powered access: mast climbers", body: "Mast climbing platforms and hoists for façades and high-rise work.", size: "2.7 MB" },
-      { file: "/brochures/rgs-waterproofing.pdf", cover: "/images/waterproofing.webp", title: "Waterproofing", body: "Our waterproof protection division: systems, applications and references.", size: "4.2 MB" },
+      { file: "/brochures/rgs-construction.pdf", cover: "/images/brochure-construction.webp", title: "Construction", body: "Scaffolding, access and site services for building and civil projects.", size: "2.8 MB" },
+      { file: "/brochures/rgs-industrial-services.pdf", cover: "/images/brochure-industrial-services.webp", title: "Industrial services", body: "Access, insulation and specialised services for oil, gas and petrochemical plants.", size: "2.9 MB" },
+      { file: "/brochures/rgs-mast-climbers.pdf", cover: "/images/brochure-mast-climbers.webp", title: "Powered access: mast climbers", body: "Mast climbing platforms and hoists for façades and high-rise work.", size: "2.7 MB" },
+      { file: "/brochures/rgs-waterproofing.pdf", cover: "/images/brochure-waterproofing.webp", title: "Waterproofing", body: "Our waterproof protection division: systems, applications and references.", size: "4.2 MB" },
     ],
   },
 };

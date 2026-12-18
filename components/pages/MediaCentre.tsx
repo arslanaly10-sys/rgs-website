@@ -248,15 +248,14 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
 }
 
 /* ---------- Brochures ---------- */
-/* Brochure cover in the house style: black, amber rail, duotone site photo */
+/* Brochure cover in the house style: black, amber rail, full-colour site photo */
 function BrochureCover({ title, photo, label, brand, year, no }: { title: string; photo: string; label: string; brand: string; year: string; no: number }) {
   return (
     <span className="theme-dark relative flex aspect-[3/4] flex-col overflow-hidden rounded-sm bg-black shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] ring-1 ring-steel-700 transition-transform duration-500 group-hover:-translate-y-1">
       <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
       <span className="relative h-[58%] overflow-hidden">
-        <img src={unsplash(photo, 960)} alt="" loading="lazy" className="h-full w-full object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-105" />
-        <span className="absolute inset-0 bg-amber mix-blend-multiply opacity-60" />
-        <span className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black" />
+        <img src={unsplash(photo, 960)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <span className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent via-55% to-black" />
         <span className="absolute start-4 top-5">
           <Monogram className="h-6 w-auto" title="" />
         </span>
