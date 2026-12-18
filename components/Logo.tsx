@@ -102,10 +102,10 @@ export function GridMonogram({ className, tube = "var(--color-bone)", coupler = 
    `name` stays for callers; the link around the lockup carries the accessible name. */
 export function Lockup({ className }: { name?: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-3 sm:gap-4 ${className ?? ""}`}>
-      <Monogram className="h-8 w-auto shrink-0 sm:h-9" title="" />
-      <span className="h-8 w-px shrink-0 bg-steel-600 sm:h-9" aria-hidden />
-      <img src="/images/logo-global-construction.webp" alt="" width={246} height={114} className="h-10 w-auto shrink-0 sm:h-11" />
+    <span className={`inline-flex items-center gap-3 sm:gap-4 lg:gap-3 xl:gap-4 ${className ?? ""}`}>
+      <Monogram className="h-9 w-auto shrink-0 sm:h-12 lg:h-9 xl:h-14" title="" />
+      <span className="h-9 w-px shrink-0 bg-steel-600 sm:h-12 lg:h-9 xl:h-14" aria-hidden />
+      <img src="/images/logo-global-construction.webp" alt="" width={246} height={114} className="h-11 w-auto shrink-0 sm:h-14 lg:h-11 xl:h-[68px]" />
     </span>
   );
 }

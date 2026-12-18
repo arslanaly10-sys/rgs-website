@@ -71,11 +71,11 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         onPointerLeave={leaveMega}
       >
-        <nav className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8" aria-label="Main">
-          <Link href={`/${locale}`} aria-label="RGS home" className="flex min-h-11 items-center">
+        <nav className="mx-auto flex h-[72px] max-w-[1440px] sm:h-[88px] xl:h-[96px] items-center justify-between gap-6 px-5 sm:px-8 lg:gap-4 lg:px-6 xl:gap-6 xl:px-8" aria-label="Main">
+          <Link href={`/${locale}`} aria-label="RGS home" className="flex min-h-11 shrink-0 items-center">
             <Lockup name={t.brandName} />
           </Link>
-          <ul className="hidden items-center gap-7 text-sm lg:flex">
+          <ul className="hidden items-center gap-4 text-sm lg:flex xl:gap-7">
             {links.map(([href, label]) => {
               const key = href.endsWith("/services") ? "services" : href.endsWith("/projects") ? "projects" : null;
               const linkCls = `relative py-2 transition-colors hover:text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-amber after:transition-transform after:duration-300 hover:after:scale-x-100 rtl:after:origin-right ${
@@ -136,7 +136,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
             </Link>
             <span className="hidden sm:block">
               <Magnetic strength={0.15}>
-                <Link href={`/${locale}/contact`} className="inline-flex h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone">
+                <Link href={`/${locale}/contact`} className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-amber px-5 text-sm font-semibold text-black transition-colors hover:bg-bone">
                   {t.nav.quote}
                 </Link>
               </Magnetic>
@@ -268,7 +268,7 @@ function MobileMenu({
     <motion.div
       id="mobile-menu"
       data-lenis-prevent
-      className="fixed inset-0 z-40 flex flex-col bg-black pt-[72px] lg:hidden"
+      className="fixed inset-0 z-40 flex flex-col bg-black pt-[72px] sm:pt-[88px] lg:hidden"
       initial={{ clipPath: "inset(0 0 100% 0)" }}
       animate={{ clipPath: "inset(0 0 0% 0)" }}
       exit={{ clipPath: "inset(0 0 100% 0)" }}
