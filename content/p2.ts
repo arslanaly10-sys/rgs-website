@@ -67,7 +67,7 @@ const en = {
 
   map: {
     title: "Project locations",
-    lead: "Our head office is in Al Khobar. Select a region to see the published projects we have delivered there.",
+    lead: "Our head office is in Al Khobar. These are the published projects we have delivered, by region.",
     headOffice: "Head office",
     regions: [
       { id: "east", name: "Eastern Province", body: "Home of our head office and most of our published project work, onshore and offshore." },
@@ -319,7 +319,7 @@ const ar: P2 = {
   },
   map: {
     title: "مواقع المشاريع",
-    lead: "مكتبنا الرئيسي في الخبر. اختر منطقة لترى المشاريع المنشورة التي نفذناها فيها.",
+    lead: "مكتبنا الرئيسي في الخبر. هذه المشاريع المنشورة التي نفذناها، حسب المنطقة.",
     headOffice: "المكتب الرئيسي",
     regions: [
       { id: "east", name: "المنطقة الشرقية", body: "مقر مكتبنا الرئيسي ومعظم مشاريعنا المنشورة، في البر والبحر." },

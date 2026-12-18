@@ -105,6 +105,8 @@ export function CoverageMap({ t, locale }: { t: Dict; locale: Locale }) {
   const m = getP2(locale).map;
   const [region, setRegion] = useState("east");
   const pins = m.pins.filter((p) => p.verified);
+  // regions appear once they have a published project, so the map never advertises an empty area
+  const regions = m.regions.filter((g) => REGION_PROJECTS[g.id]?.length);
   const r = m.regions.find((x) => x.id === region)!;
   const list = REGION_PROJECTS[region].map((i) => ({ i, p: t.projects.items[i] }));
   return (
@@ -115,7 +117,7 @@ export function CoverageMap({ t, locale }: { t: Dict; locale: Locale }) {
           <div className="relative rounded-md border border-steel-700 bg-steel-900 p-4 sm:p-8">
             <svg viewBox={`0 0 ${KSA_VIEW.w} ${KSA_VIEW.h}`} className="h-auto w-full" style={{ direction: "ltr" }} role="img" aria-label={m.title}>
               <path d={KSA_PATH} fill="currentColor" className="text-steel-800" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-              {m.regions.map((g) => {
+              {regions.map((g) => {
                 const c = project(...REGION_LABEL[g.id]);
                 const on = g.id === region;
                 return (
@@ -162,8 +164,8 @@ export function CoverageMap({ t, locale }: { t: Dict; locale: Locale }) {
             </ul>
           </div>
           <div>
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label={m.title}>
-              {m.regions.map((g) => (
+            <div className={`flex-wrap gap-2 ${regions.length > 1 ? "flex" : "hidden"}`} role="tablist" aria-label={m.title}>
+              {regions.map((g) => (
                 <button
                   key={g.id}
                   type="button"

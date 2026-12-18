@@ -1,9 +1,14 @@
 "use client";
+import { fieldInput } from "./Field";
 import { CLIENT_PORTAL_URL } from "@/content/p2";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { RfqUploads, type RfqFile } from "./RfqUploads";
+import dynamic from "next/dynamic";
+import type { RfqFile } from "./RfqUploads";
+
+// The upload client only loads when a visitor switches to the detailed RFQ
+const RfqUploads = dynamic(() => import("./RfqUploads").then((m) => m.RfqUploads), { ssr: false });
 import { submitLead, track } from "@/lib/track";
 import Link from "next/link";
 import { openConsent } from "./Consent";
@@ -27,9 +32,6 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
   );
 }
 
-const field =
-  "peer h-14 w-full rounded-none border-0 border-b border-steel-600 bg-transparent px-0 pt-4 text-lg text-bone outline-none transition-colors placeholder-shown:pt-0 focus:border-amber focus:outline-none focus-visible:outline-none";
-
 function Field({ id, label, type = "text", value, onChange, required, autoComplete }: {
   id: string;
   label: string;
@@ -39,26 +41,28 @@ function Field({ id, label, type = "text", value, onChange, required, autoComple
   required?: boolean;
   autoComplete?: string;
 }) {
+  const ltr = type === "tel" || type === "email";
   return (
-    <div className="relative">
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm text-bone/85">
+        {label}
+        {required && (
+          <span className="ms-1 text-amber" aria-hidden>
+            *
+          </span>
+        )}
+      </label>
       <input
         id={id}
         name={id}
         type={type}
         value={value}
-        placeholder=" "
         required={required}
         autoComplete={autoComplete}
-        dir={type === "tel" || type === "email" ? "ltr" : undefined}
+        dir={ltr ? "ltr" : undefined}
         onChange={(e) => onChange(e.target.value)}
-        className={field}
+        className={`${fieldInput} border-steel-600 ${ltr ? "rtl:text-right" : ""}`}
       />
-      <label
-        htmlFor={id}
-        className="pointer-events-none absolute start-0 top-0 text-xs text-galv transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-lg peer-focus:top-0 peer-focus:text-xs peer-focus:text-amber"
-      >
-        {label}
-      </label>
     </div>
   );
 }
@@ -170,7 +174,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
 
   return (
     <section id="quote" className="relative overflow-hidden bg-steel-900 px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]" aria-labelledby="quote-title">
-      <Monogram className="pointer-events-none absolute -end-20 -top-10 w-[720px] opacity-[0.05]" showCouplers={false} title="" />
+      <Monogram className="pointer-events-none absolute -bottom-24 -start-24 w-[560px] opacity-[0.04]" showCouplers={false} title="" />
       <div className="relative mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1fr_1.5fr]">
         <div>
           <H id="quote-title" className="t-mega">{t.quote.title}</H>
@@ -274,7 +278,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
               value={detailed ? rfq.technical : form.details}
               placeholder={t.quote.detailsHint}
               onChange={(e) => (detailed ? setR("technical") : set("details"))(e.target.value)}
-              className="mt-3 w-full resize-none border-0 border-b border-steel-600 bg-transparent py-3 text-lg text-bone outline-none placeholder:text-steel-400 focus:border-amber focus-visible:outline-none"
+              className="mt-3 w-full resize-none rounded-md border border-steel-600 bg-black px-4 py-3 text-bone outline-none placeholder:text-steel-400 focus:border-amber"
             />
           </div>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -333,6 +337,9 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
   );
 }
 
+/* The footer keeps the pages buyers look for; everything else is one click away in the menu */
+const FOOTER_PATHS = ["/about", "/industries", "/rental", "/safety", "/certifications", "/careers", "/media", "/contact", "/portal"];
+
 export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
   const social = [
     ["LinkedIn", "https://www.linkedin.com/company/resa-gulf-scaffolding-co-ltd"],
@@ -346,7 +353,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
     [`/${locale}/services`, t.nav.services],
     [`/${locale}/projects`, t.nav.projects],
     ...[...g.company, ...g.industries, ...g.equipment, ...g.hseq, ...g.resources]
-      .filter((x) => !x.path.includes("#"))
+      .filter((x) => FOOTER_PATHS.includes(x.path))
       .map((x) => [x.path === "/portal" && CLIENT_PORTAL_URL ? CLIENT_PORTAL_URL : `/${locale}${x.path}`, x.name]),
   ].filter(([h]) => (seen.has(h) ? false : (seen.add(h), true)));
   return (

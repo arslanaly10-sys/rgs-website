@@ -597,9 +597,9 @@ export function ContactPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
           ))}
         </ul>
       </section>
-      <Prequal locale={locale} />
       <Quote t={t} locale={locale} selected={selected} setSelected={setSelected} />
       <EnquiryChooser locale={locale} />
+      <Prequal locale={locale} />
       <Office t={t} title={p.aboutPage.officeTitle} map={p.aboutPage.map} hours={c.hours} />
     </>
   );
