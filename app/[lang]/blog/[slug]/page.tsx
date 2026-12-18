@@ -59,7 +59,7 @@ export default async function Page({ params }: { params: Params }) {
           { href: `/${locale}/blog/${a.slug}`, label: a.title },
         ]}
       />
-      <article className="bg-black px-5 pb-28 sm:px-8 lg:pb-36">
+      <article className="bg-black px-5 pb-16 sm:px-8 lg:pb-20">
         <div className="mx-auto max-w-[760px]">
           <p className="mb-10 border-b border-steel-700 pb-6 text-sm text-galv">
             <time dateTime={a.iso}>{a.date}</time> · {`${a.category} · ${a.readTime}`}

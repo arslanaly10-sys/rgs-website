@@ -40,7 +40,7 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
           </div>
         </section>
 
-        <section className="mt-24 grid gap-16 lg:grid-cols-2 lg:items-center">
+        <section className="mt-16 grid gap-16 lg:grid-cols-2 lg:items-center">
           <div>
             <h1 className="t-h2">Built like a scaffold.</h1>
             <p className="t-lead mt-6 text-bone/75">
@@ -83,7 +83,7 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
           </div>
         </section>
 
-        <section className="mt-28">
+        <section className="mt-16">
           <h2 className="t-h3">On every surface</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <div className="grid aspect-[4/3] place-items-center rounded-md bg-black ring-1 ring-steel-700"><Monogram className="w-3/5" /></div>
@@ -114,7 +114,7 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
           <p className="mt-3 text-sm text-galv">Arabic name shown as a placeholder until RGS confirms its official Arabic trade name.</p>
         </section>
 
-        <section className="mt-28">
+        <section className="mt-16">
           <h2 className="t-h3">Earlier concepts</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <figure className="rounded-md bg-steel-900 p-10">
@@ -147,7 +147,7 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
           </div>
         </section>
 
-        <section className="mt-28">
+        <section className="mt-16">
           <h2 className="t-h3">Colour</h2>
           <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {palette.map((c) => (
@@ -161,7 +161,7 @@ export default async function Brand({ params }: { params: Promise<{ lang: string
           </ul>
         </section>
 
-        <section className="mt-28 grid gap-8 md:grid-cols-3">
+        <section className="mt-16 grid gap-8 md:grid-cols-3">
           <div className="rounded-md bg-steel-900 p-8">
             <p className="text-sm text-galv">Display, Big Shoulders</p>
             <p className="mt-4 font-display text-6xl font-extrabold uppercase leading-[0.9]">Green tag or no go.</p>

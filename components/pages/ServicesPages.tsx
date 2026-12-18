@@ -12,7 +12,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale: Locale }) {
   const bySlug = Object.fromEntries(t.services.items.map((s) => [s.slug, s]));
   return (
-    <div className="bg-black px-5 pb-28 sm:px-8 lg:pb-36">
+    <div className="bg-black px-5 pb-16 sm:px-8 lg:pb-20">
       <div className="mx-auto max-w-[1440px] space-y-24">
         {p.servicesIndex.groups.map((g, gi) => (
           <section key={g.name} aria-labelledby={`grp-${gi}`}>
@@ -54,7 +54,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
 
   return (
     <>
-      <section className="bg-black px-5 py-24 sm:px-8 lg:py-32">
+      <section className="bg-black px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-[1440px] gap-16 lg:grid-cols-[1.1fr_1fr]">
           <Reveal>
             <p className="text-2xl leading-relaxed text-bone/85 sm:text-3xl sm:leading-snug">{s.detail}</p>
@@ -105,7 +105,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
         </div>
       </section>
 
-      <section className="bg-steel-900 px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="svc-process">
+      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="svc-process">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="svc-process" className="t-h2">
             <RiseLines lines={[p.serviceDetail.processTitle]} inViewOnly />
@@ -128,7 +128,7 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
       </section>
 
       {related.length > 0 && (
-        <section className="bg-black px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="svc-related">
+        <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="svc-related">
           <div className="mx-auto max-w-[1440px]">
             <SectionHead id="svc-related" title={p.serviceDetail.projectsTitle} />
             <div className="mt-12 grid gap-5 md:grid-cols-2">

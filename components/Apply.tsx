@@ -96,7 +96,7 @@ export function Apply({ locale, roles, role, setRole }: { locale: Locale; roles:
   const msg = state === "error" ? "" : state === "tooBig" ? x.tooBig : state === "badType" ? x.badType : state === "failed" ? x.failed : "";
 
   return (
-    <form ref={form} id="apply" onSubmit={submit} noValidate lang={locale} className="relative scroll-mt-28 space-y-3">
+    <form ref={form} id="apply" onSubmit={submit} noValidate lang={locale} className="relative scroll-mt-16 space-y-3">
       <p className="text-sm text-galv">{ex.form.requiredNote}</p>
       <label className="block">
         <span className="mb-2 block text-sm text-bone/85">{x.role}</span>

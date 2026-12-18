@@ -109,12 +109,12 @@ export function GalleryPage({ locale, p, projectPhotos }: { locale: Locale; p: P
   const all = [...m.items, ...projectPhotos];
   const [idx, setIdx] = useState<number | null>(null);
   return (
-    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36" aria-label={m.title}>
+    <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-label={m.title}>
       <div className="mx-auto max-w-[1440px]">
         <PhotoGrid photos={m.items} onOpen={setIdx} />
         {projectPhotos.length > 0 && (
           <>
-            <h2 className="t-h3 mb-8 mt-20">{m.more}</h2>
+            <h2 className="t-h3 mb-8 mt-14">{m.more}</h2>
             <PhotoGrid photos={projectPhotos} onOpen={setIdx} offset={m.items.length} />
           </>
         )}
@@ -128,7 +128,7 @@ export function GalleryPage({ locale, p, projectPhotos }: { locale: Locale; p: P
 export function VideosPage({ locale }: { locale: Locale }) {
   const m = getMedia(locale).videos;
   return (
-    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36" aria-label={m.title}>
+    <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-label={m.title}>
       <ul className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-2">
         {m.items.map((v, i) => (
           <Reveal as="li" key={v.src} delay={i * 0.08}>
@@ -160,7 +160,7 @@ type Card = { slug: string; date: string; iso: string; title: string; summary: s
 function ArticleList({ items, base, more }: { items: Card[]; base: string; more: string }) {
   const [first, ...rest] = items;
   return (
-    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36">
+    <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20">
       <div className="mx-auto max-w-[1440px]">
         {first && (
           <Reveal>
@@ -280,7 +280,7 @@ function BrochureCover({ title, photo, label, brand, year, no }: { title: string
 export function BrochuresPage({ locale }: { locale: Locale }) {
   const b = getMedia(locale).brochures;
   return (
-    <section className="bg-black px-5 pb-28 sm:px-8 lg:pb-36" aria-label={b.title}>
+    <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-label={b.title}>
       <div className="mx-auto max-w-[1440px]">
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {b.items.map((x, i) => (
@@ -339,7 +339,7 @@ export function MediaHub({ locale }: { locale: Locale }) {
     .slice(0, 3);
   return (
     <>
-      <section className="bg-black px-5 pb-24 sm:px-8 lg:pb-32">
+      <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20">
         <ul className="mx-auto grid max-w-[1440px] gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {m.hub.sections.map((s, i) => (
             <Reveal as="li" key={s.key} delay={i * 0.06} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
@@ -357,7 +357,7 @@ export function MediaHub({ locale }: { locale: Locale }) {
           ))}
         </ul>
       </section>
-      <section className="bg-steel-900 px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="latest-title">
+      <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="latest-title">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="latest-title" className="t-h2">{m.hub.latest}</h2>
           <ul className="mt-12 border-t border-steel-700">

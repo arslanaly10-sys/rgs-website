@@ -19,7 +19,7 @@ export function SampleTag({ locale }: { locale: Locale }) {
 export function Testimonials({ locale }: { locale: Locale }) {
   const x = getExtras(locale).testimonials;
   return (
-    <section className="bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="testimonials-title">
+    <section className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="testimonials-title">
       <div className="mx-auto max-w-[1440px]">
         <SampleTag locale={locale} />
         <div className="mt-6">
@@ -52,7 +52,7 @@ export function Testimonials({ locale }: { locale: Locale }) {
 export function HseKpis({ locale }: { locale: Locale }) {
   const x = getExtras(locale).hse;
   return (
-    <section className="border-t border-steel-700 bg-black px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="kpi-title">
+    <section className="border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="kpi-title">
       <div className="mx-auto max-w-[1440px]">
         <SampleTag locale={locale} />
         <div className="mt-6">
@@ -76,7 +76,7 @@ export function HseKpis({ locale }: { locale: Locale }) {
 export function HseDocs({ locale }: { locale: Locale }) {
   const x = getExtras(locale).hse;
   return (
-    <section className="bg-steel-900 px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="docs-title">
+    <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="docs-title">
       <div className="mx-auto max-w-[1440px]">
         <SectionHead id="docs-title" title={x.docsTitle} lead={x.docsLead} />
         <ul className="mt-12 border-t border-steel-700">
@@ -105,7 +105,7 @@ export function HseDocs({ locale }: { locale: Locale }) {
 export function Team({ locale }: { locale: Locale }) {
   const x = getExtras(locale).team;
   return (
-    <section className="bg-black px-5 py-24 sm:px-8 lg:py-32" aria-labelledby="team-title">
+    <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="team-title">
       <div className="mx-auto max-w-[1440px]">
         <SampleTag locale={locale} />
         <div className="mt-6">

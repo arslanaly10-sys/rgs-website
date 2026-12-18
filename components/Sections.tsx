@@ -19,7 +19,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 /* ---------- Stats + intro ---------- */
 export function Intro({ t }: { t: Dict }) {
   return (
-    <section className="relative border-t border-steel-700 bg-black px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="intro-title">
+    <section className="relative border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="intro-title">
       <div className="mx-auto max-w-[1440px]">
         <dl className="grid grid-cols-2 gap-y-10 border-b border-steel-700 pb-16 lg:grid-cols-4">
           {t.stats.items.map((s) => (
@@ -37,7 +37,7 @@ export function Intro({ t }: { t: Dict }) {
 
         <IntroPhoto caption={t.intro.caption} />
 
-        <div className="mt-24 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
+        <div className="mt-16 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
           <h2 id="intro-title" className="t-h2">
             <RiseLines lines={[t.intro.title]} inViewOnly />
           </h2>
@@ -61,7 +61,7 @@ function IntroPhoto({ caption }: { caption: string }) {
   return (
     <motion.figure
       ref={ref}
-      className="theme-dark relative mt-20 overflow-hidden rounded-md"
+      className="theme-dark relative mt-14 overflow-hidden rounded-md"
       initial={reduce ? false : { clipPath: "inset(10% 8% 10% 8% round 16px)" }}
       whileInView={{ clipPath: "inset(0% 0% 0% 0% round 6px)" }}
       viewport={{ once: true, margin: "-15%" }}
@@ -91,7 +91,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
   const reduce = useReducedMotion();
 
   return (
-    <section id="services" className="relative bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="services-title">
+    <section id="services" className="relative bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="services-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
           <h2 id="services-title" className="t-h2">
@@ -224,7 +224,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
 
   if (reduce) {
     return (
-      <section className="bg-steel-900 px-5 py-28 sm:px-8" aria-labelledby="process-title">
+      <section className="bg-steel-900 px-5 py-16 sm:px-8" aria-labelledby="process-title">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="process-title" className="t-h2">{t.process.title}</h2>
           <ol className="mt-12 grid gap-10 md:grid-cols-5">
@@ -243,7 +243,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
   }
 
   return (
-    <section ref={ref} className="relative bg-steel-900" style={{ height: `${n * 75}svh` }} aria-labelledby="process-title">
+    <section ref={ref} className="relative bg-steel-900" style={{ height: `${n * 50}svh` }} aria-labelledby="process-title">
       <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden">
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8">
           <h2 id="process-title" className="t-h2">{t.process.title}</h2>
@@ -333,7 +333,7 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
 
 export function Projects({ t, locale }: { t: Dict; locale: Locale }) {
   return (
-    <section id="projects" className="bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="projects-title">
+    <section id="projects" className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="projects-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
           <h2 id="projects-title" className="t-h2">
@@ -411,7 +411,7 @@ export function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: 
 
 export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
   return (
-    <section id="safety" className="relative overflow-hidden bg-steel-900 px-5 py-28 sm:px-8 lg:py-40" aria-labelledby="safety-title">
+    <section id="safety" className="relative overflow-hidden bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="safety-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div className="lg:sticky lg:top-32">
@@ -435,7 +435,7 @@ export function Safety({ t, locale }: { t: Dict; locale: Locale }) {
           </div>
         </div>
 
-        <div className="mt-28 border-t border-steel-700 pt-12">
+        <div className="mt-16 border-t border-steel-700 pt-12">
           <h3 className="t-h3 max-w-xl">{t.safety.certsTitle}</h3>
           <ul className="mt-10 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-3">
             {t.safety.certs.map((c) => (
@@ -550,7 +550,7 @@ export function Tamimi({ t }: { t: Dict }) {
   const [active, setActive] = useState<number | null>(null);
   const reduce = useReducedMotion();
   return (
-    <section id="group" className="relative overflow-hidden bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="group-title">
+    <section id="group" className="relative overflow-hidden bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="group-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="theme-dark relative overflow-hidden rounded-md">
           <img src={unsplash("/images/riyadh-skyline.webp", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
@@ -625,7 +625,7 @@ export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
       <motion.div className="theme-dark relative mx-auto max-w-[1600px] overflow-hidden" style={{ scale, borderRadius: radius }}>
         <img src={unsplash("photo-1541888946425-d81bb19240f5", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-black/70" />
-        <div className="relative grid gap-12 px-5 py-24 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-32">
+        <div className="relative grid gap-12 px-5 py-16 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-20">
           <div>
             <h2 id="careers-title" className="t-h2">
               <RiseLines lines={[t.careers.title]} inViewOnly />

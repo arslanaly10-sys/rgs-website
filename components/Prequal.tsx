@@ -66,7 +66,7 @@ export function Prequal({ locale, tone = "dark" }: { locale: Locale; tone?: "dar
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent([x.waIntro, ...docs.map((d) => `- ${d.replace(/\*$/, "")}`), f.company ? `\n${x.company}: ${f.company}` : ""].join("\n"))}`;
 
   return (
-    <section id="prequal" className={`scroll-mt-28 px-5 py-24 sm:px-8 lg:py-32 ${tone === "panel" ? "bg-steel-900" : "bg-black"}`} aria-labelledby="prequal-title">
+    <section id="prequal" className={`scroll-mt-16 px-5 py-16 sm:px-8 lg:py-20 ${tone === "panel" ? "bg-steel-900" : "bg-black"}`} aria-labelledby="prequal-title">
       <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <h2 id="prequal-title" className="t-h2">{x.title}</h2>
