@@ -35,11 +35,11 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.05, maxWidth: 900 }}>Scaffolding and access across Saudi Arabia</div>
           <div style={{ marginTop: 28, display: "flex", alignItems: "center", fontSize: 28, color: "#4B5563" }}>
-            <div style={{ width: 16, height: 16, borderRadius: 8, background: "#F25F2C", marginRight: 16 }} />
+            <div style={{ width: 16, height: 16, borderRadius: 8, background: "#B45309", marginRight: 16 }} />
             Resa Gulf Scaffolding Co. Ltd. · Al Khobar · Part of Tamimi Holdings
           </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 14, background: "#F25F2C", display: "flex" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 14, background: "#B45309", display: "flex" }} />
       </div>
     ),
     size,

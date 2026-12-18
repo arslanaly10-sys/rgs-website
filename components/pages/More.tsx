@@ -501,7 +501,7 @@ export function AboutPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Loc
             </div>
           </div>
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-md">
-            <img src={"/images/marine-vessel-scaffold.webp"} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={unsplash("/images/marine-vessel-scaffold.webp", 1200)} alt="" loading="lazy" className="h-full w-full object-cover" />
           </Reveal>
         </div>
       </section>

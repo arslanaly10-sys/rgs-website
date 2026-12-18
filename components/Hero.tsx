@@ -105,7 +105,7 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
   const textY = useTransform(p, [0.85, 1], ["0%", "-6%"]);
 
   return (
-    <section ref={ref} className="relative" style={{ height: reduce ? "100svh" : "340svh" }} aria-labelledby="hero-title">
+    <section ref={ref} className="relative" style={{ height: reduce ? "100svh" : "220svh" }} aria-labelledby="hero-title">
       <div className="sticky top-0 flex h-svh items-end overflow-hidden bg-elevation grain">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black via-black/60 to-transparent lg:hidden" />
         <div className="relative z-10 mx-auto grid w-full max-w-[1440px] gap-10 px-5 pb-10 pt-28 sm:px-8 [@media(max-height:760px)]:pb-6 [@media(max-height:760px)]:pt-24 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:pb-16">
@@ -153,9 +153,9 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
           </motion.div>
 
           {/* The scaffold */}
-          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[560px] opacity-25 lg:relative lg:max-w-none lg:opacity-100">
+          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[560px] opacity-[0.12] lg:relative lg:max-w-none lg:opacity-100">
             <div className="relative aspect-[640/720] w-full">
-              <svg viewBox="0 0 640 720" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+              <svg viewBox="0 0 640 720" style={{ direction: "ltr" }} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
                 <line x1={-400} y1={GROUND + 2} x2={1040} y2={GROUND + 2} stroke="var(--color-steel-600)" strokeWidth={2} />
                 {XS.map((x) => (
                   <motion.rect key={x} x={x - 14} y={GROUND - 2} width={28} height={6} fill="var(--color-galv)" style={{ opacity: baseplates }} />

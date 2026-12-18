@@ -193,7 +193,7 @@ export function Assistant({ locale }: { locale: Locale }) {
         aria-expanded={open}
         aria-controls="rgs-assistant"
         data-assistant-launcher
-        className={`fixed end-5 z-[60] flex h-14 ${lift ? "bottom-20 lg:bottom-5" : "bottom-5"} items-center gap-3 rounded-full border border-amber/40 bg-black/85 ps-3 pe-5 text-sm font-semibold text-bone shadow-[0_10px_40px_-10px_rgba(194,65,12,0.35)] backdrop-blur-xl transition-colors hover:border-amber`}
+        className={`fixed end-5 z-[60] flex h-14 ${lift ? "bottom-20 lg:bottom-5" : "bottom-5"} items-center gap-3 rounded-full border border-amber/40 bg-black/85 ps-3 pe-5 text-sm font-semibold text-bone shadow-[0_10px_40px_-10px_rgba(180,83,9,0.35)] backdrop-blur-xl transition-colors hover:border-amber`}
         initial={reduce ? false : { y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 1.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}

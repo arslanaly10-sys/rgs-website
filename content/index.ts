@@ -13,8 +13,14 @@ export function getDict(locale: Locale): Dict {
 }
 
 /* Local RGS photos start with "/", anything else is an Unsplash photo id */
-export const unsplash = (id: string, w = 1200) =>
-  id.startsWith("/") ? id : `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+/* Local photos wider than 960px also ship a 960px copy in /images/w960/, used wherever the
+   requested width is 1200px or less (cards, tiles, menu previews), so phones download less. */
+const W960 = new Set(["cinema-sphere-max-3d", "safaniyah-offshore-platform", "marine-vessel-scaffold", "offshore-night", "riyadh-skyline", "suspended-deck-marine", "tank-scaffold", "tank-yard"]);
+export const unsplash = (id: string, w = 1200) => {
+  if (!id.startsWith("/")) return `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+  const m = /^\/images\/([a-z0-9-]+)\.webp$/.exec(id);
+  return m && w <= 1200 && W960.has(m[1]) ? `/images/w960/${m[1]}.webp` : id;
+};
 export const isRender = (src: string) => src.includes("/render-");
 
 export const WHATSAPP = "966507249944";

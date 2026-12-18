@@ -164,7 +164,7 @@ export function Cursor() {
     >
       <motion.div
         className="-translate-x-1/2 -translate-y-1/2 rounded-full border border-amber"
-        animate={{ width: hover ? 44 : 26, height: hover ? 44 : 26, opacity: hover ? 1 : 0.55, backgroundColor: hover ? "rgba(242,95,44,0.10)" : "rgba(242,95,44,0)" }}
+        animate={{ width: hover ? 44 : 26, height: hover ? 44 : 26, opacity: hover ? 1 : 0.55, backgroundColor: hover ? "rgba(245,158,11,0.10)" : "rgba(245,158,11,0)" }}
         transition={{ type: "spring", stiffness: 700, damping: 40 }}
       />
     </motion.div>

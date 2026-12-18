@@ -198,7 +198,7 @@ export const en = {
         sector: "Offshore",
         place: "Arabian Gulf",
         body: "Access for work on Safaniyah, Saudi Aramco's largest offshore oil field.",
-        image: "photo-1611273426858-450d8e3c9fce",
+        image: "/images/safaniyah-offshore-platform.webp",
       },
       {
         name: "Marine services infrastructure",
@@ -212,7 +212,7 @@ export const en = {
         sector: "Entertainment",
         place: "Location to confirm",
         body: "Access for the build of one of Saudi Arabia's most advanced cinema facilities.",
-        image: "/images/highrise-scaffold.webp",
+        image: "/images/cinema-sphere-max-3d.webp",
       },
     ],
   },

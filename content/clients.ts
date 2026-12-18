@@ -1,8 +1,8 @@
 /*
   Client logos for the "Trusted on sites" strip, from the client's logo pack (Dec 2026).
-  Software providers (Microsoft, Autodesk), the IPAF training body and the Penetron and Bitumat
-  material brands are kept apart from clients, following the pack's own review notes: they
-  appear in a separate Partners strip (PARTNER_GROUPS below).
+  The IPAF training body and the Penetron and Bitumat material brands are kept apart from clients,
+  following the pack's own review notes, in a separate Partners strip (PARTNER_GROUPS below).
+  Software vendors (Microsoft, Autodesk) are left out: every company uses them, so they add no proof.
   `dark: true` marks logos drawn in white, which need a dark tile.
   Files in the pack's "For review" folder still need RGS to confirm the relationship and current artwork.
 */
@@ -47,13 +47,5 @@ export const PARTNER_GROUPS: PartnerGroup[] = [
     label: "Training and certification",
     ar: "التدريب والاعتماد",
     logos: [{ name: "IPAF", ar: "IPAF", src: "/clients/ipaf.webp", review: true }],
-  },
-  {
-    label: "Design and software",
-    ar: "التصميم والبرمجيات",
-    logos: [
-      { name: "Autodesk", ar: "أوتوديسك", src: "/clients/autodesk.webp", review: true },
-      { name: "Microsoft", ar: "مايكروسوفت", src: "/clients/microsoft.webp" },
-    ],
   },
 ];

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
-import type { Locale, PagesDict } from "@/content";
+import { unsplash, type Locale, type PagesDict } from "@/content";
 import { getMedia, type Block } from "@/content/media";
 import { track } from "@/lib/track";
 import { Reveal } from "../Page";
@@ -189,7 +189,7 @@ function ArticleList({ items, base, more }: { items: Card[]; base: string; more:
               <Reveal as="li" key={x.slug} delay={i * 0.08}>
                 <Link href={`${base}/${x.slug}`} className="group flex h-full flex-col overflow-hidden rounded-md border border-steel-700 transition-colors hover:border-amber">
                   <div className="relative aspect-[16/9] overflow-hidden bg-steel-900">
-                    <img src={x.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={unsplash(x.image, 960)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-8 p-7">
                     <div>
@@ -254,7 +254,7 @@ function BrochureCover({ title, photo, label, brand, year, no }: { title: string
     <span className="theme-dark relative flex aspect-[3/4] flex-col overflow-hidden rounded-sm bg-black shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] ring-1 ring-steel-700 transition-transform duration-500 group-hover:-translate-y-1">
       <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
       <span className="relative h-[58%] overflow-hidden">
-        <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-105" />
+        <img src={unsplash(photo, 960)} alt="" loading="lazy" className="h-full w-full object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-105" />
         <span className="absolute inset-0 bg-amber mix-blend-multiply opacity-60" />
         <span className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black" />
         <span className="absolute start-4 top-5">
@@ -344,7 +344,7 @@ export function MediaHub({ locale }: { locale: Locale }) {
           {m.hub.sections.map((s, i) => (
             <Reveal as="li" key={s.key} delay={i * 0.06} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
               <Link href={`/${locale}/${s.key}`} className="theme-dark group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-md">
-                <img src={cover[s.key]} alt="" loading={i < 2 ? undefined : "lazy"} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src={unsplash(cover[s.key], 960)} alt="" loading={i < 2 ? undefined : "lazy"} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/10" />
                 <span className="relative p-6 sm:p-8">
                   <span className="t-h3 flex items-center gap-3 transition-colors group-hover:text-amber">

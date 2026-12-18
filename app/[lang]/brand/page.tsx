@@ -11,8 +11,8 @@ const palette = [
   { name: "Slate", hex: "#4B5563", use: "Secondary text.", cls: "bg-galv" },
   { name: "Ink", hex: "#111827", use: "Headings and body text.", cls: "bg-bone" },
   { name: "Rail amber", hex: "#FFB81C", use: "The guardrail over the RGS wordmark. Logo only.", cls: "bg-rail" },
-  { name: "Action orange", hex: "#C2410C", use: "Buttons, links and focus. Passes 4.5:1 on white and under white text.", cls: "bg-amber" },
-  { name: "Footer brown", hex: "#2A0F05", use: "The orange-to-brown footer gradient.", cls: "bg-[#2A0F05]" },
+  { name: "Action amber", hex: "#B45309", use: "Buttons, links and focus. Same amber family as the rail; passes 4.5:1 on white and under white text.", cls: "bg-amber" },
+  { name: "Footer brown", hex: "#2A1405", use: "The amber-to-brown footer gradient.", cls: "bg-[#2A1405]" },
   { name: "Tag green", hex: "#15803D", use: "Only for the safe-to-use tag.", cls: "bg-tag-green" },
 ];
 

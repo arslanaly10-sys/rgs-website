@@ -144,7 +144,7 @@ export const casesEn = {
       ],
       safety:
         "Over-water work adds the risk of falling into the sea to the normal fall risk. Fall arrest, dropped-object controls and marine safety equipment were part of every work pack.",
-      gallery: ["photo-1611273426858-450d8e3c9fce", "/images/offshore-night.webp", "/images/marine-vessel-scaffold.webp"],
+      gallery: ["/images/safaniyah-offshore-platform.webp", "/images/offshore-night.webp", "/images/marine-vessel-scaffold.webp"],
     },
     {
       slug: "marine-services-infrastructure",
@@ -196,7 +196,7 @@ export const casesEn = {
       ],
       safety:
         "Indoor fit-out means many trades under and on the scaffold at once. Load limits were posted on each deck and changes were made only by RGS scaffolders.",
-      gallery: ["/images/scaffold-tower-crew.webp", "/images/render-system-scaffold.webp", "/images/tube-stock.webp"],
+      gallery: ["/images/cinema-sphere-max-3d.webp", "/images/render-system-scaffold.webp", "/images/tube-stock.webp"],
     },
   ] as CaseStudy[],
 };

@@ -80,7 +80,7 @@ export default async function RootLayout({ children, params }: { children: React
           <style>{`[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important}[style*="transform"]{transform:none!important}[style*="clip-path"]{clip-path:none!important}`}</style>
         </noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd(lang)).replace(/</g, "\\u003c") }} />
-        <Shell t={getDict(lang)} locale={lang}>
+        <Shell t={getDict(lang)} locale={lang} assistant={Boolean(process.env.ANTHROPIC_API_KEY)}>
           {children}
         </Shell>
         <Analytics />

@@ -9,7 +9,7 @@ import { Assistant } from "./Assistant";
 import { Consent } from "./Consent";
 import { captureUtm } from "@/lib/track";
 
-export function Shell({ t, locale, children }: { t: Dict; locale: Locale; children: ReactNode }) {
+export function Shell({ t, locale, children, assistant = false }: { t: Dict; locale: Locale; children: ReactNode; assistant?: boolean }) {
   useEffect(() => captureUtm(), []);
   return (
     <>
@@ -20,7 +20,8 @@ export function Shell({ t, locale, children }: { t: Dict; locale: Locale; childr
         {children}
       </main>
       <Footer t={t} locale={locale} />
-      <Assistant locale={locale} />
+      {/* The assistant only shows once its API key is set, so visitors never meet a button that cannot answer */}
+      {assistant && <Assistant locale={locale} />}
       <Consent locale={locale} />
     </>
   );

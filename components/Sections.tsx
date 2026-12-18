@@ -508,7 +508,7 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
       {/* Partners: suppliers, training and software, kept apart from clients */}
       <div className="mx-auto mt-14 max-w-[1440px] border-t border-steel-700 px-5 pt-10 sm:px-8">
         <h3 className="text-sm text-galv">{t.clients.partnersTitle}</h3>
-        <div className="mt-6 grid gap-8 md:grid-cols-3">
+        <div className="mt-6 grid gap-8 md:grid-cols-2">
           {t.clients.partners.map((g) => (
             <div key={g.label}>
               <p className="text-xs font-semibold uppercase tracking-wider text-steel-400">{ar ? g.ar : g.label}</p>
@@ -553,7 +553,7 @@ export function Tamimi({ t }: { t: Dict }) {
     <section id="group" className="relative overflow-hidden bg-black px-5 py-28 sm:px-8 lg:py-36" aria-labelledby="group-title">
       <div className="mx-auto max-w-[1440px]">
         <div className="theme-dark relative overflow-hidden rounded-md">
-          <img src="/images/riyadh-skyline.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={unsplash("/images/riyadh-skyline.webp", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20 rtl:bg-gradient-to-l" />
           <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.3fr_auto] lg:items-end lg:p-16">
             <div>

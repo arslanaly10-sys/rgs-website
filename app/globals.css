@@ -4,7 +4,8 @@
   RGS design tokens, in the rgsksa.com theme: white pages, ink text, RGS orange.
   Token names are kept from the first (dark) build so every component follows the swap:
   "black" is the page colour, "bone" is the text colour, "amber" is the brand orange.
-  The orange is darkened to #C2410C so it passes 4.5:1 as text on white and under white button text.
+  The action colour is amber-700 #B45309, the same family as the amber rail on the logo, darkened
+  so it passes 4.5:1 as text on white and under white button text.
 */
 @theme {
   --color-black: #ffffff;
@@ -15,11 +16,10 @@
   --color-steel-400: #5f6672;
   --color-galv: #4b5563;
   --color-bone: #111827;
-  --color-amber: #c2410c;
-  --color-amber-deep: #9a3412;
+  --color-amber: #b45309;
+  --color-amber-deep: #92400e;
   --color-tag-green: #15803d;
   --color-tag-red: #dc2626;
-  --color-rgs: #f25f2c;
   /* The logo's guardrail stays safety amber, as in the client-approved wordmark */
   --color-rail: #ffb81c;
 
@@ -47,8 +47,8 @@
   --color-steel-400: #b3a69e;
   --color-galv: #d6ccc5;
   --color-bone: #ffffff;
-  --color-amber: #fb8a4c;
-  --color-amber-deep: #f97316;
+  --color-amber: #fbbf24;
+  --color-amber-deep: #f59e0b;
   --color-tag-green: #2fbf71;
   --color-tag-red: #f87171;
   color: var(--color-bone);
@@ -65,8 +65,8 @@
     --color-steel-400: #b3a69e;
     --color-galv: #d6ccc5;
     --color-bone: #ffffff;
-    --color-amber: #fb8a4c;
-    --color-amber-deep: #f97316;
+    --color-amber: #fbbf24;
+    --color-amber-deep: #f59e0b;
     --color-tag-green: #2fbf71;
     --color-tag-red: #f87171;
     color: var(--color-bone);
@@ -74,9 +74,9 @@
   }
 }
 
-/* rgsksa.com footer: RGS orange into dark brown */
+/* rgsksa.com footer: deep amber into dark brown */
 .bg-rgs-footer {
-  background: linear-gradient(160deg, #9a3412 0%, #7c2d12 30%, #2a0f05 75%, #120904 100%);
+  background: linear-gradient(160deg, #92400e 0%, #78350f 30%, #2a1405 75%, #120904 100%);
 }
 
 html,
@@ -122,7 +122,7 @@ label:has(> input[type="file"]) {
 }
 
 ::selection {
-  background: #fed7aa;
+  background: #fde68a;
   color: #111827;
 }
 
