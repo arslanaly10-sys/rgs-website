@@ -44,7 +44,7 @@ Buyers compare contractors through prequalification, HSE reviews and tender pack
 ## Brand Commitments
 
 - Name **RGS**, full name Resa Gulf Scaffolding Co. Ltd., part of Tamimi Holdings.
-- Logo: the RGS wordmark is the primary logo: heavy letters under an amber (#FFB81C) guardrail, with a braced spine (`Monogram` in `components/Logo.tsx`, `public/brand/rgs-logo.svg`). Ink letters on light pages, white on dark. The hero pairs it with the Global Construction logo (`public/images/logo-global-construction.webp`, a 246px source: ask for a vector for large use). Favicon: the R under the rail.
+- Logo: the RGS wordmark is the primary logo: heavy letters under an amber (#FFB81C) guardrail, with a braced spine (`Monogram` in `components/Logo.tsx`, `public/brand/rgs-logo.svg`). Ink letters on light pages, white on dark. The nav pairs it with the Global Construction logo (`public/images/logo-global-construction.webp`, a 246px source: ask for a vector for large use). Favicon: the R under the rail.
 - Client logos: from the client's logo pack, listed in `content/clients.ts` (files in `public/clients/`). Software, training and material-supplier logos appear in a separate Partners strip under the clients; logos from the pack's "For review" folder still need RGS to confirm.
 - Theme: the client asked for the rgsksa.com look. White pages, ink text #111827, a darker action orange #C2410C for buttons and links (passes 4.5:1), and an orange-to-brown footer. Photo overlays and the footer use the `.theme-dark` island in `app/globals.css`.
 - Voice: warm, human and plain; safety-first ("green tag or no go").
