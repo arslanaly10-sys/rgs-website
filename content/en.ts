@@ -44,10 +44,10 @@ export const en = {
   },
   stats: {
     items: [
-      { value: 20, suffix: "+", label: "years on Saudi sites" },
-      { value: 1200, suffix: "+", label: "projects delivered" },
-      { value: 10, suffix: "M", label: "safe man-hours" },
-      { value: 5000, suffix: "t", label: "of scaffold in stock" },
+      { verified: false, value: 20, suffix: "+", label: "years on Saudi sites" },
+      { verified: false, value: 1200, suffix: "+", label: "projects delivered" },
+      { verified: false, value: 10, suffix: "M", label: "safe man-hours" },
+      { verified: false, value: 5000, suffix: "t", label: "of scaffold in stock" },
     ],
     note: "Figures with an asterisk are placeholders until RGS confirms them.",
   },
@@ -228,7 +228,7 @@ export const en = {
       {
         name: "Cinema Sphere Max 3D",
         sector: "Entertainment",
-        place: "Location to confirm",
+        place: "",
         body: "Access for the build of one of Saudi Arabia's most advanced cinema facilities.",
         image: "/images/cinema-sphere-max-3d.webp",
       },
@@ -274,7 +274,7 @@ export const en = {
   },
   tamimi: {
     title: "Part of Tamimi Holdings",
-    body: "RGS is part of Tamimi Holdings, one of the Kingdom's established business groups. The company began as a joint venture between Grupo RESA of Spain and Gulf Consolidated Contractors (GCC), pairing European scaffolding systems with Saudi site experience. Our clients get a specialist contractor with the backing, stability and reach of a group that works across fifteen sectors.",
+    body: "RGS is part of Tamimi Holdings, one of the Kingdom's established business groups. Our clients get a specialist contractor with the backing, stability and reach of a group that works across fifteen sectors.",
     sectorsLabel: "Group sectors",
     sectors: [
       "Real estate",
@@ -305,7 +305,7 @@ export const en = {
   },
   quote: {
     title: "Tell us about your job.",
-    lead: "Share a few details and our estimating team will get back to you, usually within one working day. You'll get a reference number straight away.",
+    lead: "Share a few details and you'll get a reference number straight away. Our estimating team will acknowledge your enquiry within one working day and confirm the next steps for your quotation.",
     services: "What do you need?",
     region: "Where is the site?",
     regions: ["Eastern Province", "Riyadh", "Jeddah & Makkah", "NEOM & Tabuk", "Offshore", "Somewhere else"],
@@ -319,7 +319,7 @@ export const en = {
     detailsHint: "Height, area, duration, access limits",
     submit: "Send request",
     sending: "Sending…",
-    sent: "Thank you, {name}. Your request {ref} is with our team. We usually reply within one working day.",
+    sent: "Thank you, {name}. Your request {ref} is with us. Our estimating team will acknowledge your enquiry within one working day and confirm the next steps for your quotation.",
     failed: "We couldn't send it from here. Send the same request on WhatsApp instead and we'll pick it up.",
     whatsapp: "Send on WhatsApp instead",
     another: "Send another request",

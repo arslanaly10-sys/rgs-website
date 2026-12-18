@@ -50,3 +50,8 @@ import { casesAr } from "./cases.ar";
 export type { CaseStudy, CasesDict } from "./cases.en";
 export const projectSlugs = casesEn.items.map((c) => c.slug);
 export const getCases = (l: Locale) => (l === "ar" ? casesAr : casesEn);
+
+/* AI-generated illustrations. They show the type of work, never a specific RGS project,
+   employee or installation, so every one carries an "Illustrative image" tag on the page. */
+const ILLUSTRATIVE = /\/(service-[a-z-]+|brochure-[a-z-]+|al-bargash-facade|cinema-sphere-max-3d|safaniyah-offshore-platform)\.webp$/;
+export const isIllustrative = (src: string) => ILLUSTRATIVE.test(src);

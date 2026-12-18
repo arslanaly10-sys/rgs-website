@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { projectSlugs, isRender, unsplash, type Dict, type Locale } from "@/content";
 import { Counter, Magnetic, RiseLines } from "./fx";
+import { Illus } from "./Illus";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -21,19 +22,20 @@ export function Intro({ t }: { t: Dict }) {
   return (
     <section className="relative border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="intro-title">
       <div className="mx-auto max-w-[1440px]">
+        {/* Only figures RGS has confirmed are shown (verified: true in content) */}
+        {t.stats.items.some((s) => s.verified) && (
         <dl className="grid grid-cols-2 gap-y-10 border-b border-steel-700 pb-16 lg:grid-cols-4">
-          {t.stats.items.map((s) => (
+          {t.stats.items.filter((s) => s.verified).map((s) => (
             <div key={s.label} className="flex flex-col border-s border-steel-700 ps-5">
               <dt className="order-2 mt-2 text-sm text-galv">{s.label}</dt>
               <dd className="font-display text-[2.1rem] font-extrabold leading-none text-bone sm:text-6xl lg:text-7xl">
                 <Counter to={s.value} />
                 <span className="text-amber">{s.suffix}</span>
-                <sup className="ms-1 align-super text-base text-galv">*</sup>
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-xs text-galv">{t.stats.note}</p>
+        )}
 
         <IntroPhoto caption={t.intro.caption} />
 
@@ -175,6 +177,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
                             animate={{ scale: 1 }}
                             transition={{ duration: 1.2, ease }}
                           />
+                          <Illus src={s.image} />
                         </div>
                         <div className="flex flex-col justify-between gap-6">
                           <p className="max-w-xl text-lg leading-relaxed text-bone/80">{s.detail}</p>
@@ -304,8 +307,9 @@ export function ProjectCard({ p, i, href, read }: { p: Dict["projects"]["items"]
         {href && <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0" />}
         <div className="absolute start-4 top-4 flex flex-wrap gap-2 text-xs sm:start-5 sm:top-5">
           <span className="rounded-full bg-amber px-3 py-1 font-semibold text-black">{p.sector}</span>
-          <span className="rounded-full bg-black/70 px-3 py-1 text-bone backdrop-blur">{p.place}</span>
+          {p.place && <span className="rounded-full bg-black/70 px-3 py-1 text-bone backdrop-blur">{p.place}</span>}
         </div>
+        <Illus src={p.image} className="bottom-auto top-4 sm:top-5" />
       </div>
       {/* Phones: text sits under the photo. From sm up it lies over the photo's dark foot. */}
       <div className="pointer-events-none mt-5 sm:absolute sm:inset-x-7 sm:bottom-7 sm:mt-0 [&_a]:pointer-events-auto">
@@ -479,7 +483,8 @@ export function CertBadge({ c }: { c: Dict["safety"]["certs"][number] }) {
 
 /* ---------- Clients marquee: the client's logo pack on a moving strip ---------- */
 export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
-  const logos = t.clients.logos;
+  // Logos still "for review" (relationship or artwork unconfirmed) stay hidden until RGS confirms them
+  const logos = t.clients.logos.filter((l) => !l.review);
   const ar = locale === "ar";
   return (
     <section className="overflow-hidden border-y border-steel-700 bg-black py-16" aria-labelledby="clients-title">
@@ -510,7 +515,7 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
       <div className="mx-auto mt-14 max-w-[1440px] border-t border-steel-700 px-5 pt-10 sm:px-8">
         <h3 className="text-sm text-galv">{t.clients.partnersTitle}</h3>
         <div className="mt-6 grid gap-8 md:grid-cols-2">
-          {t.clients.partners.map((g) => (
+          {t.clients.partners.map((g) => ({ ...g, logos: g.logos.filter((l) => !l.review) })).filter((g) => g.logos.length > 0).map((g) => (
             <div key={g.label}>
               <p className="text-xs font-semibold uppercase tracking-wider text-steel-400">{ar ? g.ar : g.label}</p>
               <ul className="mt-3 flex flex-wrap gap-3">

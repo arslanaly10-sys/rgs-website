@@ -71,7 +71,6 @@ export function Prequal({ locale, tone = "dark" }: { locale: Locale; tone?: "dar
         <div>
           <h2 id="prequal-title" className="t-h2">{x.title}</h2>
           <p className="t-lead mt-6 text-bone/75">{x.lead}</p>
-          <p className="mt-6 text-sm text-steel-400">{x.note}</p>
         </div>
         <form ref={form} onSubmit={submit} noValidate lang={locale} className="relative">
           <fieldset>

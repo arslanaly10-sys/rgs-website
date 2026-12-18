@@ -14,6 +14,7 @@ import { Counter } from "../fx";
 import { Reveal, SectionHead } from "../Page";
 import { Quote } from "../Quote";
 import { CertBadge, SafetyTag, Tamimi } from "../Sections";
+import { Illus } from "../Illus";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -60,9 +61,10 @@ export function ProjectsPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: 
                 <article>
                   <Link href={`/${locale}/projects/${projectSlugs[i]}`} tabIndex={-1} aria-hidden className="relative block aspect-[4/3] overflow-hidden rounded-md">
                     <img src={unsplash(pr.image, 1200)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-105" />
+                    <Illus src={pr.image} />
                     <div className="absolute start-5 top-5 flex gap-2 text-xs">
                       <span className="rounded-full bg-amber px-3 py-1 font-semibold text-black">{pr.sector}</span>
-                      <span className="rounded-full bg-black/60 px-3 py-1 text-bone backdrop-blur">{pr.place}</span>
+                      {pr.place && <span className="rounded-full bg-black/60 px-3 py-1 text-bone backdrop-blur">{pr.place}</span>}
                     </div>
                   </Link>
                   <h2 className="t-h3 mt-6">
@@ -136,22 +138,24 @@ export function SafetyPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: Lo
 
       <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="record-title">
         <div className="mx-auto max-w-[1440px]">
+          {s.stats.some((x) => x.verified) && (
+          <>
           <h2 id="record-title" className="t-h2">{s.statsTitle}</h2>
-          <dl className="mt-12 grid gap-10 md:grid-cols-3">
-            {s.stats.map((x) => (
+          <dl className="mt-12 mb-16 grid gap-10 md:grid-cols-3">
+            {s.stats.filter((x) => x.verified).map((x) => (
               <div key={x.label} className="flex flex-col border-s border-steel-700 ps-6">
                 <dt className="order-2 mt-2 text-galv">{x.label}</dt>
                 <dd className="font-display text-7xl font-extrabold sm:text-8xl">
                   <Counter to={x.value} />
                   <span className="text-amber">{x.suffix}</span>
-                  <sup className="ms-1 text-base text-galv">*</sup>
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="mt-6 text-xs text-steel-400">{t.stats.note}</p>
+          </>
+          )}
 
-          <h2 className="t-h3 mt-16">{s.certsTitle}</h2>
+          <h2 id={s.stats.some((x) => x.verified) ? undefined : "record-title"} className="t-h3">{s.certsTitle}</h2>
           <ul className="mt-8 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-3">
             {t.safety.certs.map((c) => (
               <li key={c.name} className="bg-black p-7">
@@ -442,11 +446,12 @@ export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
         </div>
       </section>
 
+      {c.roles.some((r) => r.verified) && (
       <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="roles-title">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="roles-title" title={c.rolesTitle} lead={c.rolesNote} />
           <ul className="mt-12 border-t border-steel-700">
-            {c.roles.map((r) => (
+            {c.roles.filter((r) => r.verified).map((r) => (
               <li key={r.name} className="border-b border-steel-700">
                 <a
                   href="#apply"
@@ -465,6 +470,7 @@ export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
           </ul>
         </div>
       </section>
+      )}
 
       <section className="bg-black px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-start">
@@ -477,7 +483,7 @@ export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
           <div className="rounded-md bg-steel-900 p-6 sm:p-10">
             <h2 className="t-h3">{ap.title}</h2>
             <p className="mb-8 mt-3 text-bone/70">{ap.lead}</p>
-            <Apply locale={locale} roles={c.roles.map((r) => r.name)} role={role} setRole={setRole} />
+            <Apply locale={locale} roles={c.roles.filter((r) => r.verified).map((r) => r.name)} role={role} setRole={setRole} />
           </div>
         </div>
       </section>

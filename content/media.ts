@@ -14,7 +14,7 @@ export type MediaDict = {
   videos: { title: string; lead: string; items: { src: string; poster: string; title: string; body: string; place: string }[]; noVideo: string };
   news: { title: string; lead: string; readMore: string; source: string; original: string; back: string; items: NewsItem[] };
   blog: { title: string; lead: string; readMore: string; back: string; items: BlogItem[]; cta: string; ctaButton: string };
-  brochures: { title: string; lead: string; download: string; view: string; items: { file: string; title: string; body: string; size: string; cover: string; pages?: string }[]; coverLabel: string; coverBrand: string; coverYear: string; askTitle: string; askBody: string; askButton: string };
+  brochures: { title: string; lead: string; download: string; view: string; items: { file: string; title: string; body: string; size: string; cover: string; pages?: string }[]; coverLabel: string; coverBrand: string; coverYear: string; edition: string; askTitle: string; askBody: string; askButton: string };
   common: { media: string; all: string };
 };
 
@@ -99,7 +99,7 @@ export const mediaEn: MediaDict = {
     sections: [
       { key: "gallery", name: "Gallery", line: "Photos from our yard and our sites." },
       { key: "videos", name: "Videos", line: "See how our systems go together." },
-      { key: "news", name: "News", line: "RGS in the press." },
+      { key: "news", name: "Press archive", line: "Past press coverage of RGS." },
       { key: "blog", name: "Blog", line: "Practical advice on access and safety." },
       { key: "brochures", name: "Brochures", line: "Download our division brochures." },
     ],
@@ -129,12 +129,13 @@ export const mediaEn: MediaDict = {
     ],
   },
   news: {
-    title: "News",
-    lead: "RGS in the press, from interviews to industry panels.",
+    // Called "Press archive" while the newest item is from 2020; rename to "News" once recent news is added
+    title: "Press archive",
+    lead: "RGS in the press, from interviews to industry panels. Our archive of past coverage.",
     readMore: "Read the story",
     source: "Source",
     original: "Read the original article",
-    back: "All news",
+    back: "Press archive",
     items: [
       {
         slug: "the-future-is-digital",
@@ -212,7 +213,9 @@ export const mediaEn: MediaDict = {
     title: "Brochures",
     coverLabel: "Division brochure",
     coverBrand: "Resa Gulf Scaffolding",
-    coverYear: "2026",
+    // The PDFs are the 2020 editions; new brochures are being prepared
+    coverYear: "2020",
+    edition: "2020 edition · update in progress",
     lead: "Everything each RGS division does, in one PDF you can share with your team.",
     download: "Download PDF",
     view: "Open",
@@ -239,7 +242,7 @@ export const mediaAr: MediaDict = {
     sections: [
       { key: "gallery", name: "معرض الصور", line: "صور من ساحتنا ومواقعنا." },
       { key: "videos", name: "الفيديو", line: "شاهد كيف تُركّب أنظمتنا." },
-      { key: "news", name: "الأخبار", line: "RGS في الصحافة." },
+      { key: "news", name: "أرشيف الصحافة", line: "تغطيات صحفية سابقة عن RGS." },
       { key: "blog", name: "المدونة", line: "نصائح عملية في الوصول والسلامة." },
       { key: "brochures", name: "الكتيبات", line: "حمّل كتيبات أقسامنا." },
     ],
@@ -260,12 +263,12 @@ export const mediaAr: MediaDict = {
     ],
   },
   news: {
-    title: "الأخبار",
-    lead: "RGS في الصحافة، من المقابلات إلى الندوات المتخصصة.",
+    title: "أرشيف الصحافة",
+    lead: "RGS في الصحافة، من المقابلات إلى الندوات المتخصصة. أرشيف التغطيات السابقة.",
     readMore: "اقرأ الخبر",
     source: "المصدر",
     original: "اقرأ المقال الأصلي",
-    back: "كل الأخبار",
+    back: "أرشيف الصحافة",
     items: [
       {
         ...mediaEn.news.items[0],
@@ -334,7 +337,8 @@ export const mediaAr: MediaDict = {
     title: "الكتيبات",
     coverLabel: "كتيّب القسم",
     coverBrand: "ريسا الخليج للسقالات",
-    coverYear: "2026",
+    coverYear: "2020",
+    edition: "إصدار 2020 · التحديث قيد الإعداد",
     lead: "كل ما يقدمه كل قسم في RGS، في ملف PDF واحد تشاركه مع فريقك.",
     download: "تحميل PDF",
     view: "فتح",

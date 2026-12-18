@@ -238,3 +238,7 @@ html[data-menu="open"] [data-assistant-launcher],
 html[data-sheet="open"] [data-assistant-launcher] {
   display: none;
 }
+
+/* "Illustrative image" tag on AI-generated pictures (components/Illus.tsx) */
+.illus-tag::after { content: "Illustrative image"; }
+:lang(ar) .illus-tag::after { content: "صورة توضيحية"; }

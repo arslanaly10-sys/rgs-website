@@ -180,7 +180,7 @@ function MegaPanel({ which, t, locale, onPick }: { which: "services" | "projects
     : { img: t.projects.items[0].image, title: t.projects.title, body: t.projects.lead, href: `/${locale}/projects`, cta: t.projects.all };
   const items = svc
     ? t.services.items.map((s) => ({ href: `/${locale}/services/${s.slug}`, name: s.name, line: s.line, img: s.image }))
-    : t.projects.items.map((p, i) => ({ href: `/${locale}/projects/${projectSlugs[i]}`, name: p.name, line: `${p.sector} · ${p.place}`, img: p.image }));
+    : t.projects.items.map((p, i) => ({ href: `/${locale}/projects/${projectSlugs[i]}`, name: p.name, line: [p.sector, p.place].filter(Boolean).join(" · "), img: p.image }));
   return (
     <div className="mx-auto mt-2 grid max-w-[1376px] grid-cols-[minmax(280px,1fr)_2.4fr] gap-2 rounded-xl border border-steel-700 bg-steel-900 p-2 shadow-2xl shadow-black/60">
       <Link href={feature.href} onClick={onPick} className="theme-dark group relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-lg p-6">

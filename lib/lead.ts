@@ -81,12 +81,12 @@ function customerEmail(lead: Lead, ref: string) {
   if (lead.locale === "ar") {
     return {
       subject: `استلمنا طلبك ${ref}`,
-      text: `مرحباً ${lead.name}،\n\nشكراً لتواصلك مع RGS. استلمنا طلبك (${ref}) وسيتواصل معك فريقنا خلال يوم عمل واحد عادةً.\n\nللحالات العاجلة اتصل على 920016980.\n\nريسا الخليج للسقالات`,
+      text: `مرحباً ${lead.name}،\n\nشكراً لتواصلك مع RGS. استلمنا طلبك (${ref}). سيؤكد فريق التسعير استلام طلبك خلال يوم عمل واحد ويوضح لك الخطوات التالية لعرض السعر.\n\nللحالات العاجلة اتصل على 920016980.\n\nريسا الخليج للسقالات`,
     };
   }
   return {
     subject: `We've got your request (${ref})`,
-    text: `Hi ${lead.name},\n\nThanks for contacting RGS. Your request (${ref}) is with our team and we usually reply within one working day.\n\nIf it's urgent, call 9200 16 980.\n\nResa Gulf Scaffolding`,
+    text: `Hi ${lead.name},\n\nThanks for contacting RGS. Your request (${ref}) is with us. Our estimating team will acknowledge your enquiry within one working day and confirm the next steps for your quotation.\n\nIf it's urgent, call 9200 16 980.\n\nResa Gulf Scaffolding`,
   };
 }
 

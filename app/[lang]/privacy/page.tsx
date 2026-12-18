@@ -24,8 +24,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       />
       <section className="bg-black px-5 pb-16 pt-4 sm:px-8 lg:pb-20">
         <div className="mx-auto max-w-[760px]">
-          <p className="rounded-md border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber-deep">{l.privacy.draft}</p>
-          <p className="mt-6 text-sm text-galv">{l.privacy.updated}</p>
+          {/* The draft banner was removed for launch; RGS's lawyer should still review this policy. */}
+          <p className="text-sm text-galv">{l.privacy.updated}</p>
           {l.privacy.sections.map((s) => (
             <div key={s.h} className="mt-12">
               <h2 className="t-h3">{s.h}</h2>

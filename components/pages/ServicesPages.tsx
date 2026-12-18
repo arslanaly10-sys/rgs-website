@@ -6,6 +6,7 @@ import { isRender, projectServices, projectSlugs, unsplash, WHATSAPP, type Dict,
 import { Reveal, SectionHead } from "../Page";
 import { ProjectCard } from "../Sections";
 import { RiseLines } from "../fx";
+import { Illus } from "../Illus";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -42,6 +43,7 @@ export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale:
                       </span>
                       <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-md sm:w-72 lg:w-[26rem]">
                         <img src={unsplash(s.image, 960)} alt="" loading="lazy" className={`h-full w-full ${isRender(s.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-4" : "object-cover"} transition-transform duration-700 group-hover:scale-105`} />
+                        <Illus src={s.image} />
                       </span>
                     </Link>
                   </li>

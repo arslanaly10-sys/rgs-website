@@ -18,15 +18,14 @@ export function SampleTag({ locale }: { locale: Locale }) {
 /* ---------- Client testimonials (sample until RGS supplies approved quotes) ---------- */
 export function Testimonials({ locale }: { locale: Locale }) {
   const x = getExtras(locale).testimonials;
+  const items = x.items.filter((q) => q.verified);
+  if (!items.length) return null;
   return (
     <section className="bg-black px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="testimonials-title">
       <div className="mx-auto max-w-[1440px]">
-        <SampleTag locale={locale} />
-        <div className="mt-6">
-          <SectionHead id="testimonials-title" title={x.title} lead={x.lead} />
-        </div>
+        <SectionHead id="testimonials-title" title={x.title} lead={x.lead} />
         <ul className="mt-14 grid gap-5 lg:grid-cols-3">
-          {x.items.map((q, i) => (
+          {items.map((q, i) => (
             <Reveal as="li" key={q.role} delay={i * 0.08} className="flex flex-col justify-between gap-10 rounded-md border border-steel-700 bg-steel-900 p-8">
               <figure className="flex h-full flex-col justify-between gap-10">
                 <blockquote className="text-xl leading-relaxed text-bone/90">
@@ -51,15 +50,14 @@ export function Testimonials({ locale }: { locale: Locale }) {
 /* ---------- HSE: monthly figures and documents ---------- */
 export function HseKpis({ locale }: { locale: Locale }) {
   const x = getExtras(locale).hse;
+  const stats = x.stats.filter((s) => s.verified);
+  if (!stats.length) return null;
   return (
     <section className="border-t border-steel-700 bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="kpi-title">
       <div className="mx-auto max-w-[1440px]">
-        <SampleTag locale={locale} />
-        <div className="mt-6">
-          <SectionHead id="kpi-title" title={x.statsTitle} lead={x.statsLead} />
-        </div>
+        <SectionHead id="kpi-title" title={x.statsTitle} lead={x.statsLead} />
         <dl className="mt-14 grid gap-px overflow-hidden rounded-md bg-steel-700 sm:grid-cols-2 lg:grid-cols-4">
-          {x.stats.map((s) => (
+          {stats.map((s) => (
             <div key={s.label} className="flex flex-col bg-black p-8">
               <dt className="order-2 mt-3 text-galv">{s.label}</dt>
               <dd className="font-display text-6xl font-extrabold text-tag-green" dir="ltr">
@@ -104,15 +102,14 @@ export function HseDocs({ locale }: { locale: Locale }) {
 /* ---------- Leadership and team (names and photos to come from RGS) ---------- */
 export function Team({ locale }: { locale: Locale }) {
   const x = getExtras(locale).team;
+  const members = x.members.filter((m) => m.verified);
+  if (!members.length) return null;
   return (
     <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="team-title">
       <div className="mx-auto max-w-[1440px]">
-        <SampleTag locale={locale} />
-        <div className="mt-6">
-          <SectionHead id="team-title" title={x.title} lead={x.lead} />
-        </div>
+        <SectionHead id="team-title" title={x.title} lead={x.lead} />
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {x.members.map((m, i) => (
+          {members.map((m, i) => (
             <Reveal as="li" key={m.role} delay={i * 0.06}>
               <div className="relative aspect-[4/5] overflow-hidden rounded-md border border-dashed border-steel-600 bg-steel-900">
                 <svg viewBox="0 0 100 125" className="absolute inset-x-0 bottom-0 mx-auto w-3/4 text-steel-700" aria-hidden>

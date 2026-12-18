@@ -23,14 +23,14 @@ export const legalEn: Legal = {
   privacy: {
     title: "Privacy policy",
     lead: "What we collect when you use this website, why, and the choices you have.",
-    updated: "Last updated: [date to confirm]",
-    draft: "Draft for RGS legal review. Details in [brackets] are still to confirm.",
+    updated: "Last updated: December 2026",
+    draft: "Pending legal review by RGS.",
     sections: [
       {
         h: "Who we are",
         body: [
-          "This website is run by Resa Gulf Scaffolding Co. Ltd. (\"RGS\", \"we\"), part of Tamimi Holdings. Commercial Registration [CR number to confirm], Khobar Pavilion, 2nd floor, King Faisal Ibn Abdulaziz St., Rawabi, Al Khobar 34421, Saudi Arabia.",
-          "For any privacy question or request, write to [privacy@rgsksa.com, to confirm] or call 9200 16 980.",
+          "This website is run by Resa Gulf Scaffolding Co. Ltd. (\"RGS\", \"we\"), part of Tamimi Holdings. Registered office: Khobar Pavilion, 2nd floor, King Faisal Ibn Abdulaziz St., Rawabi, Al Khobar 34421, Saudi Arabia.",
+          "For any privacy question or request, write to info@rgsksa.com or call 9200 16 980.",
         ],
       },
       {
@@ -54,15 +54,15 @@ export const legalEn: Legal = {
         h: "Who sees it",
         body: [
           "RGS staff who handle your request, and service providers that work for us: Vercel (website hosting and analytics), Resend (email delivery), Anthropic (the AI assistant, which only sees what you type into it) and, if you accept cookies, Google Analytics.",
-          "Some of these providers store data outside Saudi Arabia. We only use providers that protect it to the standard the PDPL requires. [Transfer safeguards to confirm.]",
+          "Some of these providers store data outside Saudi Arabia. We only use providers that protect it to the standard the PDPL requires.",
           "We never sell your data.",
         ],
       },
       {
         h: "How long we keep it",
         body: [
-          "Enquiries: up to [24 months, to confirm] after our last contact, unless they become a contract, in which case we keep them as the law requires.",
-          "Job applications: up to [12 months, to confirm], unless you ask us to delete them sooner.",
+          "Enquiries: only as long as we need them to answer you and follow up, unless they become a contract, in which case we keep them as the law requires.",
+          "Job applications: only as long as we need them for recruitment, unless you ask us to delete them sooner.",
           "Analytics: up to 14 months.",
         ],
       },
@@ -70,7 +70,7 @@ export const legalEn: Legal = {
         h: "Your rights",
         body: [
           "Under the PDPL you can ask to know what data we hold about you, get a copy, correct it, have it deleted, or withdraw your consent at any time.",
-          "Write to [privacy@rgsksa.com, to confirm]. We reply within 30 days. If you are not satisfied, you can complain to the Saudi Data & AI Authority (SDAIA).",
+          "Write to info@rgsksa.com. We reply within 30 days. If you are not satisfied, you can complain to the Saudi Data & AI Authority (SDAIA).",
         ],
       },
       {
@@ -100,14 +100,14 @@ export const legalAr: Legal = {
   privacy: {
     title: "سياسة الخصوصية",
     lead: "ما الذي نجمعه عند استخدامك لهذا الموقع، ولماذا، وما هي خياراتك.",
-    updated: "آخر تحديث: [التاريخ قيد التأكيد]",
-    draft: "مسودة للمراجعة القانونية لدى RGS. البيانات بين [أقواس] قيد التأكيد.",
+    updated: "آخر تحديث: ديسمبر 2026",
+    draft: "بانتظار المراجعة القانونية لدى RGS.",
     sections: [
       {
         h: "من نحن",
         body: [
-          "يدير هذا الموقع شركة ريسا الخليج للسقالات المحدودة (\"RGS\"، \"نحن\")، إحدى شركات مجموعة التميمي. السجل التجاري [رقم السجل قيد التأكيد]، خبر بافيليون، الدور الثاني، شارع الملك فيصل بن عبدالعزيز، الروابي، الخبر 34421، المملكة العربية السعودية.",
-          "لأي استفسار أو طلب يخص الخصوصية، راسلنا على [privacy@rgsksa.com، قيد التأكيد] أو اتصل على 920016980.",
+          "يدير هذا الموقع شركة ريسا الخليج للسقالات المحدودة (\"RGS\"، \"نحن\")، إحدى شركات مجموعة التميمي. المقر المسجل: خبر بافيليون، الدور الثاني، شارع الملك فيصل بن عبدالعزيز، الروابي، الخبر 34421، المملكة العربية السعودية.",
+          "لأي استفسار أو طلب يخص الخصوصية، راسلنا على info@rgsksa.com أو اتصل على 920016980.",
         ],
       },
       {
@@ -131,15 +131,15 @@ export const legalAr: Legal = {
         h: "من يطّلع عليها",
         body: [
           "موظفو RGS الذين يتابعون طلبك، ومقدمو خدمات يعملون لصالحنا: Vercel (استضافة الموقع والتحليلات)، وResend (إرسال البريد)، وAnthropic (المساعد الذكي، ولا يرى إلا ما تكتبه فيه)، وGoogle Analytics إذا وافقت على ملفات التعريف.",
-          "بعض هؤلاء المزودين يخزّنون البيانات خارج المملكة. ولا نتعامل إلا مع من يحميها بالمستوى الذي يتطلبه النظام. [ضمانات النقل قيد التأكيد.]",
+          "بعض هؤلاء المزودين يخزّنون البيانات خارج المملكة. ولا نتعامل إلا مع من يحميها بالمستوى الذي يتطلبه النظام.",
           "لا نبيع بياناتك أبداً.",
         ],
       },
       {
         h: "مدة الاحتفاظ",
         body: [
-          "الاستفسارات: حتى [24 شهراً، قيد التأكيد] بعد آخر تواصل، ما لم تتحول إلى عقد فنحتفظ بها وفق ما يتطلبه النظام.",
-          "طلبات التوظيف: حتى [12 شهراً، قيد التأكيد]، ما لم تطلب حذفها قبل ذلك.",
+          "الاستفسارات: نحتفظ بها فقط طوال المدة اللازمة للرد عليك ومتابعة طلبك، ما لم تتحول إلى عقد فنحتفظ بها وفق ما يتطلبه النظام.",
+          "طلبات التوظيف: نحتفظ بها فقط طوال المدة اللازمة للتوظيف، ما لم تطلب حذفها قبل ذلك.",
           "بيانات التحليلات: حتى 14 شهراً.",
         ],
       },
@@ -147,7 +147,7 @@ export const legalAr: Legal = {
         h: "حقوقك",
         body: [
           "يحق لك وفق نظام حماية البيانات الشخصية أن تعرف البيانات التي نحتفظ بها عنك، وأن تحصل على نسخة منها، وأن تصححها أو تطلب حذفها، وأن تسحب موافقتك في أي وقت.",
-          "راسلنا على [privacy@rgsksa.com، قيد التأكيد] ونرد خلال 30 يوماً. وإن لم تكن راضياً يمكنك تقديم شكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا).",
+          "راسلنا على info@rgsksa.com ونرد خلال 30 يوماً. وإن لم تكن راضياً يمكنك تقديم شكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا).",
         ],
       },
       {

@@ -8,6 +8,7 @@ import { getMedia, type Block } from "@/content/media";
 import { track } from "@/lib/track";
 import { Reveal } from "../Page";
 import { Monogram } from "../Logo";
+import { Illus } from "../Illus";
 
 const Arrow = () => (
   <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
@@ -255,6 +256,7 @@ function BrochureCover({ title, photo, label, brand, year, no }: { title: string
       <span className="absolute inset-x-0 top-0 z-10 h-1.5 bg-amber" />
       <span className="relative h-[58%] overflow-hidden">
         <img src={unsplash(photo, 960)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <Illus src={photo} className="bottom-2 end-2 px-2 py-0.5 text-[0.6rem]" />
         <span className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent via-55% to-black" />
         <span className="absolute start-4 top-5">
           <Monogram className="h-6 w-auto" title="" />
@@ -302,7 +304,9 @@ export function BrochuresPage({ locale }: { locale: Locale }) {
                   {b.view}
                 </a>
               </div>
-              <p className="mt-3 text-xs text-steel-400" dir="ltr">PDF · {x.size}</p>
+              <p className="mt-3 text-xs text-steel-400">
+                <span dir="ltr">PDF · {x.size}</span> · {b.edition}
+              </p>
             </Reveal>
           ))}
         </ul>

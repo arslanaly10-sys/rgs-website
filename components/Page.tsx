@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useRef, type ReactNode } from "react";
 import { PHONE, WHATSAPP, unsplash, type Locale, type PagesDict } from "@/content";
 import { RiseLines } from "./fx";
+import { Illus } from "./Illus";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -76,6 +77,7 @@ export function PageHero({
             style={{ y }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+          <Illus src={image} />
         </motion.div>
       )}
     </header>

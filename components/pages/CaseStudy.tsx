@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { projectServices, projectSlugs, unsplash, type CasesDict, type Dict, type Locale, type PagesDict } from "@/content";
 import { Reveal, SectionHead } from "../Page";
 import { Magnetic } from "../fx";
+import { Illus } from "../Illus";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -20,21 +21,22 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
   const prev = (index - 1 + n) % n;
   const next = (index + 1) % n;
 
-  const facts: [string, string | null][] = [
+  // Only facts RGS has supplied are shown; empty ones are hidden until confirmed
+  const facts: [string, string][] = ([
     [L.client, cs.client],
     [L.location, pr.place],
     [L.sector, pr.sector],
     [L.scale, cs.scale],
     [L.duration, cs.duration],
     [L.peakCrew, cs.peakCrew],
-  ];
+  ] as [string, string | null][]).filter((f): f is [string, string] => Boolean(f[1]));
 
   return (
     <>
       {/* key facts */}
       <section className="bg-black px-5 sm:px-8" aria-label={L.caseStudy}>
         <div className="mx-auto max-w-[1440px]">
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md bg-steel-700 md:grid-cols-3 xl:grid-cols-6">
+          <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-md bg-steel-700 md:grid-cols-3 ${facts.length > 3 ? "xl:grid-cols-6" : ""}`}>
             {facts.map(([k, v], i) => (
               <motion.div
                 key={k}
@@ -45,9 +47,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
                 transition={{ delay: i * 0.05, duration: 0.6, ease }}
               >
                 <dt className="text-xs uppercase tracking-wider text-galv">{k}</dt>
-                <dd className={`mt-2 text-lg leading-snug ${v ? "text-bone" : "text-steel-400"}`}>
-                  {v ?? <span>{L.toConfirm}<sup className="ms-0.5 text-amber">*</sup></span>}
-                </dd>
+                <dd className="mt-2 text-lg leading-snug text-bone">{v}</dd>
               </motion.div>
             ))}
           </dl>
@@ -64,7 +64,9 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
         </div>
       </section>
 
-      {/* approach */}
+      {/* approach: shown once RGS confirms the narrative */}
+      {cs.verified && (
+        <>
       <section className="bg-steel-900 px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cs-approach">
         <div className="mx-auto max-w-[1440px]">
           <SectionHead id="cs-approach" title={L.approach} />
@@ -79,6 +81,8 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
           </ol>
         </div>
       </section>
+        </>
+      )}
 
       {/* gallery */}
       <section className="bg-black px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cs-gallery">
@@ -100,6 +104,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
                   loading="lazy"
                   className={`absolute inset-0 h-full w-full ${src.includes("/render-") ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-8" : "object-cover"}`}
                 />
+                <Illus src={src} />
               </motion.figure>
             ))}
           </div>
@@ -107,8 +112,9 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
       </section>
 
       {/* scope + services + safety */}
-      <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-labelledby="cs-scope">
+      <section className="bg-black px-5 pb-16 sm:px-8 lg:pb-20" aria-labelledby={cs.verified ? "cs-scope" : undefined}>
         <div className="mx-auto grid max-w-[1440px] gap-14 lg:grid-cols-2">
+          {cs.verified && (
           <div>
             <h2 id="cs-scope" className="t-h3">{L.scope}</h2>
             <ul className="mt-6 divide-y divide-steel-700 border-y border-steel-700">
@@ -120,6 +126,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
               ))}
             </ul>
           </div>
+          )}
           <div className="space-y-12">
             <div>
               <h2 className="t-h3">{L.services}</h2>
@@ -133,6 +140,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
                 ))}
               </ul>
             </div>
+            {cs.verified && (
             <div className="rounded-md border border-tag-green/30 bg-tag-green/[0.06] p-7">
               <h2 className="flex items-center gap-3 text-lg font-semibold">
                 <span className="h-2.5 w-2.5 rounded-full bg-tag-green" aria-hidden />
@@ -140,6 +148,7 @@ export function CaseStudy({ t, p, c, locale, index }: { t: Dict; p: PagesDict; c
               </h2>
               <p className="mt-3 leading-relaxed text-bone/80">{cs.safety}</p>
             </div>
+            )}
             <p className="text-sm text-steel-400">{L.note}</p>
           </div>
         </div>

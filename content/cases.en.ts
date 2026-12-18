@@ -6,6 +6,8 @@
  */
 export type CaseStudy = {
   slug: string;
+  /** true once RGS has confirmed the approach, scope and safety narrative */
+  verified: boolean;
   client: string | null;
   year: string | null;
   duration: string | null;
@@ -38,12 +40,13 @@ export const casesEn = {
     next: "Next project",
     all: "All projects",
     discuss: "Discuss a job like this",
-    note: "Figures marked “To confirm” are being verified with the RGS project team. Photos are from RGS sites; some are representative of the work.",
+    note: "Images marked “Illustrative image” show the type of work, not the project itself.",
     caseStudy: "Case study",
   },
   items: [
     {
       slug: "karan-offshore-platforms",
+      verified: false,
       client: "Saudi Aramco",
       year: null,
       duration: null,
@@ -70,6 +73,7 @@ export const casesEn = {
     },
     {
       slug: "sadara-chemical-complex",
+      verified: false,
       client: "Sadara Chemical Company",
       year: null,
       duration: null,
@@ -96,6 +100,7 @@ export const casesEn = {
     },
     {
       slug: "al-bargash-facade-works",
+      verified: false,
       client: null,
       year: null,
       duration: null,
@@ -122,6 +127,7 @@ export const casesEn = {
     },
     {
       slug: "safaniyah-offshore-platform",
+      verified: false,
       client: "Saudi Aramco",
       year: null,
       duration: null,
@@ -148,6 +154,7 @@ export const casesEn = {
     },
     {
       slug: "marine-services-infrastructure",
+      verified: false,
       client: null,
       year: null,
       duration: null,
@@ -174,6 +181,7 @@ export const casesEn = {
     },
     {
       slug: "cinema-sphere-max-3d",
+      verified: false,
       client: null,
       year: null,
       duration: null,
