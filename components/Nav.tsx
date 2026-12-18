@@ -128,7 +128,7 @@ export function Nav({ t, locale }: { t: Dict; locale: Locale }) {
                     {hasMenu && mega === key && (
                       <motion.div
                         id={`mega-${key}`}
-                        className={isMega ? "absolute inset-x-0 top-full px-5 text-base sm:px-8" : "absolute start-0 top-full pt-3 text-base"}
+                        className={isMega ? "absolute inset-x-0 top-full px-5 text-base sm:px-8" : `absolute top-full pt-3 text-base ${key === "hseq" || key === "resources" ? "end-0" : "start-0"}`}
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
