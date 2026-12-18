@@ -23,10 +23,16 @@ export const pagesEn = {
     title: "Our services",
     lead: "Everything it takes to put people safely at height, and to keep plant and buildings protected once they're up there.",
     groups: [
-      { name: "Access", slugs: ["scaffolding", "mast-climbers", "hoists", "cradles", "shoring"] },
-      { name: "Industrial services", slugs: ["insulation", "waterproofing"] },
+      { name: "Core services", slugs: ["scaffolding", "waterproofing", "insulation", "mast-climbers", "hoists", "shoring", "cradles", "v-deck"] },
       { name: "Support", slugs: ["rental", "training"] },
     ],
+    closing: {
+      title: "One partner. Multiple capabilities.",
+      kicker: "From ground level to offshore environments.",
+      body: "RGS brings together scaffolding, powered access, structural support, insulation and waterproofing services to help project teams simplify coordination and manage complex site requirements through a single point of contact.",
+      primary: "Request a quotation",
+      secondary: "Speak to a technical expert",
+    },
   },
   serviceDetail: {
     includesTitle: "What's included",
@@ -37,67 +43,35 @@ export const pagesEn = {
     more: "Other services",
     items: {
       scaffolding: {
-        includes: [
-          "Site survey and scaffold design drawings",
-          "Erection by trained scaffolders",
-          "Inspection and tagging before first use",
-          "Weekly inspections and modifications",
-          "Safe dismantling and removal",
-        ],
+        includes: ["System and conventional scaffolding", "Façade and high-rise access", "Industrial and offshore scaffolding", "Temporary access towers and stairways", "Erection, inspection and dismantling"],
         sectors: ["Oil & gas", "Petrochemical", "Power & utilities", "Commercial buildings"],
       },
       "mast-climbers": {
-        includes: [
-          "Single and twin mast configurations",
-          "Installation, tie-ins and commissioning",
-          "Trained operators on request",
-          "Planned maintenance and inspections",
-        ],
+        includes: ["Single and twin-mast configurations", "High-rise façade installation", "Cladding and glazing applications", "Platform installation and commissioning", "Operator familiarisation and maintenance"],
         sectors: ["High-rise facades", "Glazing & cladding", "Refurbishment"],
       },
       hoists: {
-        includes: [
-          "Passenger and material hoists",
-          "Foundation, mast and tie design",
-          "Certified operators",
-          "Daily checks and scheduled servicing",
-        ],
+        includes: ["Passenger and material hoists", "Construction material transportation", "High-rise vertical logistics", "Installation and commissioning", "Preventive maintenance and technical support"],
         sectors: ["High-rise construction", "Industrial plants", "Infrastructure"],
       },
       cradles: {
-        includes: [
-          "Suspended cradles for facade work",
-          "V-Deck suspended platforms for under-deck access",
-          "Rigging and load testing",
-          "Rescue planning and trained crews",
-        ],
-        sectors: ["Facade maintenance", "Bridges & decks", "Offshore structures"],
+        includes: ["Suspended working platforms", "High-rise façade maintenance", "External painting and finishing", "Glazing and cladding access", "Installation, inspection and servicing"],
+        sectors: ["High-rise facades", "Building maintenance", "Glazing & cladding"],
+      },
+      "v-deck": {
+        includes: ["Offshore platform access", "Bridge and underdeck maintenance", "Marine and jetty infrastructure", "Suspended industrial work areas", "Modular installation and dismantling"],
+        sectors: ["Offshore platforms", "Bridges & jetties", "Marine infrastructure"],
       },
       shoring: {
-        includes: [
-          "Props, frames and shoring towers",
-          "Load calculations and layout drawings",
-          "Installation and striking",
-          "Inspection during pours",
-        ],
+        includes: ["Slab and beam support", "Heavy-duty shoring towers", "Adjustable steel props", "Formwork support systems", "Installation and controlled dismantling"],
         sectors: ["Concrete structures", "Bridges", "Industrial foundations"],
       },
       insulation: {
-        includes: [
-          "Hot and cold insulation",
-          "Metal cladding and jacketing",
-          "Removable insulation covers",
-          "Access and insulation under one permit",
-        ],
+        includes: ["Hot and cold insulation", "Pipeline and equipment insulation", "Storage tank and vessel insulation", "Protective metal cladding", "Insulation maintenance and replacement"],
         sectors: ["Refineries", "Petrochemical plants", "Power & desalination"],
       },
       waterproofing: {
-        includes: [
-          "Roof membranes and coatings",
-          "Basement and foundation tanking",
-          "Wet areas and water tanks",
-          "Surface preparation and testing",
-        ],
+        includes: ["Roof and terrace waterproofing", "Basement and foundation protection", "Bituminous membrane applications", "Liquid-applied waterproofing", "Waterproofing repairs and maintenance"],
         sectors: ["Commercial buildings", "Residential", "Industrial facilities"],
       },
       rental: {

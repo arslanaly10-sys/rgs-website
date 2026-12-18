@@ -183,7 +183,8 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
                               href={`/${locale}/services/${s.slug}`}
                               className="inline-flex h-12 w-fit items-center rounded-full bg-amber px-6 text-sm font-semibold text-black transition-colors hover:bg-bone"
                             >
-                              {t.services.more}
+                              {s.cta}
+                              <span aria-hidden className="ms-2 rtl:-scale-x-100">→</span>
                             </Link>
                             <button
                               onClick={() => onAsk(s.slug)}

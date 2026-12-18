@@ -68,58 +68,74 @@ export const en = {
       {
         slug: "scaffolding",
         name: "Scaffolding systems",
-        line: "Tube-and-fitting and system scaffold, designed for your site.",
+        line: "Reliable access at every height.",
         detail:
-          "We survey, design, erect, inspect, modify and dismantle. Tube-and-fitting for complex industrial shapes, system scaffold for speed on repetitive structures. Every scaffold is drawn, built to standard and tagged before anyone climbs it.",
-        image: "/images/tank-scaffold.webp",
-      },
-      {
-        slug: "mast-climbers",
-        name: "Mast climbing platforms",
-        line: "Powered platforms that rise with your facade.",
-        detail:
-          "Mast climbers carry people and materials along a building's face, so facade, glazing and finishing crews work at the right height all day. We supply, install, operate and maintain them.",
-        image: "/images/facade-mast-climber.webp",
-      },
-      {
-        slug: "hoists",
-        name: "Construction hoists",
-        line: "Moving people and materials up, safely and fast.",
-        detail:
-          "Rack-and-pinion hoists that lift crews and loads up a structure and cut the hours lost on stairs. Supplied with certified operators and regular inspections.",
-        image: "photo-1535732759880-bbd5c7265e3f",
-      },
-      {
-        slug: "cradles",
-        name: "Cradles & V-Deck platforms",
-        line: "Suspended access where you can't build from the ground.",
-        detail:
-          "Suspended cradles for facade cleaning, sealing and repair, and V-Deck suspended platforms for work beneath bridges, decks and offshore structures.",
-        image: "/images/suspended-deck-marine.webp",
-      },
-      {
-        slug: "shoring",
-        name: "Shoring systems",
-        line: "Temporary support that holds while you build.",
-        detail:
-          "Props, frames and shoring towers that carry slabs and formwork safely until the structure can stand on its own.",
-        image: "photo-1508450859948-4e04fabaa4ea",
-      },
-      {
-        slug: "insulation",
-        name: "Industrial insulation",
-        line: "Keeping heat where it belongs on pipes and vessels.",
-        detail:
-          "Hot and cold insulation and cladding for pipework, vessels and tanks, delivered by the same crews who build the access to reach them. One contractor, one permit, one schedule.",
-        image: "photo-1513828583688-c52646db42da",
+          "We provide engineered scaffolding solutions for commercial construction, industrial facilities and infrastructure projects. From initial design and material supply to erection, inspection and dismantling, our teams manage every stage of the scaffolding lifecycle.",
+        cta: "Explore scaffolding solutions",
+        image: "/images/service-scaffolding.webp",
       },
       {
         slug: "waterproofing",
         name: "Waterproofing",
-        line: "Roofs, basements and wet areas, sealed for good.",
+        line: "Protecting structures from the elements.",
         detail:
-          "Membrane and coating systems that protect roofs, basements, tanks and wet areas from Saudi summer heat and Gulf humidity.",
-        image: "/images/waterproofing.webp",
+          "Our waterproofing solutions help protect buildings and infrastructure against water penetration, moisture damage and deterioration. We select application methods and materials according to each structure's requirements and environmental exposure.",
+        cta: "Explore waterproofing solutions",
+        image: "/images/service-waterproofing.webp",
+      },
+      {
+        slug: "insulation",
+        name: "Industrial insulation",
+        line: "Improving efficiency. Protecting critical assets.",
+        detail:
+          "We deliver industrial insulation solutions designed to minimise thermal losses, maintain process temperatures and improve personnel protection across demanding operating environments.",
+        cta: "Explore industrial insulation",
+        image: "/images/service-insulation.webp",
+      },
+      {
+        slug: "mast-climbers",
+        name: "Mast climbing work platforms",
+        line: "Bring the workforce closer to the work.",
+        detail:
+          "Our mast climbing work platforms provide adjustable working access across building façades, allowing crews, tools and materials to move together between working levels. They are particularly suited to repetitive façade installation and finishing activities.",
+        cta: "Explore mast climbing platforms",
+        image: "/images/service-mast-climbers.webp",
+      },
+      {
+        slug: "hoists",
+        name: "Hoists",
+        line: "Keeping people and materials moving vertically.",
+        detail:
+          "We provide construction hoisting solutions that support efficient vertical transportation on multi-storey developments and industrial projects, helping contractors coordinate workforce movement and material deliveries.",
+        cta: "Explore hoisting solutions",
+        image: "/images/service-hoists.webp",
+      },
+      {
+        slug: "shoring",
+        name: "Shoring systems",
+        line: "Temporary support for permanent structures.",
+        detail:
+          "Our engineered shoring systems provide temporary structural support during concrete construction and critical building activities. Each configuration is planned around project geometry, loading requirements and construction sequencing.",
+        cta: "Explore shoring systems",
+        image: "/images/service-shoring.webp",
+      },
+      {
+        slug: "cradles",
+        name: "Cradles",
+        line: "Flexible access for challenging façades.",
+        detail:
+          "Our suspended cradle systems provide practical access to building exteriors where conventional scaffolding may be difficult or space-intensive. They support façade installation, maintenance and finishing operations at height.",
+        cta: "Explore suspended cradles",
+        image: "/images/service-cradles.webp",
+      },
+      {
+        slug: "v-deck",
+        name: "V-Deck suspended platforms",
+        line: "Access where ground-supported scaffolding cannot reach.",
+        detail:
+          "V-Deck suspended platforms create working areas beneath existing structures, providing access over water, operational spaces and difficult terrain. Their modular configuration makes them suitable for complex marine, offshore and infrastructure environments.",
+        cta: "Explore V-Deck solutions",
+        image: "/images/service-v-deck.webp",
       },
       {
         slug: "rental",
@@ -127,6 +143,7 @@ export const en = {
         line: "Rent, lease or buy from one of the Kingdom's largest stocks.",
         detail:
           "Short-term rental, long-term lease or outright purchase, delivered to your site. Use our crews to build it, or your own.",
+        cta: "Explore rental",
         image: "/images/tube-stock.webp",
       },
       {
@@ -135,6 +152,7 @@ export const en = {
         line: "Teaching people to work safely at height.",
         detail:
           "Scaffolder training and safety courses, from first-day inductions to advanced inspection, so your teams and ours share one safety standard.",
+        cta: "Explore training",
         image: "/images/scaffold-tower-crew.webp",
       },
     ],

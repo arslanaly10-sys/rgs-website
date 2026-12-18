@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { isRender, projectServices, projectSlugs, unsplash, type Dict, type Locale, type PagesDict } from "@/content";
+import { isRender, projectServices, projectSlugs, unsplash, WHATSAPP, type Dict, type Locale, type PagesDict } from "@/content";
 import { Reveal, SectionHead } from "../Page";
 import { ProjectCard } from "../Sections";
 import { RiseLines } from "../fx";
@@ -13,7 +13,7 @@ export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale:
   const bySlug = Object.fromEntries(t.services.items.map((s) => [s.slug, s]));
   return (
     <div className="bg-black px-5 pb-16 sm:px-8 lg:pb-20">
-      <div className="mx-auto max-w-[1440px] space-y-24">
+      <div className="mx-auto max-w-[1440px] space-y-16">
         {p.servicesIndex.groups.map((g, gi) => (
           <section key={g.name} aria-labelledby={`grp-${gi}`}>
             <h2 id={`grp-${gi}`} className="flex items-center gap-4 text-lg text-galv">
@@ -21,17 +21,27 @@ export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale:
               {g.name}
             </h2>
             <ul className="mt-6 border-t border-steel-700">
-              {g.slugs.map((slug) => {
+              {g.slugs.map((slug, si) => {
                 const s = bySlug[slug];
                 return (
                   <li key={slug} className="border-b border-steel-700">
                     <Link href={`/${locale}/services/${slug}`} className="group grid items-center gap-6 py-8 sm:grid-cols-[1fr_auto] sm:py-10">
-                      <span>
-                        <span className="t-h2 block transition-colors duration-300 group-hover:text-amber">{s.name}</span>
-                        <span className="mt-3 block max-w-xl text-lg text-galv">{s.line}</span>
+                      <span className="grid gap-x-6 sm:grid-cols-[3.5rem_1fr]">
+                        <span className="font-display text-lg font-semibold text-amber sm:pt-2" dir="ltr">
+                          {gi === 0 ? String(si + 1).padStart(2, "0") : ""}
+                        </span>
+                        <span>
+                          <span className="t-h2 block transition-colors duration-300 group-hover:text-amber">{s.name}</span>
+                          <span className="mt-3 block max-w-xl text-lg font-medium text-bone">{s.line}</span>
+                          <span className="mt-2 block max-w-2xl text-galv">{s.detail}</span>
+                          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-amber">
+                            {s.cta}
+                            <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">→</span>
+                          </span>
+                        </span>
                       </span>
-                      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-md sm:w-64 sm:[clip-path:inset(0_0_0_100%)] sm:transition-[clip-path] sm:duration-700 sm:ease-[var(--ease-out-expo)] sm:group-hover:[clip-path:inset(0_0_0_0%)] sm:group-focus-visible:[clip-path:inset(0_0_0_0%)] rtl:sm:[clip-path:inset(0_100%_0_0)]">
-                        <img src={unsplash(s.image, 600)} alt="" loading="lazy" className={`h-full w-full ${isRender(s.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-4" : "object-cover"} transition-transform duration-700 group-hover:scale-105`} />
+                      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-md sm:w-72 lg:w-[26rem]">
+                        <img src={unsplash(s.image, 960)} alt="" loading="lazy" className={`h-full w-full ${isRender(s.image) ? "bg-[radial-gradient(circle_at_50%_45%,#f1ede5,#c9c4ba)] object-contain p-4" : "object-cover"} transition-transform duration-700 group-hover:scale-105`} />
                       </span>
                     </Link>
                   </li>
@@ -42,6 +52,37 @@ export function ServicesIndex({ t, p, locale }: { t: Dict; p: PagesDict; locale:
         ))}
       </div>
     </div>
+  );
+}
+
+/* Closing block on the services index: one partner, two ways to start */
+export function ServicesClosing({ p, locale }: { p: PagesDict; locale: Locale }) {
+  const c = p.servicesIndex.closing;
+  return (
+    <section className="relative overflow-hidden border-t border-steel-700 bg-steel-900 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="svc-closing">
+      <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-amber">{c.kicker}</p>
+          <h2 id="svc-closing" className="t-h2 mt-4 max-w-[16ch]">{c.title}</h2>
+        </div>
+        <div>
+          <p className="t-lead text-galv">{c.body}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={`/${locale}/contact`} className="inline-flex h-12 items-center rounded-full bg-amber px-6 text-sm font-semibold text-black transition-colors hover:bg-bone">
+              {c.primary}
+            </Link>
+            <a
+              href={`https://wa.me/${WHATSAPP}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center rounded-full border border-steel-600 px-6 text-sm font-semibold text-bone transition-colors hover:border-amber hover:text-amber"
+            >
+              {c.secondary}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
