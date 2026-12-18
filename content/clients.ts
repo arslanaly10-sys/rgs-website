@@ -3,10 +3,10 @@
   The IPAF training body and the Penetron and Bitumat material brands are kept apart from clients,
   following the pack's own review notes, in a separate Partners strip (PARTNER_GROUPS below).
   Software vendors (Microsoft, Autodesk) are left out: every company uses them, so they add no proof.
-  `dark: true` marks logos drawn in white, which need a dark tile.
+  `dark: true` marks logos drawn in white, which need a dark tile. `tall: true` lets near-square marks use more of the tile height.
   Files in the pack's "For review" folder still need RGS to confirm the relationship and current artwork.
 */
-export type ClientLogo = { name: string; ar: string; src: string; dark?: boolean; review?: boolean };
+export type ClientLogo = { name: string; ar: string; src: string; dark?: boolean; review?: boolean; tall?: boolean };
 
 export const CLIENT_LOGOS: ClientLogo[] = [
   { name: "Saudi Aramco", ar: "أرامكو السعودية", src: "/clients/aramco.webp" },
@@ -47,5 +47,10 @@ export const PARTNER_GROUPS: PartnerGroup[] = [
     label: "Training and certification",
     ar: "التدريب والاعتماد",
     logos: [{ name: "IPAF", ar: "IPAF", src: "/clients/ipaf.webp", review: true }],
+  },
+  {
+    label: "Other partners",
+    ar: "شركاء آخرون",
+    logos: [{ name: "B4b", ar: "B4b", src: "/clients/b4b.svg", tall: true }],
   },
 ];

@@ -537,7 +537,7 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
               <ul className="mt-3 flex flex-wrap gap-3">
                 {g.logos.map((l) => (
                   <li key={l.src} className="flex h-20 w-40 items-center justify-center rounded-xl bg-white px-5 ring-1 ring-steel-700 sm:w-44">
-                    <img src={l.src} alt={ar ? l.ar : l.name} loading="lazy" className="max-h-10 max-w-full object-contain" />
+                    <img src={l.src} alt={ar ? l.ar : l.name} loading="lazy" className={`${l.tall ? "max-h-16" : "max-h-10"} max-w-full object-contain`} />
                   </li>
                 ))}
               </ul>
