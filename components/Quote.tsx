@@ -413,7 +413,7 @@ export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
           </div>
         </div>
         <div className="mt-14 flex items-end justify-between gap-8 border-t border-steel-700 pb-12 pt-14" aria-hidden>
-          <Monogram className="w-[min(560px,70vw)]" title="" />
+          <Monogram className="g-footmark w-[min(560px,70vw)]" title="" />
           <p className="hidden text-end text-sm leading-relaxed text-steel-400 md:block">Resa Gulf Scaffolding Co. Ltd.<br />{t.tamimi.title}</p>
         </div>
         <div className="flex flex-col gap-4 border-t border-steel-700 py-8 text-sm text-galv sm:flex-row sm:items-center sm:justify-between">

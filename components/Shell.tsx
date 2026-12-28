@@ -1,5 +1,6 @@
 "use client";
 
+import { PageMotion } from "./PageMotion";
 import { useEffect, type ReactNode } from "react";
 import type { Dict, Locale } from "@/content";
 import { Cursor, SmoothScroll } from "./fx";
@@ -16,6 +17,7 @@ export function Shell({ t, locale, children, assistant = false }: { t: Dict; loc
   return (
     <>
       <SmoothScroll />
+      <PageMotion />
       <Cursor />
       <Nav t={t} locale={locale} />
       <main id="main" tabIndex={-1} className="outline-none">

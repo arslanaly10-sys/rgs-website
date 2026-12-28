@@ -153,8 +153,9 @@ export function ServiceDetail({ t, p, locale, slug }: { t: Dict; p: PagesDict; l
           <h2 id="svc-process" className="t-h2">
             <RiseLines lines={[p.serviceDetail.processTitle]} inViewOnly />
           </h2>
-          <ol className="relative mt-14 grid gap-10 md:grid-cols-5 md:gap-6">
+          <ol className="g-proc relative mt-14 grid gap-10 md:grid-cols-5 md:gap-6">
             <span aria-hidden className="absolute inset-x-0 top-[22px] hidden h-1 bg-steel-700 md:block" />
+            <span aria-hidden className="g-proc-fill absolute inset-x-0 top-[22px] hidden h-1 origin-left bg-amber rtl:origin-right md:block" />
             {t.process.steps.map((st, i) => (
               <Reveal as="li" key={st.name} delay={i * 0.08} className="relative">
                 <div>
