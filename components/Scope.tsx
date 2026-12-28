@@ -7,6 +7,7 @@ import { getP1 } from "@/content/p1";
 import { Field, fieldInput } from "./Field";
 import { RfqUploads, type RfqFile } from "./RfqUploads";
 import { submitLead, track } from "@/lib/track";
+import { WHATSAPP } from "@/content/contact";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 type Locale = "en" | "ar";
@@ -58,7 +59,8 @@ const n0 = (n: number, l: Locale) => Math.round(n).toLocaleString(l === "ar" ? "
 const range = (r: [number, number], l: Locale) => `${n0(r[0], l)}–${n0(Math.max(r[1], r[0]), l)}`;
 const nonzero = (r: [number, number]): [number, number] => [Math.max(1, r[0]), Math.max(1, r[1])];
 
-export function InstantScope({ locale, ai }: { locale: Locale; ai: boolean }) {
+/** `trackHref` lets the standalone calculator keep tracking inside itself. */
+export function InstantScope({ locale, ai, trackHref }: { locale: Locale; ai: boolean; trackHref?: (ref: string) => string }) {
   const x = getScope(locale);
   const r1 = getP1(locale).rfq;
   const [input, setInput] = useState<ScopeInput>({ structure: "facade", ...DEFAULTS.facade, weeks: 10, site: "build", sides: 1 });
@@ -305,6 +307,20 @@ export function InstantScope({ locale, ai }: { locale: Locale; ai: boolean }) {
             ))}
           </ul>
           <p className="mt-4 text-xs text-galv">{x.result.indicative}</p>
+          <div className="mt-5 flex flex-wrap gap-3 border-t border-steel-700 pt-5">
+            <a
+              href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent((locale === "ar" ? "مرحبًا، أرغب في التحدث مع مهندس RGS حول هذا النطاق:\n\n" : "Hello, I'd like to talk to an RGS engineer about this scope:\n\n") + summary().slice(0, 1500))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("scope_engineer_whatsapp", { locale, structure: input.structure })}
+              className="inline-flex min-h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black"
+            >
+              {locale === "ar" ? "تحدث مع مهندس عبر واتساب" : "Talk to an engineer on WhatsApp"}
+            </a>
+            <a href="#scope-send" className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-5 text-sm font-semibold text-bone hover:border-amber">
+              {locale === "ar" ? "أرسل مع المخططات" : "Send with drawings"}
+            </a>
+          </div>
         </section>
       </div>
 
@@ -322,7 +338,7 @@ export function InstantScope({ locale, ai }: { locale: Locale; ai: boolean }) {
               {x.send.doneRef}: <b dir="ltr">{ref}</b>
             </p>
             {trackable ? (
-              <Link href={`/${locale}/track?ref=${encodeURIComponent(ref)}`} className="mt-3 inline-block font-semibold text-amber underline underline-offset-4">
+              <Link href={trackHref ? trackHref(ref) : `/${locale}/track?ref=${encodeURIComponent(ref)}`} className="mt-3 inline-block font-semibold text-amber underline underline-offset-4">
                 {x.send.doneTrack}
               </Link>
             ) : (

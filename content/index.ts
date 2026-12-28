@@ -23,8 +23,7 @@ export const unsplash = (id: string, w = 1200) => {
 };
 export const isRender = (src: string) => src.includes("/render-");
 
-export const WHATSAPP = "966507249944";
-export const PHONE = "920016980";
+export { WHATSAPP, PHONE } from "./contact";
 
 export type { Dict };
 
