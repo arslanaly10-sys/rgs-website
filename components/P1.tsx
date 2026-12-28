@@ -37,7 +37,7 @@ export function WhyChoose({ t, locale }: { t: Dict; locale: Locale }) {
           {items.length % 4 !== 0 && (
             <li className="flex bg-amber" style={{ gridColumn: `span ${4 - (items.length % 4)} / span ${4 - (items.length % 4)}` }}>
               <Link href={`/${locale}/contact`} className="group flex w-full flex-col justify-between gap-8 p-7 text-black sm:p-8">
-                <span className="text-sm font-semibold text-black/70">{t.quote.title}</span>
+                <span className="text-sm font-semibold text-black">{t.quote.title}</span>
                 <span className="flex items-center justify-between gap-3 text-xl font-semibold">
                   {t.nav.quote}
                   <Arrow />

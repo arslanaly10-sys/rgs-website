@@ -36,10 +36,7 @@ export function AiScaffold({ locale }: { locale: Locale }) {
       const build = () => {
         const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
         tl.addLabel("s0")
-          .from(q(".g-sheet"), { autoAlpha: 0, scale: 0.94, transformOrigin: "50% 50%", duration: 0.6 })
-          .from(q(".g-bld"), { drawSVG: 0, duration: 0.9 }, "<0.1")
-          .from(q(".g-dim"), { drawSVG: "50% 50%", duration: 0.5, stagger: 0.1 }, "<0.4")
-          .from(q(".g-dimt"), { autoAlpha: 0, y: 6, stagger: 0.1, duration: 0.3 }, "<0.2")
+          .to({}, { duration: 0.4 })
           .addLabel("s1")
           .fromTo(q(".g-scan"), { y: TOP - 20, autoAlpha: 0 }, { y: BASE, autoAlpha: 1, duration: 1.1, ease: "none" })
           .from(q(".g-scanl"), { autoAlpha: 0, duration: 0.2 }, "<")
@@ -59,6 +56,15 @@ export function AiScaffold({ locale }: { locale: Locale }) {
         return tl;
       };
 
+      // The drawing itself appears as the section arrives, so the panel is never empty.
+      const intro = () =>
+        gsap
+          .timeline({ scrollTrigger: { trigger: q(".g-scene")[0], start: "top 85%", once: true } })
+          .from(q(".g-sheet"), { autoAlpha: 0, scale: 0.96, transformOrigin: "50% 50%", duration: 0.6, stagger: 0.01 })
+          .from(q(".g-bld"), { drawSVG: 0, duration: 0.9 }, "<0.1")
+          .from(q(".g-dim"), { drawSVG: "50% 50%", duration: 0.5, stagger: 0.1 }, "<0.4")
+          .from(q(".g-dimt"), { autoAlpha: 0, y: 6, stagger: 0.1, duration: 0.3 }, "<0.2");
+
       const stepAt = (tl: gsap.core.Timeline) => {
         const t = tl.time();
         const s = ["s3", "s2", "s1", "s0"].find((l) => t >= tl.labels[l] - 0.05);
@@ -74,13 +80,15 @@ export function AiScaffold({ locale }: { locale: Locale }) {
 
       // Large screens: pin the section and scrub the story with scroll.
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        intro();
         const tl = build();
         tl.eventCallback("onUpdate", () => stepAt(tl));
-        ScrollTrigger.create({ trigger: q(".g-pin")[0], start: "top top+=72", end: "+=2200", pin: true, scrub: 0.6, animation: tl, anticipatePin: 1 });
+        ScrollTrigger.create({ trigger: q(".g-pin")[0], start: "top top+=72", end: "+=1800", pin: true, scrub: 0.6, animation: tl, anticipatePin: 1 });
       });
 
       // Phones and tablets: play once when the scene comes into view.
       mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        intro();
         const tl = build().pause();
         tl.eventCallback("onUpdate", () => stepAt(tl));
         ScrollTrigger.create({ trigger: q(".g-scene")[0], start: "top 70%", once: true, onEnter: () => tl.timeScale(1.4).play() });
@@ -111,8 +119,8 @@ export function AiScaffold({ locale }: { locale: Locale }) {
                   aria-current={i === step ? "step" : undefined}
                   className={`rounded-lg border-s-4 px-4 py-3 transition-colors duration-300 ${i === step ? "border-amber bg-steel-800" : i < step ? "border-amber/40" : "border-steel-700"}`}
                 >
-                  <span className={`block font-semibold ${i <= step ? "text-bone" : "text-bone/55"}`}>{s.name}</span>
-                  <span className={`mt-1 block text-sm transition-[opacity] duration-300 ${i === step ? "text-bone/80" : "text-bone/45"}`}>{s.body}</span>
+                  <span className={`block font-semibold ${i <= step ? "text-bone" : "text-bone/70"}`}>{s.name}</span>
+                  <span className={`mt-1 block text-sm transition-[opacity] duration-300 ${i === step ? "text-bone/85" : "text-bone/60"}`}>{s.body}</span>
                 </li>
               ))}
             </ol>

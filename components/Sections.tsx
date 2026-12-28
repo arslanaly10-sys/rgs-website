@@ -1,5 +1,6 @@
 "use client";
 
+import { LOGO_SIZE } from "@/content/logo-sizes";
 import {
   AnimatePresence,
   motion,
@@ -404,7 +405,6 @@ export function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: 
         whileHover={reduce ? undefined : { rotate: i === 1 ? -4 : 4 }}
         onClick={() => setFlipped((f) => !f)}
         aria-pressed={flipped}
-        aria-label={tag.title}
         style={{ transformOrigin: "50% 0%" }}
       >
         <motion.span
@@ -414,7 +414,7 @@ export function SafetyTag({ tag, i }: { tag: Dict["safety"]["tags"][number]; i: 
         >
           <span className={`absolute inset-0 flex flex-col items-center rounded-2xl ${tagColor[tag.tone]} p-3 text-black sm:p-6 [backface-visibility:hidden]`}>
             <span className="h-4 w-4 rounded-full bg-black" />
-            <span className="mt-auto font-display text-2xl font-extrabold uppercase leading-[0.9] sm:text-4xl">{tag.title}</span>
+            <span className="mt-auto max-w-full break-words text-center font-display text-[clamp(1.05rem,5.2vw,1.5rem)] font-extrabold uppercase leading-[0.95] sm:text-4xl">{tag.title}</span>
             <span className="mt-6 h-1 w-full rounded bg-black/25" />
             <span className="mt-2 h-1 w-2/3 self-start rounded bg-black/25" />
           </span>
@@ -516,7 +516,7 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
                 key={`${k}-${l.src}`}
                 className={`flex h-24 w-52 shrink-0 items-center justify-center rounded-xl px-6 ring-1 sm:h-28 sm:w-60 ${l.dark ? "bg-[#111827] ring-[#111827]" : "bg-white ring-steel-700"}`}
               >
-                <img src={l.src} alt="" loading="lazy" className={`${l.label ? "max-h-12 sm:max-h-14" : "max-h-14 sm:max-h-16"} max-w-full object-contain`} />
+                <img src={l.src} alt="" loading="lazy" width={LOGO_SIZE[l.src]?.[0]} height={LOGO_SIZE[l.src]?.[1]} className={`h-auto w-auto ${l.label ? "max-h-12 sm:max-h-14" : "max-h-14 sm:max-h-16"} max-w-full object-contain`} />
                 {l.label && <span className="ms-3 text-sm font-semibold leading-tight text-[#101820]">{ar ? l.ar : l.name}</span>}
               </li>
             ))}
@@ -539,7 +539,7 @@ export function Clients({ t, locale }: { t: Dict; locale?: Locale }) {
               <ul className="mt-3 flex flex-wrap gap-3">
                 {g.logos.map((l) => (
                   <li key={l.src} className="flex h-20 w-40 items-center justify-center rounded-xl bg-white px-5 ring-1 ring-steel-700 sm:w-44">
-                    <img src={l.src} alt={ar ? l.ar : l.name} loading="lazy" className={`${l.tall ? "max-h-16" : "max-h-10"} max-w-full object-contain`} />
+                    <img src={l.src} alt={ar ? l.ar : l.name} loading="lazy" width={LOGO_SIZE[l.src]?.[0]} height={LOGO_SIZE[l.src]?.[1]} className={`h-auto w-auto ${l.tall ? "max-h-16" : "max-h-10"} max-w-full object-contain`} />
                   </li>
                 ))}
               </ul>

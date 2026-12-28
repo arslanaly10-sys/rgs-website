@@ -152,7 +152,7 @@ export function CtaBand({ p, locale }: { p: PagesDict; locale: Locale }) {
           {c.title}
         </h2>
         <p className="t-lead mt-5 max-w-xl text-black/80">{c.body}</p>
-        <p className="mt-9 text-sm font-semibold text-black/70">{c.paths}</p>
+        <p className="mt-9 text-sm font-semibold text-black">{c.paths}</p>
         <ul className="mt-3 grid gap-3 sm:grid-cols-3">
           {paths.map((x) => (
             <li key={x.href}>
