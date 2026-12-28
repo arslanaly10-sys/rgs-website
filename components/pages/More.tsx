@@ -477,7 +477,7 @@ export function CareersPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
       <section className="bg-black px-5 py-12 sm:py-14 sm:px-8 lg:py-[4.5rem]">
         <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-start">
           <figure className="border-s-4 border-amber ps-6">
-            <blockquote lang="en" className="font-display text-4xl font-bold leading-tight sm:text-5xl">“{t.careers.quote}”</blockquote>
+            <blockquote lang="en" dir="ltr" className="text-left rtl:text-right font-display text-4xl font-bold leading-tight sm:text-5xl">“{t.careers.quote}”</blockquote>
             <figcaption className="mt-5 text-sm text-galv">
               <span className="text-bone">{t.careers.who}</span>, {t.careers.role}
             </figcaption>
@@ -589,7 +589,7 @@ export function ContactPage({ t, p, locale }: { t: Dict; p: PagesDict; locale: L
                 className="group flex h-full flex-col justify-between gap-10 rounded-md border border-steel-700 p-8 transition-colors hover:border-amber"
               >
                 <span className="text-galv">{x.name}</span>
-                <span className="font-display text-4xl font-bold transition-colors group-hover:text-amber" dir="ltr">
+                <span className="whitespace-nowrap text-left rtl:text-right font-display text-[clamp(1.4rem,6.4vw,2.25rem)] font-bold transition-colors group-hover:text-amber" dir="ltr">
                   {x.value}
                 </span>
               </a>

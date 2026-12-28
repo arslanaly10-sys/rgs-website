@@ -679,7 +679,7 @@ export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
             </div>
           </div>
           <figure className="self-end border-s-4 border-amber ps-6">
-            <blockquote lang="en" className="font-display text-3xl font-bold leading-tight sm:text-4xl">
+            <blockquote lang="en" dir="ltr" className="text-left rtl:text-right font-display text-3xl font-bold leading-tight sm:text-4xl">
               “{t.careers.quote}”
             </blockquote>
             <figcaption className="mt-5 text-sm text-bone/85">
