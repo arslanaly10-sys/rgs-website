@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { makeRef, saveFile, saveRecord } from "@/lib/store";
 import { track } from "@vercel/analytics/server";
 import { z } from "zod";
 import { clientIp, limited } from "@/lib/rate-limit";
@@ -69,11 +70,24 @@ export async function POST(req: Request) {
 
   const a = parsed.data;
   const d = new Date();
-  const ref = `RGS-HR-${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const ref = makeRef("RGS-HR");
   const safeName = a.name.replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/\s+/g, "-").slice(0, 60) || "applicant";
   const filename = `CV-${safeName}.${k}`;
 
-  let delivered = false;
+  // Keep the CV and the application on file, so nothing is lost without email.
+  const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  const cvPath = await saveFile(`cv/${ym}/${ref}.${k}`, bytes, { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }[k]);
+  const stored = cvPath
+    ? await saveRecord({
+        ref,
+        kind: "application",
+        phone4: a.phone.replace(/\D/g, "").slice(-4),
+        summary: `Job application: ${a.role || "Any role"} from ${a.name}`,
+        data: { ...a, cv: cvPath },
+      })
+    : false;
+
+  let delivered = stored;
   const key = process.env.RESEND_API_KEY;
   if (key) {
     const rows: [string, string][] = (
@@ -102,7 +116,7 @@ export async function POST(req: Request) {
     if (error) console.error("application email failed", ref, error.name);
     else delivered = true;
   } else {
-    console.warn("application not delivered: no RESEND_API_KEY", ref);
+    if (!stored) console.warn("application not delivered: no store or RESEND_API_KEY", ref);
   }
 
   await track("application_submitted", { locale: a.locale, delivered }).catch(() => {});

@@ -29,6 +29,6 @@ export async function POST(req: Request) {
   }
 
   const d = await deliverLead(parsed.data);
-  await track("lead_submitted", { source: parsed.data.source, locale: parsed.data.locale, delivered: d.emailed || d.webhooked }).catch(() => {});
-  return NextResponse.json({ ok: true, ref: d.ref, delivered: d.emailed || d.webhooked });
+  await track("lead_submitted", { source: parsed.data.source, locale: parsed.data.locale, delivered: d.emailed || d.webhooked || d.stored }).catch(() => {});
+  return NextResponse.json({ ok: true, ref: d.ref, delivered: d.emailed || d.webhooked || d.stored, trackable: d.stored });
 }

@@ -2,10 +2,11 @@ import "server-only";
 import { z } from "zod";
 import { Resend } from "resend";
 import { RFQ_PATH, fileLink } from "./rfq-files";
+import { makeRef, saveRecord } from "./store";
 
 /** Everything a lead can carry, from the quote form, the rental list or the AI assistant. */
 export const LeadSchema = z.object({
-  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal", "survey", "tender", "consult", "availability", "shutdown"]),
+  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal", "survey", "tender", "consult", "availability", "shutdown", "scope"]),
   locale: z.enum(["en", "ar"]),
   name: z.string().trim().min(2).max(120),
   phone: z
@@ -44,7 +45,7 @@ export const LeadSchema = z.object({
 });
 export type Lead = z.infer<typeof LeadSchema>;
 
-export type Delivery = { ref: string; emailed: boolean; webhooked: boolean };
+export type Delivery = { ref: string; emailed: boolean; webhooked: boolean; stored: boolean };
 
 const SOURCE_LABEL: Record<Lead["source"], string> = {
   quote: "Quote request",
@@ -57,14 +58,8 @@ const SOURCE_LABEL: Record<Lead["source"], string> = {
   rental: "Rental request",
   assistant: "AI assistant",
   prequal: "Prequalification pack request",
+  scope: "Instant Scope request",
 };
-
-function makeRef() {
-  const d = new Date();
-  const ymd = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
-  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `RGS-${ymd}-${rnd}`;
-}
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -140,6 +135,15 @@ export async function deliverLead(lead: Lead): Promise<Delivery> {
   let emailed = false;
   let webhooked = false;
 
+  // Save first, so the enquiry survives even if email and webhook both fail.
+  const stored = await saveRecord({
+    ref,
+    kind: "lead",
+    phone4: lead.phone.replace(/\D/g, "").slice(-4),
+    summary: `${SOURCE_LABEL[lead.source]} from ${lead.name}${lead.company ? `, ${lead.company}` : ""}`,
+    data: lead as unknown as Record<string, unknown>,
+  });
+
   const key = process.env.RESEND_API_KEY;
   if (key) {
     const resend = new Resend(key);
@@ -174,6 +178,6 @@ export async function deliverLead(lead: Lead): Promise<Delivery> {
     }
   }
 
-  if (!emailed && !webhooked) console.warn("lead not delivered: no RESEND_API_KEY or LEAD_WEBHOOK_URL configured", ref);
-  return { ref, emailed, webhooked };
+  if (!emailed && !webhooked && !stored) console.warn("lead not delivered: no store, RESEND_API_KEY or LEAD_WEBHOOK_URL configured", ref);
+  return { ref, emailed, webhooked, stored };
 }

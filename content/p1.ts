@@ -25,6 +25,7 @@ const en = {
         { path: "/vision-2030", name: "Vision 2030", line: "Training Saudi talent, building the Kingdom." },
         { path: "/careers", name: "Careers", line: "Join our crews and engineers." },
         { path: "/contact", name: "Contact", line: "Office, phone and WhatsApp." },
+        { path: "/track", name: "Track a request", line: "Check the status of your enquiry." },
       ],
       industries: [
         { path: "/industries", name: "All industries", line: "Where our access solutions work." },
@@ -33,6 +34,7 @@ const en = {
       equipment: [
         { path: "/equipment", name: "Operational strength", line: "What we can mobilise for your project." },
         { path: "/rental", name: "Rental catalogue", line: "Hire scaffolding and access equipment." },
+        { path: "/instant-scope", name: "Instant Scope", line: "An indicative scaffold scope in seconds." },
       ],
       hseq: [
         { path: "/safety", name: "Safety", line: "How every scaffold is checked and tagged." },
@@ -233,6 +235,7 @@ const ar: P1 = {
         { path: "/vision-2030", name: "رؤية 2030", line: "ندرّب الكفاءات السعودية ونبني المملكة." },
         { path: "/careers", name: "الوظائف", line: "انضم إلى فرقنا ومهندسينا." },
         { path: "/contact", name: "تواصل معنا", line: "المكتب والهاتف وواتساب." },
+        { path: "/track", name: "تابع طلبك", line: "اطّلع على حالة استفسارك." },
       ],
       industries: [
         { path: "/industries", name: "كل القطاعات", line: "حيث تعمل حلول الوصول لدينا." },
@@ -241,6 +244,7 @@ const ar: P1 = {
       equipment: [
         { path: "/equipment", name: "قدراتنا التشغيلية", line: "ما يمكننا توفيره لمشروعك." },
         { path: "/rental", name: "كتالوج التأجير", line: "استأجر السقالات ومعدات الوصول." },
+        { path: "/instant-scope", name: "النطاق الفوري", line: "نطاق سقالات تقديري خلال ثوانٍ." },
       ],
       hseq: [
         { path: "/safety", name: "السلامة", line: "كيف نفحص كل سقالة ونعلّمها." },

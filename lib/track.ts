@@ -43,7 +43,7 @@ function utm(): Record<string, string> | undefined {
   }
 }
 
-export type LeadResult = { ok: boolean; ref?: string; delivered?: boolean };
+export type LeadResult = { ok: boolean; ref?: string; delivered?: boolean; trackable?: boolean };
 
 export async function submitLead(payload: Record<string, unknown>): Promise<LeadResult> {
   try {
@@ -53,7 +53,7 @@ export async function submitLead(payload: Record<string, unknown>): Promise<Lead
       body: JSON.stringify({ ...payload, page: location.pathname, utm: utm() }),
     });
     const data = (await res.json().catch(() => ({}))) as LeadResult;
-    return { ok: res.ok && !!data.ok, ref: data.ref, delivered: data.delivered };
+    return { ok: res.ok && !!data.ok, ref: data.ref, delivered: data.delivered, trackable: data.trackable };
   } catch {
     return { ok: false };
   }

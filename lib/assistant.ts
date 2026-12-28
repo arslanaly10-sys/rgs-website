@@ -56,7 +56,7 @@ Rental categories: ${rental.categories.join(", ")}.
 
 Industries (id: name): ${p1.industries.items.map((x) => `${x.id}: ${x.name}`).join("; ")}.
 
-Useful pages: /engineering (engineering and technical services), /equipment (operational strength), /certifications (certificates, registrations, awards), /industries, /shutdowns, /vision-2030, /projects, /safety, /rental, /careers.`;
+Useful pages: /instant-scope (Instant Scope: an indicative scaffold scope from a few sizes, then an engineer checks it), /track (check the status of a request with its reference), /engineering (engineering and technical services), /equipment (operational strength), /certifications (certificates, registrations, awards), /industries, /shutdowns, /vision-2030, /projects, /safety, /rental, /careers.`;
 }
 
 export const tools: Tool[] = [

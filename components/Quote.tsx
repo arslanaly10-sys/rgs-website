@@ -12,6 +12,7 @@ const RfqUploads = dynamic(() => import("./RfqUploads").then((m) => m.RfqUploads
 import { submitLead, track } from "@/lib/track";
 import Link from "next/link";
 import { openConsent } from "./Consent";
+import { getScope } from "@/content/scope";
 import { getLegal } from "@/content/legal";
 import { getP1 } from "@/content/p1";
 import { PHONE, WHATSAPP, type Dict, type Locale } from "@/content";
@@ -80,6 +81,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
   const [form, setForm] = useState({ name: "", company: "", phone: "", email: "", details: "" });
   const [status, setStatus] = useState<"idle" | "error" | "waiting" | "sending" | "sent" | "failed">("idle");
   const [ref, setRef] = useState("");
+  const [trackable, setTrackable] = useState(false);
   const [trap, setTrap] = useState("");
   const startedAt = useRef<number | null>(null);
   const r = getP1(locale).rfq;
@@ -154,6 +156,7 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
     });
     if (res.ok && res.delivered) {
       setRef(res.ref ?? "");
+      setTrackable(!!res.trackable);
       setStatus("sent");
       track(detailed ? "rfq_submitted" : "quote_submitted", { locale, services: names.length, region: region ?? "", files: files.length });
     } else {
@@ -285,7 +288,12 @@ export function Quote({ t, locale, selected, setSelected, headingLevel = 2 }: {
             {status === "sent" ? (
               <div role="status" className="w-full rounded-md border border-tag-green/40 bg-tag-green/10 p-6">
                 <p className="text-lg text-bone">{t.quote.sent.replace("{name}", form.name.trim().split(" ")[0]).replace("{ref}", ref)}</p>
-                <button type="button" onClick={reset} className="mt-4 text-sm text-galv underline underline-offset-4 hover:text-amber">
+                {trackable && (
+                  <a href={`/${locale}/track?ref=${encodeURIComponent(ref)}`} className="mt-3 inline-block text-sm font-semibold text-amber underline underline-offset-4">
+                    {getScope(locale).send.doneTrack}
+                  </a>
+                )}
+                <button type="button" onClick={reset} className="mt-4 block text-sm text-galv underline underline-offset-4 hover:text-amber">
                   {t.quote.another}
                 </button>
               </div>
