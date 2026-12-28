@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ASSUME, DEFAULT_INPUT, FIELDS, LIMITS, PRESET, build, decode, encode, quantities, type Duty, type ScaffoldInput, type Site, type Structure, type System } from "@/lib/calc/scaffold";
+import { ASSUME, DEFAULT_INPUT, FIELDS, LIMITS, PRESET, build, quantities, type Duty, type ScaffoldInput, type Site, type Structure, type System } from "@/lib/calc/scaffold";
 import { getCalc, type CalcDict, type Service } from "@/content/calc";
 import { getP1 } from "@/content/p1";
 import { WHATSAPP } from "@/content/contact";
@@ -11,12 +11,18 @@ import { submitLead, track } from "@/lib/track";
 import { Field, fieldInput } from "@/components/Field";
 import { RfqUploads, type RfqFile } from "@/components/RfqUploads";
 import { IsoView } from "./IsoView";
+import { InsPanel } from "./InsPanel";
+import { RoofPanel } from "./RoofPanel";
+import { decodeItems, encodeItems, type Item } from "@/lib/calc/items";
+import { INS_DEFAULT, insulate, npsLabel, type InsInput } from "@/lib/calc/insulation";
+import { ROOF_DEFAULT, roof, type RoofInput } from "@/lib/calc/roof";
+import { getCalc2, type Calc2Dict } from "@/content/calc2";
 
 type Locale = "en" | "ar";
 const Scaffold3D = dynamic(() => import("./Scaffold3D"), { ssr: false, loading: () => <div className="grid h-[320px] place-items-center text-sm text-galv">…</div> });
 
 const SERVICES: Service[] = ["scaffold", "insulate", "waterproof", "heat", "fire"];
-const READY: Service[] = ["scaffold"];
+const READY: Service[] = ["scaffold", "insulate", "heat"];
 const STRUCTURES: Structure[] = ["facade", "tank", "rack", "birdcage", "tower", "cantilever", "stair", "loading"];
 const SYSTEMS: System[] = ["ringlock", "cuplock", "tube"];
 const DUTIES: Duty[] = ["light", "medium", "heavy"];
@@ -74,6 +80,55 @@ function describe(i: ScaffoldInput, t: CalcDict, l: Locale) {
   return parts.filter(Boolean).join("\n");
 }
 
+function describeIns(v: InsInput, T: Calc2Dict, l: Locale) {
+  const r = insulate(v);
+  const i = r.input;
+  const I = T.ins;
+  const size =
+    i.kind === "pipe"
+      ? `${I.nps}: ${npsLabel(i.nps)}, ${I.length.pipe}: ${i.length}, ${I.elbows}: ${i.elbows}, ${I.valves}: ${i.valves}, ${I.flanges}: ${i.flanges}`
+      : i.kind === "tank"
+        ? `${I.diameter}: ${i.diameter}, ${I.height}: ${i.height}${i.roof ? `, ${I.roof}` : ""}`
+        : i.kind === "duct"
+          ? `${I.ductW}: ${i.ductW}, ${I.ductH}: ${i.ductH}, ${I.length.duct}: ${i.length}`
+          : `${I.area}: ${i.area}`;
+  return [
+    `${I.kinds[i.kind].name} · ${num(i.temp, l)} °C · ${I.materials[i.material].name} ${num(r.thickness, l)} mm · ${I.claddings[i.cladding]}`,
+    size,
+    `${I.elevation}: ${i.elevation}`,
+    `→ ${num(r.surface, l)} ${I.r.surface}, ${num(r.volume, l, 1)} ${I.r.volume}, ${num(r.cladding, l)} ${I.r.cladding}, ${range(r.crewDays, l)} ${I.r.crew}`,
+  ].join("\n");
+}
+
+function describeRoof(v: RoofInput, T: Calc2Dict, l: Locale) {
+  const r = roof(v);
+  const i = r.input;
+  const R = T.roof;
+  return [
+    `${R.systems[i.system].name}${i.system === "boards" ? ` (${R.boards[i.board]})` : ""}${i.system === "coating" ? ` · ${R.coats}: ${i.coats}` : ` · ${num(i.thickness, l)} ${l === "ar" ? "مم" : "mm"}`}`,
+    `${R.length}: ${i.length}, ${R.width}: ${i.width}${i.parapet ? `, ${R.upturn}: ${i.upturn}` : ""}, ${R.height}: ${i.height}`,
+    `→ ${num(r.area, l)} ${R.r.area}${r.uValue ? `, U ≈ ${num(r.uValue, l, 2)} W/m²K` : ""}, ${range(r.crewDays, l)} ${R.r.crew}`,
+  ].join("\n");
+}
+
+function describeItem(it: Item, t: CalcDict, T: Calc2Dict, l: Locale) {
+  const head = `[${t.start.services[it.s].name}]`;
+  return `${head}\n${it.s === "scaffold" ? describe(it.v, t, l) : it.s === "insulate" ? describeIns(it.v, T, l) : describeRoof(it.v, T, l)}`;
+}
+
+function itemLine(it: Item, t: CalcDict, T: Calc2Dict, l: Locale): [string, string] {
+  if (it.s === "scaffold") {
+    const q = quantities(it.v);
+    return [t.structure.items[it.v.structure].name, `${t.system.items[it.v.system].name} · ${num(q.face, l)} ${it.v.structure === "birdcage" || it.v.structure === "loading" ? t.result.deck : t.result.face} · ${range(q.tonnes, l, 1)} t`];
+  }
+  if (it.s === "insulate") {
+    const r = insulate(it.v);
+    return [`${T.ins.kinds[r.input.kind].name}`, `${T.ins.materials[r.input.material].name} ${num(r.thickness, l)} mm · ${num(r.surface, l)} ${T.ins.r.surface}`];
+  }
+  const r = roof(it.v);
+  return [T.roof.systems[r.input.system].name, `${num(r.area, l)} ${T.roof.r.area}`];
+}
+
 /* --------------------------------------------------------------- the tool */
 
 export function SiteCalculator({ locale, trackHref, printBase }: { locale: Locale; trackHref?: (ref: string) => string; printBase: string }) {
@@ -82,7 +137,12 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const [service, setService] = useState<Service | null>(null);
   const [step, setStep] = useState(0);
   const [input, setInput] = useState<ScaffoldInput>(DEFAULT_INPUT);
-  const [list, setList] = useState<ScaffoldInput[]>([]);
+  const T2 = getCalc2(locale);
+  const [ins, setIns] = useState<InsInput>(INS_DEFAULT);
+  const [rf, setRf] = useState<RoofInput>(ROOF_DEFAULT);
+  const [stepI, setStepI] = useState(0);
+  const [stepR, setStepR] = useState(0);
+  const [list, setList] = useState<Item[]>([]);
   const [view, setView] = useState<"iso" | "3d">("iso");
   const [mode, setMode] = useState<null | "send" | "visit">(null);
   const [copied, setCopied] = useState(false);
@@ -93,22 +153,20 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   // shared link (?s=…) and the saved request list
   useEffect(() => {
     const s = new URLSearchParams(location.search).get("s");
-    const shared = s ? decode(s) : null;
-    let saved: ScaffoldInput[] = [];
+    const shared = s ? decodeItems(s) : null;
+    let saved: Item[] = [];
     try {
-      saved = decode(localStorage.getItem(LIST_KEY) ?? "") ?? [];
+      saved = decodeItems(localStorage.getItem(LIST_KEY) ?? "") ?? [];
     } catch {}
     if (shared?.length) {
-      setService("scaffold");
-      setInput(shared[0]);
-      if (shared.length > 1) setList(shared);
-      else setList(saved);
-      setStep(3);
+      load(shared[0]);
+      setList(shared.length > 1 ? shared : saved);
     } else setList(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     try {
-      if (list.length) localStorage.setItem(LIST_KEY, encode(list));
+      if (list.length) localStorage.setItem(LIST_KEY, encodeItems(list));
       else localStorage.removeItem(LIST_KEY);
     } catch {}
   }, [list]);
@@ -117,7 +175,14 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const q = useMemo(() => quantities(input, model), [input, model]);
   const set = <K extends keyof ScaffoldInput>(k: K, v: ScaffoldInput[K]) => setInput((p) => ({ ...p, [k]: v }));
   const pick = (s: Structure) => setInput((p) => ({ ...p, ...PRESET[s], structure: s }));
-  const items = list.length ? list : [input];
+  const current: Item | null = service === "scaffold" ? { s: "scaffold", v: input } : service === "insulate" ? { s: "insulate", v: ins } : service === "heat" ? { s: "heat", v: rf } : null;
+  const items: Item[] = list.length ? list : current ? [current] : [];
+  function load(it: Item) {
+    setService(it.s);
+    if (it.s === "scaffold") (setInput(it.v), setStep(3));
+    else if (it.s === "insulate") (setIns(it.v), setStepI(3));
+    else (setRf(it.v), setStepR(2));
+  }
 
   const open = (s: Service) => {
     setService(s);
@@ -125,7 +190,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
     requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  const shareUrl = (all: ScaffoldInput[]) => `${location.origin}${location.pathname}?s=${encode(all)}`;
+  const shareUrl = (all: Item[]) => `${location.origin}${location.pathname}?s=${encodeItems(all)}`;
   const share = async () => {
     const url = shareUrl(items);
     track("calc_share", { locale, items: items.length });
@@ -137,12 +202,29 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
     } catch {}
   };
   const add = () => {
-    setList((l) => [...l, input].slice(0, 20));
+    if (!current) return;
+    setList((l) => [...l, current].slice(0, 20));
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 2000);
-    track("calc_add", { locale, structure: input.structure });
+    track("calc_add", { locale, service: current.s });
   };
-  const summary = () => items.map((i, n) => `${items.length > 1 ? `${n + 1}. ` : ""}${describe(i, t, locale)}`).join("\n\n");
+  /** From insulation or roof work at height: keep that item, then size the access scaffold. */
+  const toScaffold = () => {
+    if (current && !list.some((x) => JSON.stringify(x) === JSON.stringify(current))) setList((l) => [...l, current].slice(0, 20));
+    let next: ScaffoldInput = DEFAULT_INPUT;
+    if (current?.s === "insulate") {
+      const v = insulate(current.v).input;
+      if (v.kind === "tank") next = { ...DEFAULT_INPUT, ...PRESET.tank, structure: "tank", length: v.diameter, height: v.height + 1 };
+      else if (v.kind === "pipe") next = { ...DEFAULT_INPUT, ...PRESET.rack, structure: "rack", length: Math.min(200, v.length), height: v.elevation + 2 };
+      else next = { ...DEFAULT_INPUT, ...PRESET.tower, structure: "tower", height: v.elevation + 2 };
+    } else if (current?.s === "heat") next = { ...DEFAULT_INPUT, ...PRESET.stair, structure: "stair", height: roof(current.v).input.height };
+    setInput({ ...next, site: current?.v.site ?? next.site });
+    setStep(2);
+    setService("scaffold");
+    track("calc_scaffold_suggest", { locale, from: current?.s ?? "" });
+    requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const summary = () => items.map((i, n) => `${items.length > 1 ? `${n + 1}. ` : ""}${describeItem(i, t, T2, locale)}`).join("\n\n");
   const wa = () => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent((locale === "ar" ? "مرحبًا، أرغب في التحدث مع مهندس RGS حول هذا النطاق:\n\n" : "Hello, I'd like to talk to an RGS engineer about this scope:\n\n") + summary().slice(0, 1500))}`;
   const go = (m: "send" | "visit") => {
     setMode(m);
@@ -246,6 +328,31 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
     </div>,
   ];
 
+  const actions = (
+              <div className="mt-5 flex flex-wrap gap-2 border-t border-steel-700 pt-5">
+                <a href={wa()} target="_blank" rel="noopener noreferrer" onClick={() => track("calc_whatsapp", { locale })} className="inline-flex min-h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black">
+                  {t.actions.whatsapp}
+                </a>
+                <button type="button" onClick={() => go("send")} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
+                  {t.actions.send}
+                </button>
+                <button type="button" onClick={() => go("visit")} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
+                  {t.actions.visit}
+                </button>
+                <a href={`${printBase}?s=${encodeItems(items)}`} target="_blank" rel="noopener" onClick={() => track("calc_pdf", { locale, items: items.length })} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
+                  {t.actions.pdf}
+                </a>
+                <button type="button" onClick={share} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
+                  {copied ? `✓ ${t.actions.copied}` : t.actions.share}
+                </button>
+              </div>
+  );
+  const addButton = (
+    <button type="button" onClick={add} className="inline-flex min-h-11 items-center rounded-full bg-amber px-6 text-sm font-semibold text-black">
+      {justAdded ? `✓ ${t.actions.added}` : t.actions.add}
+    </button>
+  );
+
   /* ---- results ---- */
   const deck = input.structure === "birdcage" || input.structure === "loading";
   const kpis: [string, string][] = [
@@ -347,9 +454,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
                     {t.next}
                   </button>
                 ) : (
-                  <button type="button" onClick={add} className="inline-flex min-h-11 items-center rounded-full bg-amber px-6 text-sm font-semibold text-black">
-                    {justAdded ? `✓ ${t.actions.added}` : t.actions.add}
-                  </button>
+                  addButton
                 )}
               </div>
             </section>
@@ -429,33 +534,25 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
               </ul>
               <p className="mt-4 text-xs text-galv">{t.result.assumptions(q.bay, q.load)}</p>
 
-              <div className="mt-5 flex flex-wrap gap-2 border-t border-steel-700 pt-5">
-                <a href={wa()} target="_blank" rel="noopener noreferrer" onClick={() => track("calc_whatsapp", { locale })} className="inline-flex min-h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black">
-                  {t.actions.whatsapp}
-                </a>
-                <button type="button" onClick={() => go("send")} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
-                  {t.actions.send}
-                </button>
-                <button type="button" onClick={() => go("visit")} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
-                  {t.actions.visit}
-                </button>
-                <a href={`${printBase}?s=${encode(items)}`} target="_blank" rel="noopener" onClick={() => track("calc_pdf", { locale, items: items.length })} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
-                  {t.actions.pdf}
-                </a>
-                <button type="button" onClick={share} className="inline-flex min-h-11 items-center rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber">
-                  {copied ? `✓ ${t.actions.copied}` : t.actions.share}
-                </button>
-              </div>
+              {actions}
             </section>
           </div>
 
+        </>
+      )}
+
+      {service === "insulate" && <InsPanel locale={locale} value={ins} onChange={setIns} step={stepI} setStep={setStepI} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
+      {service === "heat" && <RoofPanel locale={locale} value={rf} onChange={setRf} step={stepR} setStep={setStepR} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
+
+      {service && READY.includes(service) && (
+        <>
           {/* request list */}
           <section aria-labelledby="cx-list" className="mt-6 rounded-lg border border-steel-700 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="cx-list" className="font-display text-xl font-semibold text-bone">
                 {t.actions.listTitle} <span className="text-galv">({num(list.length, locale)})</span>
               </h2>
-              {step < 3 || !list.length ? (
+              {!list.length || (service === "scaffold" ? step < 3 : service === "insulate" ? stepI < 3 : stepR < 2) ? (
                 <button type="button" onClick={add} className="inline-flex min-h-11 items-center rounded-full border border-amber px-5 text-sm font-semibold text-amber">
                   {justAdded ? `✓ ${t.actions.added}` : t.actions.add}
                 </button>
@@ -464,19 +561,18 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
             {list.length ? (
               <ol className="mt-4 grid gap-2">
                 {list.map((it, n) => {
-                  const qq = quantities(it);
+                  const [name, line] = itemLine(it, t, T2, locale);
                   return (
                     <li key={n} className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-steel-900 p-3 text-sm">
                       <span className="text-bone">
+                        <span className="me-2 rounded-full bg-steel-800 px-2 py-0.5 text-[11px] font-semibold text-galv">{t.start.services[it.s].name}</span>
                         <b>
-                          {num(n + 1, locale)}. {t.structure.items[it.structure].name}
+                          {num(n + 1, locale)}. {name}
                         </b>{" "}
-                        <span className="text-galv">
-                          · {t.system.items[it.system].name} · {num(qq.face, locale)} {it.structure === "birdcage" || it.structure === "loading" ? t.result.deck : t.result.face} · {range(qq.tonnes, locale, 1)} t
-                        </span>
+                        <span className="text-galv">· {line}</span>
                       </span>
                       <span className="flex gap-2">
-                        <button type="button" onClick={() => (setInput(it), setStep(2), top.current?.scrollIntoView({ behavior: "smooth" }))} className="min-h-9 rounded-full border border-steel-600 px-3 text-xs font-semibold text-bone hover:border-amber">
+                        <button type="button" onClick={() => (load(it), top.current?.scrollIntoView({ behavior: "smooth" }))} className="min-h-9 rounded-full border border-steel-600 px-3 text-xs font-semibold text-bone hover:border-amber">
                           {t.actions.edit}
                         </button>
                         <button type="button" onClick={() => setList((l) => l.filter((_, k) => k !== n))} className="min-h-9 rounded-full border border-steel-600 px-3 text-xs font-semibold text-bone hover:border-tag-red">
@@ -518,7 +614,7 @@ function SendForm({
   locale: Locale;
   t: CalcDict;
   r1: ReturnType<typeof getP1>["rfq"];
-  items: ScaffoldInput[];
+  items: Item[];
   summary: () => string;
   trackHref?: (ref: string) => string;
   onClose: () => void;
@@ -548,7 +644,7 @@ function SendForm({
       phone: form.phone,
       email: form.email,
       company: form.company || undefined,
-      services: ["Scaffolding"],
+      services: [...new Set(items.map((i) => ({ scaffold: "Scaffolding", insulate: "Insulation", heat: "Heat-proofing" })[i.s]))],
       start: visit && form.date ? form.date : undefined,
       details: `${visit ? "Site visit request" : "Site Calculator scope"} (indicative, generic assumptions)\n\n${summary()}${form.notes ? `\n\n${form.notes}` : ""}`.slice(0, 4000),
       rfq: Object.fromEntries(Object.entries({ project: form.project, location: form.location }).filter(([, v]) => v.trim())),

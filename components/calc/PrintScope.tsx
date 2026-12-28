@@ -4,19 +4,25 @@ import { useEffect, useState } from "react";
 import { Monogram } from "@/components/Logo";
 import { PHONE, WHATSAPP } from "@/content/contact";
 import { getCalc } from "@/content/calc";
-import { build, decode, quantities, FIELDS, type ScaffoldInput } from "@/lib/calc/scaffold";
+import { build, quantities, FIELDS } from "@/lib/calc/scaffold";
+import { decodeItems, type Item } from "@/lib/calc/items";
+import { INS, insulate } from "@/lib/calc/insulation";
+import { roof } from "@/lib/calc/roof";
+import { getCalc2 } from "@/content/calc2";
+import { InsDrawing, RoofDrawing } from "./LayerDrawing";
 import { IsoView } from "./IsoView";
 
 /** Printable summary of a shared calculation; the browser's print window saves it as a PDF. */
 export function PrintScope({ locale }: { locale: "en" | "ar" }) {
   const t = getCalc(locale);
-  const [items, setItems] = useState<ScaffoldInput[] | null>(null);
+  const T2 = getCalc2(locale);
+  const [items, setItems] = useState<Item[] | null>(null);
   const n = (v: number, d = 0) => v.toLocaleString(locale === "ar" ? "ar-SA" : "en", { maximumFractionDigits: d });
   const r = ([a, b]: [number, number], d = 0) => (n(a, d) === n(b, d) ? n(a, d) : `${n(a, d)}–${n(b, d)}`);
 
   useEffect(() => {
     const s = new URLSearchParams(location.search).get("s");
-    setItems((s && decode(s)) || []);
+    setItems((s && decodeItems(s)) || []);
   }, []);
   useEffect(() => {
     if (!items?.length) return;
@@ -34,7 +40,7 @@ export function PrintScope({ locale }: { locale: "en" | "ar" }) {
         <div className="flex items-center gap-3">
           <Monogram className="h-10 w-auto text-[#111]" title="RGS" />
           <div>
-            <p className="font-display text-lg font-bold">{t.print.title}</p>
+            <p className="font-display text-lg font-bold">{items.every((x) => x.s === "scaffold") ? t.print.title : items.every((x) => x.s === "insulate") ? T2.ins.printTitle : items.every((x) => x.s === "heat") ? T2.roof.printTitle : T2.scopeTitle}</p>
             <p className="text-xs text-[#555]">
               {t.print.generated}: {date}
             </p>
@@ -52,15 +58,70 @@ export function PrintScope({ locale }: { locale: "en" | "ar" }) {
           {t.print.printNow}
         </button>
       </div>
-      {items.map((it, k) => {
+      {items.map((item, k) => {
+        const head = `${items.length > 1 ? `${n(k + 1)}. ` : ""}`;
+        if (item.s === "insulate") {
+          const q = insulate(item.v), i = q.input, I = T2.ins, R = I.r;
+          const rows: [string, string][] = [
+            [R.surface, n(q.surface)],
+            ...(i.kind === "pipe" ? [[R.equiv, n(q.equivLength)] as [string, string]] : []),
+            [R.thickness, `${n(q.thickness)} (${R.layers(q.layers)})`],
+            [R.volume, n(q.volume, 1)],
+            [R.cladding, n(q.cladding)],
+            [R.crew, r(q.crewDays)],
+            [q.packUnit === "sections" ? R.sections : R.slabs, `≈ ${n(q.sections)}`],
+            [R.sheets, `≈ ${n(q.sheets)}`],
+            [R.bands, `≈ ${n(q.bands)}`],
+            ...(q.mastic ? [[R.mastic, `≈ ${n(q.mastic)}`] as [string, string]] : []),
+          ];
+          return (
+            <section key={k} className="mt-6 break-inside-avoid border-b border-[#eee] pb-6">
+              <h2 className="font-display text-xl font-bold">{head}{t.start.services.insulate.name}: {I.kinds[i.kind].name}</h2>
+              <p className="text-sm text-[#555]">{n(i.temp)} °C · {I.materials[i.material].name} · {I.claddings[i.cladding]} {INS.claddingMm[i.cladding]} · {t.site.kinds[i.site]}</p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-[1.1fr_1fr] print:grid-cols-[1.1fr_1fr]">
+                <div className="rounded-md bg-[#151b22] p-2" dir="ltr"><InsDrawing i={i} thickness={q.thickness} layers={q.layers} cold={q.cold} L={{ base: R.buildup.base, ins: I.materials[i.material].name, vb: R.buildup.vb, clad: I.claddings[i.cladding], thick: (mm) => `${n(mm)} ${locale === "ar" ? "مم" : "mm"}`, title: I.kinds[i.kind].name }} /></div>
+                <table className="w-full self-start text-sm"><tbody>{rows.map(([a, b]) => <tr key={a} className="border-b border-[#eee]"><td className="py-1 text-[#555]">{a}</td><td className="py-1 text-end font-semibold">{b}</td></tr>)}</tbody></table>
+              </div>
+              <p className="mt-3 text-sm"><b>{t.result.checksTitle}:</b> {q.checks.map((c) => R.checks[c]).join("; ")}</p>
+              <p className="mt-2 text-xs text-[#555]">{I.assumptions}</p>
+            </section>
+          );
+        }
+        if (item.s === "heat") {
+          const q = roof(item.v), i = q.input, F = T2.roof, R = F.r;
+          const rows: [string, string][] = [[R.area, n(q.area)], [R.roof, n(q.roof)], [R.upturns, n(q.upturns)]];
+          if (q.uValue) rows.push([R.u, n(q.uValue, 2)]);
+          rows.push([R.crew, r(q.crewDays)]);
+          if (q.boards) rows.push([R.boards, `≈ ${n(q.boards)}`]);
+          if (q.geotextile) rows.push([R.geotextile, `≈ ${n(q.geotextile)}`]);
+          if (q.gravel) rows.push([R.gravel, `≈ ${n(q.gravel, 1)}`]);
+          if (q.foamKg) rows.push([R.foam, `≈ ${n(q.foamKg)}`]);
+          if (q.topcoat[1]) rows.push([R.topcoat, r(q.topcoat)]);
+          if (q.coating[1]) rows.push([R.coating, r(q.coating)]);
+          if (q.primer) rows.push([R.primer, `≈ ${n(q.primer)}`]);
+          return (
+            <section key={k} className="mt-6 break-inside-avoid border-b border-[#eee] pb-6">
+              <h2 className="font-display text-xl font-bold">{head}{t.start.services.heat.name}: {F.systems[i.system].name}</h2>
+              <p className="text-sm text-[#555]">{F.length}: {n(i.length)} · {F.width}: {n(i.width)} · {F.height}: {n(i.height)} · {t.site.kinds[i.site]}</p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-[1.1fr_1fr] print:grid-cols-[1.1fr_1fr]">
+                <div className="rounded-md bg-[#151b22] p-2" dir="ltr"><RoofDrawing r={i} layers={R.layers[i.system]} title={F.systems[i.system].name} /></div>
+                <table className="w-full self-start text-sm"><tbody>{rows.map(([a, b]) => <tr key={a} className="border-b border-[#eee]"><td className="py-1 text-[#555]">{a}</td><td className="py-1 text-end font-semibold">{b}</td></tr>)}</tbody></table>
+              </div>
+              <p className="mt-3 text-sm"><b>{R.buildupTitle}:</b> {R.layers[i.system].join(" · ")}</p>
+              <p className="mt-1 text-sm"><b>{t.result.checksTitle}:</b> {q.checks.map((c) => R.checks[c]).join("; ")}</p>
+              <p className="mt-2 text-xs text-[#555]">{F.assumptions}</p>
+            </section>
+          );
+        }
+        const it = item.v;
         const m = build(it);
         const q = quantities(it, m);
         const deck = it.structure === "birdcage" || it.structure === "loading";
         return (
           <section key={k} className="mt-6 break-inside-avoid border-b border-[#eee] pb-6">
             <h2 className="font-display text-xl font-bold">
-              {items.length > 1 ? `${n(k + 1)}. ` : ""}
-              {t.structure.items[it.structure].name}
+              {head}
+              {t.start.services.scaffold.name}: {t.structure.items[it.structure].name}
             </h2>
             <p className="text-sm text-[#555]">
               {t.system.items[it.system].name} · {t.system.duties[q.input.duty].name} ({q.load}) · {t.site.kinds[it.site]} · {t.site.weeks}: {n(it.weeks)}
