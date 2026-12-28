@@ -3,7 +3,7 @@ import { isLocale } from "@/content";
 import { getScope } from "@/content/scope";
 import { load, pageMeta } from "@/lib";
 import { PageHero } from "@/components/Page";
-import { SiteCalculator } from "@/components/calc/SiteCalculator";
+import { LazyCalculator as SiteCalculator } from "@/components/calc/LazyCalculator";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

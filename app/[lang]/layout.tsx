@@ -8,9 +8,10 @@ import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 
 /* rgsksa.com type: Poppins for headings, Inter for text */
-const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-poppins" });
+// Only the body font is preloaded: headings and Arabic load from the stylesheet with swap, so they never hold up the first paint.
+const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-poppins", preload: false });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-arabic" });
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-arabic", preload: false });
 
 /* Business details for Google search and Maps (schema.org) */
 function orgJsonLd(lang: "en" | "ar") {

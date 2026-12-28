@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { Monogram } from "@/components/Logo";
+import { StaticMonogram as Monogram } from "@/components/LogoStatic";
 import { CALC, type CalcLocale } from "@/content/calculator";
 import { PHONE } from "@/content/contact";
 

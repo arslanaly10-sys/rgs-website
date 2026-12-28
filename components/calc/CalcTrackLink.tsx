@@ -1,6 +1,6 @@
 "use client";
 
-import { SiteCalculator } from "./SiteCalculator";
+import { LazyCalculator as SiteCalculator } from "./LazyCalculator";
 import type { CalcLocale } from "@/content/calculator";
 
 /** The Site Calculator, with tracking and the PDF kept inside the standalone calculator. */

@@ -6,9 +6,10 @@ import { SITE_URL } from "@/lib/site";
 import { CALC, isCalcLocale } from "@/content/calculator";
 import "../../globals.css";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-poppins" });
+// Only the body font is preloaded: headings and Arabic load from the stylesheet with swap, so they never hold up the first paint.
+const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-poppins", preload: false });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-arabic" });
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-arabic", preload: false });
 
 export function generateStaticParams() {
   return [{ lang: "en" }, { lang: "ar" }];
