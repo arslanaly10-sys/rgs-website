@@ -17,12 +17,17 @@ import { decodeItems, encodeItems, type Item } from "@/lib/calc/items";
 import { INS_DEFAULT, insulate, npsLabel, type InsInput } from "@/lib/calc/insulation";
 import { ROOF_DEFAULT, roof, type RoofInput } from "@/lib/calc/roof";
 import { getCalc2, type Calc2Dict } from "@/content/calc2";
+import { getCalc3 } from "@/content/calc3";
+import { WP_DEFAULT, waterproof, type WpInput } from "@/lib/calc/waterproof";
+import { FIRE_DEFAULT, fireproof, type FireInput } from "@/lib/calc/fire";
+import { WaterPanel } from "./WaterPanel";
+import { FirePanel } from "./FirePanel";
 
 type Locale = "en" | "ar";
 const Scaffold3D = dynamic(() => import("./Scaffold3D"), { ssr: false, loading: () => <div className="grid h-[320px] place-items-center text-sm text-galv">…</div> });
 
 const SERVICES: Service[] = ["scaffold", "insulate", "waterproof", "heat", "fire"];
-const READY: Service[] = ["scaffold", "insulate", "heat"];
+const READY: Service[] = ["scaffold", "insulate", "waterproof", "heat", "fire"];
 const STRUCTURES: Structure[] = ["facade", "tank", "rack", "birdcage", "tower", "cantilever", "stair", "loading"];
 const SYSTEMS: System[] = ["ringlock", "cuplock", "tube"];
 const DUTIES: Duty[] = ["light", "medium", "heavy"];
@@ -111,9 +116,26 @@ function describeRoof(v: RoofInput, T: Calc2Dict, l: Locale) {
   ].join("\n");
 }
 
+function describeWp(v: WpInput, l: Locale) {
+  const r = waterproof(v), i = r.input, W = getCalc3(l).wp;
+  const size = [`${W.length[i.area]}: ${i.length}`, `${W.width[i.area]}: ${i.width}`, i.area !== "roof" ? `${W.depth[i.area]}: ${i.depth}` : "", i.area === "wet" ? `${W.rooms}: ${i.rooms}` : "", `${W.penetrations}: ${i.penetrations}`].filter(Boolean).join(", ");
+  return [`${W.areas[i.area].name} · ${W.systems[i.system].name}`, size, `→ ${num(r.area, l)} ${W.r.area}, ${range(r.crewDays, l)} ${W.r.crew}`].join("\n");
+}
+
+function describeFire(v: FireInput, l: Locale) {
+  const r = fireproof(v), i = r.input, F = getCalc3(l).fire;
+  const d = i.system === "cementitious" ? 0 : 1;
+  return [
+    `${F.systems[i.system].name} · ${F.rating(i.rating)} · ${F.exposures[i.exposure]} · ${F.memberKinds[i.members]}`,
+    `${i.measure === "tonnes" ? `${F.tonnes}: ${i.tonnes}` : `${F.area}: ${i.area}`} · ${F.sections}: ${F.sectionKinds[i.sections].name} · ${F.height}: ${i.height}`,
+    `→ ${num(r.surface, l)} ${F.r.surface}, ${range(r.thickness, l, d)} ${i.system === "cementitious" ? F.r.thicknessCem : F.r.thicknessInt}, ${range(r.crewDays, l)} ${F.r.crew}`,
+  ].join("\n");
+}
+
 function describeItem(it: Item, t: CalcDict, T: Calc2Dict, l: Locale) {
   const head = `[${t.start.services[it.s].name}]`;
-  return `${head}\n${it.s === "scaffold" ? describe(it.v, t, l) : it.s === "insulate" ? describeIns(it.v, T, l) : describeRoof(it.v, T, l)}`;
+  const body = it.s === "scaffold" ? describe(it.v, t, l) : it.s === "insulate" ? describeIns(it.v, T, l) : it.s === "heat" ? describeRoof(it.v, T, l) : it.s === "waterproof" ? describeWp(it.v, l) : describeFire(it.v, l);
+  return `${head}\n${body}`;
 }
 
 function itemLine(it: Item, t: CalcDict, T: Calc2Dict, l: Locale): [string, string] {
@@ -124,6 +146,14 @@ function itemLine(it: Item, t: CalcDict, T: Calc2Dict, l: Locale): [string, stri
   if (it.s === "insulate") {
     const r = insulate(it.v);
     return [`${T.ins.kinds[r.input.kind].name}`, `${T.ins.materials[r.input.material].name} ${num(r.thickness, l)} mm · ${num(r.surface, l)} ${T.ins.r.surface}`];
+  }
+  if (it.s === "waterproof") {
+    const r = waterproof(it.v), W = getCalc3(l).wp;
+    return [W.areas[r.input.area].name, `${W.systems[r.input.system].name} · ${num(r.area, l)} ${W.r.area}`];
+  }
+  if (it.s === "fire") {
+    const r = fireproof(it.v), F = getCalc3(l).fire;
+    return [F.systems[r.input.system].name, `${F.rating(r.input.rating)} · ${num(r.surface, l)} ${F.r.surface}`];
   }
   const r = roof(it.v);
   return [T.roof.systems[r.input.system].name, `${num(r.area, l)} ${T.roof.r.area}`];
@@ -142,6 +172,10 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const [rf, setRf] = useState<RoofInput>(ROOF_DEFAULT);
   const [stepI, setStepI] = useState(0);
   const [stepR, setStepR] = useState(0);
+  const [wp, setWp] = useState<WpInput>(WP_DEFAULT);
+  const [fr, setFr] = useState<FireInput>(FIRE_DEFAULT);
+  const [stepW, setStepW] = useState(0);
+  const [stepF, setStepF] = useState(0);
   const [list, setList] = useState<Item[]>([]);
   const [view, setView] = useState<"iso" | "3d">("iso");
   const [mode, setMode] = useState<null | "send" | "visit">(null);
@@ -175,13 +209,15 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const q = useMemo(() => quantities(input, model), [input, model]);
   const set = <K extends keyof ScaffoldInput>(k: K, v: ScaffoldInput[K]) => setInput((p) => ({ ...p, [k]: v }));
   const pick = (s: Structure) => setInput((p) => ({ ...p, ...PRESET[s], structure: s }));
-  const current: Item | null = service === "scaffold" ? { s: "scaffold", v: input } : service === "insulate" ? { s: "insulate", v: ins } : service === "heat" ? { s: "heat", v: rf } : null;
+  const current: Item | null = service === "scaffold" ? { s: "scaffold", v: input } : service === "insulate" ? { s: "insulate", v: ins } : service === "heat" ? { s: "heat", v: rf } : service === "waterproof" ? { s: "waterproof", v: wp } : service === "fire" ? { s: "fire", v: fr } : null;
   const items: Item[] = list.length ? list : current ? [current] : [];
   function load(it: Item) {
     setService(it.s);
     if (it.s === "scaffold") (setInput(it.v), setStep(3));
     else if (it.s === "insulate") (setIns(it.v), setStepI(3));
-    else (setRf(it.v), setStepR(2));
+    else if (it.s === "heat") (setRf(it.v), setStepR(2));
+    else if (it.s === "waterproof") (setWp(it.v), setStepW(3));
+    else (setFr(it.v), setStepF(3));
   }
 
   const open = (s: Service) => {
@@ -218,6 +254,11 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
       else if (v.kind === "pipe") next = { ...DEFAULT_INPUT, ...PRESET.rack, structure: "rack", length: Math.min(200, v.length), height: v.elevation + 2 };
       else next = { ...DEFAULT_INPUT, ...PRESET.tower, structure: "tower", height: v.elevation + 2 };
     } else if (current?.s === "heat") next = { ...DEFAULT_INPUT, ...PRESET.stair, structure: "stair", height: roof(current.v).input.height };
+    else if (current?.s === "waterproof") next = { ...DEFAULT_INPUT, ...PRESET.stair, structure: "stair", height: waterproof(current.v).input.height };
+    else if (current?.s === "fire") {
+      const h = fireproof(current.v).input.height;
+      next = h > 10 ? { ...DEFAULT_INPUT, ...PRESET.birdcage, structure: "birdcage", height: h } : { ...DEFAULT_INPUT, ...PRESET.tower, structure: "tower", height: h };
+    }
     setInput({ ...next, site: current?.v.site ?? next.site });
     setStep(2);
     setService("scaffold");
@@ -542,6 +583,8 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
       )}
 
       {service === "insulate" && <InsPanel locale={locale} value={ins} onChange={setIns} step={stepI} setStep={setStepI} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
+      {service === "waterproof" && <WaterPanel locale={locale} value={wp} onChange={setWp} step={stepW} setStep={setStepW} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
+      {service === "fire" && <FirePanel locale={locale} value={fr} onChange={setFr} step={stepF} setStep={setStepF} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
       {service === "heat" && <RoofPanel locale={locale} value={rf} onChange={setRf} step={stepR} setStep={setStepR} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
 
       {service && READY.includes(service) && (
@@ -552,7 +595,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
               <h2 id="cx-list" className="font-display text-xl font-semibold text-bone">
                 {t.actions.listTitle} <span className="text-galv">({num(list.length, locale)})</span>
               </h2>
-              {!list.length || (service === "scaffold" ? step < 3 : service === "insulate" ? stepI < 3 : stepR < 2) ? (
+              {!list.length || (service === "scaffold" ? step < 3 : service === "insulate" ? stepI < 3 : service === "waterproof" ? stepW < 3 : service === "fire" ? stepF < 3 : stepR < 2) ? (
                 <button type="button" onClick={add} className="inline-flex min-h-11 items-center rounded-full border border-amber px-5 text-sm font-semibold text-amber">
                   {justAdded ? `✓ ${t.actions.added}` : t.actions.add}
                 </button>
@@ -644,7 +687,7 @@ function SendForm({
       phone: form.phone,
       email: form.email,
       company: form.company || undefined,
-      services: [...new Set(items.map((i) => ({ scaffold: "Scaffolding", insulate: "Insulation", heat: "Heat-proofing" })[i.s]))],
+      services: [...new Set(items.map((i) => ({ scaffold: "Scaffolding", insulate: "Insulation", heat: "Heat-proofing", waterproof: "Waterproofing", fire: "Fireproofing" })[i.s]))],
       start: visit && form.date ? form.date : undefined,
       details: `${visit ? "Site visit request" : "Site Calculator scope"} (indicative, generic assumptions)\n\n${summary()}${form.notes ? `\n\n${form.notes}` : ""}`.slice(0, 4000),
       rfq: Object.fromEntries(Object.entries({ project: form.project, location: form.location }).filter(([, v]) => v.trim())),

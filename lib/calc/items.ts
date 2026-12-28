@@ -3,16 +3,23 @@
 import { decode as decodeScaffold, DEFAULT_INPUT, clean, type ScaffoldInput } from "./scaffold";
 import { INS_DEFAULT, insClean, type InsInput } from "./insulation";
 import { ROOF_DEFAULT, roofClean, type RoofInput } from "./roof";
+import { WP_DEFAULT, wpClean, type WpInput } from "./waterproof";
+import { FIRE_DEFAULT, fireClean, type FireInput } from "./fire";
 
-export type Item = { s: "scaffold"; v: ScaffoldInput } | { s: "insulate"; v: InsInput } | { s: "heat"; v: RoofInput };
+export type Item = { s: "scaffold"; v: ScaffoldInput } | { s: "insulate"; v: InsInput } | { s: "heat"; v: RoofInput } | { s: "waterproof"; v: WpInput } | { s: "fire"; v: FireInput };
 
-const DEF = { scaffold: DEFAULT_INPUT, insulate: INS_DEFAULT, heat: ROOF_DEFAULT } as const;
-const KEYS = { scaffold: Object.keys(DEFAULT_INPUT), insulate: Object.keys(INS_DEFAULT), heat: Object.keys(ROOF_DEFAULT) } as Record<Item["s"], string[]>;
+const DEF = { scaffold: DEFAULT_INPUT, insulate: INS_DEFAULT, heat: ROOF_DEFAULT, waterproof: WP_DEFAULT, fire: FIRE_DEFAULT } as const;
+const KEYS = { scaffold: Object.keys(DEFAULT_INPUT), insulate: Object.keys(INS_DEFAULT), heat: Object.keys(ROOF_DEFAULT), waterproof: Object.keys(WP_DEFAULT), fire: Object.keys(FIRE_DEFAULT) } as Record<Item["s"], string[]>;
 const ENUMS: Record<string, string[]> = {
   kind: ["pipe", "tank", "duct", "equipment"],
   material: ["rockwool", "calsil", "pir", "cellglass"],
   cladding: ["aluminium", "stainless", "galvanised"],
-  system: ["boards", "foam", "coating", "ringlock", "cuplock", "tube"],
+  system: ["boards", "foam", "coating", "ringlock", "cuplock", "tube", "bitumen", "pu", "pvc", "crystalline", "hdpe", "cementitious", "liquid", "epoxy", "intumescent"],
+  area: ["roof", "basement", "wet", "tank"],
+  measure: ["tonnes", "area"],
+  sections: ["heavy", "medium", "light"],
+  exposure: ["internal", "external"],
+  members: ["beams", "columns", "mixed"],
   board: ["xps", "eps", "pir"],
   site: ["build", "live", "offshore"],
 };
@@ -53,6 +60,8 @@ export function decodeItems(s: string): Item[] | null {
         if (one?.[0]) out.push({ s: "scaffold", v: clean(one[0]) });
       } else if (svc === "insulate") out.push({ s: "insulate", v: insClean(fix(DEF.insulate, KEYS.insulate, row)) });
       else if (svc === "heat") out.push({ s: "heat", v: roofClean(fix(DEF.heat, KEYS.heat, row)) });
+      else if (svc === "waterproof") out.push({ s: "waterproof", v: wpClean(fix(DEF.waterproof, KEYS.waterproof, row)) });
+      else if (svc === "fire") out.push({ s: "fire", v: fireClean(fix(DEF.fire, KEYS.fire, row)) });
     }
     return out;
   } catch {

@@ -36,7 +36,13 @@ function Grad({ id, c }: { id: string; c: [string, string] }) {
 function Labels({ list }: { list: Label[] }) {
   return (
     <g fontSize="13" fontFamily="inherit" fill="#e8edf2">
-      {list.map((l, k) => (
+      {list.map((raw, k) => {
+        // keep each label inside the drawing: estimate its width and slide it in from the edge
+        const w = raw.text.length * 7;
+        const right = raw.tx >= raw.x;
+        const tx = right ? Math.min(raw.tx, 752 - w) : Math.max(raw.tx, w + 10);
+        const l = { ...raw, tx: right && tx < raw.x ? raw.x + 8 : tx };
+        return (
         <g key={k}>
           <path d={`M${l.x} ${l.y}L${l.tx} ${l.ty}`} stroke="#94a3b8" strokeWidth="1" fill="none" />
           <circle cx={l.x} cy={l.y} r="2.5" fill="#f59e0b" />
@@ -44,7 +50,8 @@ function Labels({ list }: { list: Label[] }) {
             {l.text}
           </text>
         </g>
-      ))}
+        );
+      })}
     </g>
   );
 }

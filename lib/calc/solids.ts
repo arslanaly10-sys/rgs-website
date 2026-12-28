@@ -2,6 +2,8 @@
    that show each layer. Illustrative proportions, in metres-like display units. */
 import type { InsInput } from "./insulation";
 import type { RoofInput } from "./roof";
+import type { WpInput } from "./waterproof";
+import type { FireInput } from "./fire";
 
 export type Solid =
   | { t: "ring"; r0: number; r1: number; len: number; at: [number, number, number]; axis: "x" | "y"; color: number; open?: number; metal?: boolean }
@@ -68,4 +70,77 @@ export function roofSolids(r: RoofInput): Solid[] {
     out.push({ t: "box", c: [-W / 2 + pt / 2, 0.5 + ph / 2, 0], s: [pt, ph, D], color: 0x6b7280 });
   }
   return out;
+}
+
+/* ------------------------------------------------------- waterproofing / fire */
+
+const WPC: Record<WpInput["system"], number> = { bitumen: 0x1f2937, pu: 0x9ca3af, pvc: 0xe5e7eb, crystalline: 0xa1a1aa, hdpe: 0xe7e5e4, cementitious: 0x93c5fd, liquid: 0x60a5fa, epoxy: 0x7dd3fc };
+const CONC = 0x9ca3af;
+
+export function wpSolids(w: WpInput): Solid[] {
+  const m = WPC[w.system];
+  const asp = Math.min(2.5, Math.max(0.4, w.length / Math.max(0.5, w.width)));
+  const W = 6 * Math.sqrt(asp), D = 6 / Math.sqrt(asp);
+  const out: Solid[] = [];
+  if (w.area === "roof") {
+    out.push({ t: "box", c: [0, 0.25, 0], s: [W, 0.5, D], color: CONC });
+    out.push({ t: "box", c: [0.2, 0.75, 0.2], s: [W - 0.4, 0.08, D - 0.4], color: m });
+    if (w.system !== "pvc") out.push({ t: "box", c: [0.5, 1.1, 0.5], s: [W - 1, 0.15, D - 1], color: 0xa8a29e, dots: true });
+    if (w.parapet) {
+      out.push({ t: "box", c: [0, 0.8, -D / 2 + 0.08], s: [W, 0.6, 0.16], color: 0x6b7280 });
+      out.push({ t: "box", c: [-W / 2 + 0.08, 0.8, 0], s: [0.16, 0.6, D], color: 0x6b7280 });
+    }
+    return out;
+  }
+  if (w.area === "basement") {
+    // walls on the near sides, so the membrane on their outer (soil) face faces the viewer
+    const H = Math.min(5, Math.max(2, w.depth));
+    out.push({ t: "box", c: [0, 0.2, 0], s: [W, 0.4, D], color: CONC });
+    out.push({ t: "box", c: [0, 0.4 + H / 2, D / 2 - 0.15], s: [W, H, 0.3], color: CONC });
+    out.push({ t: "box", c: [W / 2 - 0.15, 0.4 + H / 2, 0], s: [0.3, H, D], color: CONC });
+    const o = w.system === "crystalline" ? 0.01 : 0.03;
+    const mh = H * 0.82; // stepped down so the concrete shows above the membrane
+    out.push({ t: "box", c: [0, 0.4 + mh / 2, D / 2 + o], s: [W + 0.12, mh, o * 2], color: m });
+    out.push({ t: "box", c: [W / 2 + o, 0.4 + mh / 2, 0], s: [o * 2, mh, D], color: m });
+    if (w.system !== "crystalline") out.push({ t: "box", c: [0, -0.03, 0], s: [W, 0.06, D], color: m });
+    if (w.system === "bitumen") {
+      out.push({ t: "box", c: [0, 0.4 + H * 0.3, D / 2 + 0.1], s: [W, H * 0.6, 0.06], color: 0xd4a373 });
+    }
+    return out;
+  }
+  if (w.area === "wet") {
+    const H = 2.6, up = Math.min(H, Math.max(0.2, w.depth));
+    out.push({ t: "box", c: [0, -0.1, 0], s: [W, 0.2, D], color: CONC });
+    out.push({ t: "box", c: [0, 0.01, 0], s: [W, 0.02, D], color: m });
+    out.push({ t: "box", c: [-W / 4, 0.04, 0], s: [W / 2, 0.04, D], color: 0xe2e8f0 });
+    out.push({ t: "box", c: [0, H / 2, -D / 2 - 0.1], s: [W, H, 0.2], color: 0xcbd5e1 });
+    out.push({ t: "box", c: [-W / 2 - 0.1, H / 2, 0], s: [0.2, H, D], color: 0x94a3b8 });
+    out.push({ t: "box", c: [0, up / 2, -D / 2 + 0.01], s: [W, up, 0.02], color: m });
+    out.push({ t: "box", c: [-W / 2 + 0.01, up / 2, 0], s: [0.02, up, D], color: m });
+    return out;
+  }
+  const H = Math.min(4, Math.max(1.5, w.depth)), t = 0.25;
+  out.push({ t: "box", c: [0, -t / 2, 0], s: [W + 2 * t, t, D + 2 * t], color: CONC });
+  out.push({ t: "box", c: [0, H / 2, -D / 2 - t / 2], s: [W + 2 * t, H, t], color: CONC });
+  out.push({ t: "box", c: [-W / 2 - t / 2, H / 2, 0], s: [t, H, D], color: CONC });
+  out.push({ t: "box", c: [0, H * 0.175, D / 2 + t / 2], s: [W + 2 * t, H * 0.35, t], color: CONC });
+  out.push({ t: "box", c: [W / 2 + t / 2, H * 0.175, 0], s: [t, H * 0.35, D], color: CONC });
+  out.push({ t: "box", c: [0, 0.01, 0], s: [W, 0.02, D], color: m });
+  out.push({ t: "box", c: [0, H / 2, -D / 2 + 0.01], s: [W, H, 0.02], color: m });
+  out.push({ t: "box", c: [-W / 2 + 0.01, H / 2, 0], s: [0.02, H, D], color: m });
+  return out;
+}
+
+export function fireSolids(f: FireInput, thickness: number): Solid[] {
+  const coat = f.system === "cementitious" ? 0xd6d0c2 : 0xf3f4f6;
+  const e = f.system === "cementitious" ? Math.min(0.12, Math.max(0.05, thickness / 300)) : 0.025;
+  const ib = (x0: number, x1: number, d: number, color: number, metal = false): Solid[] => {
+    const L = x1 - x0, cx = (x0 + x1) / 2, H = 0.9 + 2 * d, B = 0.6 + 2 * d, tf = 0.1 + 2 * d, tw = 0.07 + 2 * d, y = 1.5;
+    return [
+      { t: "box", c: [cx, y + H / 2 - tf / 2, 0], s: [L, tf, B], color, metal },
+      { t: "box", c: [cx, y - H / 2 + tf / 2, 0], s: [L, tf, B], color, metal },
+      { t: "box", c: [cx, y, 0], s: [L, H - 2 * tf, tw], color, metal },
+    ];
+  };
+  return [...ib(-3.5, -0.5, e, coat), ...ib(-0.5, 0.8, 0.008, 0xb45309), ...ib(0.8, 2.5, 0, 0x8a96a3, true)];
 }
