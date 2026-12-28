@@ -1,9 +1,9 @@
 /* Text for the standalone Scaffold Calculator (calculator/<lang>), which can sit beside or inside rgsksa.com. */
 export const CALC = {
   en: {
-    title: "Scaffold Calculator",
-    metaTitle: "Scaffold Calculator | RGS",
-    lead: "Describe the job and get an indicative scaffold scope in seconds: bays, lifts, tonnage and crew-days. Then talk to an RGS engineer or send it with your drawings for a checked quotation.",
+    title: "RGS Site Calculator",
+    metaTitle: "Site Calculator: scaffolding, insulation and waterproofing | RGS",
+    lead: "Work out an indicative scope in a few steps, with a 3D view, quantities and a component list. Then talk to an RGS engineer, send it with your drawings or book a site visit.",
     back: "rgsksa.com",
     track: "Track a request",
     call: "Call",
@@ -14,9 +14,9 @@ export const CALC = {
     footer: "Resa Gulf Scaffolding Co. Ltd., part of Tamimi Holdings. Figures are indicative until an RGS engineer confirms them.",
   },
   ar: {
-    title: "حاسبة السقالات",
-    metaTitle: "حاسبة السقالات | RGS",
-    lead: "صف العمل واحصل على نطاق تقديري للسقالات خلال ثوانٍ: الفتحات والمستويات والأطنان وأيام العمل. ثم تحدث مع مهندس RGS أو أرسله مع مخططاتك للحصول على عرض سعر مُراجَع.",
+    title: "حاسبة المواقع من RGS",
+    metaTitle: "حاسبة المواقع: السقالات والعزل والعزل المائي | RGS",
+    lead: "احسب نطاقًا تقديريًا في خطوات قليلة، مع عرض ثلاثي الأبعاد وكميات وقائمة مكونات. ثم تحدث مع مهندس RGS أو أرسله مع مخططاتك أو احجز زيارة موقع.",
     back: "rgsksa.com",
     track: "تتبع طلبًا",
     call: "اتصل",

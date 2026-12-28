@@ -3,7 +3,7 @@ import { isLocale } from "@/content";
 import { getScope } from "@/content/scope";
 import { load, pageMeta } from "@/lib";
 import { PageHero } from "@/components/Page";
-import { InstantScope } from "@/components/Scope";
+import { SiteCalculator } from "@/components/calc/SiteCalculator";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   return (
     <>
       <PageHero title={x.title} lead={x.lead} crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/instant-scope`, label: x.title }]} />
-      <InstantScope locale={locale} ai={Boolean(process.env.ANTHROPIC_API_KEY && process.env.BLOB_READ_WRITE_TOKEN)} />
+      <SiteCalculator locale={locale} printBase={`/calculator/${locale}/print`} />
     </>
   );
 }
