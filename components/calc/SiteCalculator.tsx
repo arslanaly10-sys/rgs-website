@@ -11,6 +11,7 @@ import { stat, submitLead, track } from "@/lib/track";
 import { Field, fieldInput } from "@/components/Field";
 import { RfqUploads, type RfqFile } from "@/components/RfqUploads";
 import { IsoView } from "./IsoView";
+import { ServiceArt } from "./ServiceArt";
 import { InsPanel } from "./InsPanel";
 import { RoofPanel } from "./RoofPanel";
 import { decodeItems, encodeItems, sizeOf, type Item } from "@/lib/calc/items";
@@ -460,11 +461,29 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
           <p className="mt-2 max-w-2xl text-galv">{t.start.lead}</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {SERVICES.map((s) => (
-              <button key={s} type="button" onClick={() => open(s)} className="group flex flex-col items-start rounded-lg border border-steel-700 bg-steel-900 p-5 text-start transition-colors hover:border-amber">
-                <ServiceIcon s={s} />
-                <span className="mt-4 font-display text-lg font-semibold text-bone">{t.start.services[s].name}</span>
-                <span className="mt-1 text-sm leading-snug text-galv">{t.start.services[s].line}</span>
-                {!READY.includes(s) && <span className="mt-3 rounded-full bg-steel-800 px-2.5 py-1 text-xs font-semibold text-galv">{t.start.soon}</span>}
+              <button
+                key={s}
+                type="button"
+                onClick={() => open(s)}
+                className="group flex flex-col overflow-hidden rounded-xl border border-steel-700 bg-white text-start shadow-[0_1px_2px_rgba(17,24,39,0.05)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-amber hover:shadow-[0_18px_40px_-18px_rgba(10,30,70,0.45)] focus-visible:-translate-y-1 motion-reduce:transform-none"
+              >
+                <span className="bp-grid relative block aspect-[2/1] w-full border-b border-steel-700 sm:aspect-[5/3]" dir="ltr">
+                  <ServiceArt s={s} />
+                  <span className="absolute start-3 top-3 rounded-full bg-[#061327]/70 px-2 py-0.5 font-mono text-[0.6rem] font-semibold tracking-wider text-[#8cc8ff]">
+                    RGS · {String(SERVICES.indexOf(s) + 1).padStart(2, "0")}
+                  </span>
+                </span>
+                <span className="flex flex-1 flex-col items-start p-5">
+                  <span className="font-display text-lg font-semibold text-bone">{t.start.services[s].name}</span>
+                  <span className="mt-1 text-sm leading-snug text-galv">{t.start.services[s].line}</span>
+                  {!READY.includes(s) && <span className="mt-3 rounded-full bg-steel-800 px-2.5 py-1 text-xs font-semibold text-galv">{t.start.soon}</span>}
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-amber">
+                    {t.start.go}
+                    <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden>
+                      <path d="M3 8h10m-4-4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </span>
               </button>
             ))}
           </div>

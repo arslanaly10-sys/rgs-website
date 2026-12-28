@@ -334,3 +334,17 @@ html[data-sheet="open"] [data-assistant-launcher] {
     opacity: 0;
   }
 }
+
+/* service cards: the amber parts glow when the card is hovered or focused */
+.svc-art .svc-hot,
+.svc-art .svc-hot-fill {
+  transition: filter 0.3s ease, opacity 0.3s ease;
+  opacity: 0.75;
+}
+.group:hover .svc-art .svc-hot,
+.group:focus-visible .svc-art .svc-hot,
+.group:hover .svc-art .svc-hot-fill,
+.group:focus-visible .svc-art .svc-hot-fill {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.85));
+}

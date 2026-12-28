@@ -14,7 +14,7 @@ export type PhotoSample = { src: string; en: string; ar: string; boxes: Box[]; t
 
 export const PHOTO_SAMPLES: PhotoSample[] = [
   {
-    src: "/images/tank-scaffold.webp",
+    src: "/images/scan/tank-scaffold.webp",
     en: "Tank in scaffolding",
     ar: "خزان بالسقالات",
     boxes: [
@@ -27,7 +27,7 @@ export const PHOTO_SAMPLES: PhotoSample[] = [
     },
   },
   {
-    src: "/images/highrise-scaffold.webp",
+    src: "/images/scan/highrise-scaffold.webp",
     en: "High-rise facade",
     ar: "واجهة برج",
     boxes: [
@@ -37,7 +37,7 @@ export const PHOTO_SAMPLES: PhotoSample[] = [
     text: { en: "Building facade 40 m long and 60 m high, scaffolding on one side", ar: "واجهة مبنى طولها ٤٠ م وارتفاعها ٦٠ م سقالات من جهة واحدة" },
   },
   {
-    src: "/images/waterproofing.webp",
+    src: "/images/scan/waterproofing.webp",
     en: "Flat roof",
     ar: "سطح مستوٍ",
     boxes: [

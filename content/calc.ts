@@ -11,6 +11,7 @@ const en = {
     title: "What do you need?",
     lead: "Pick a service. You'll get indicative quantities and a 3D view in a few steps, then an RGS engineer checks it.",
     soon: "Coming soon",
+    go: "Start",
     soonAsk: "Ask an engineer now",
     services: {
       scaffold: { name: "Scaffolding", line: "Facades, tanks, pipe racks, birdcages, towers, stairs and loading bays" },
@@ -209,6 +210,7 @@ const ar: CalcDict = {
     title: "ماذا تحتاج؟",
     lead: "اختر خدمة. ستحصل على كميات تقديرية وعرض ثلاثي الأبعاد في خطوات قليلة، ثم يراجعها مهندس من RGS.",
     soon: "قريبًا",
+    go: "ابدأ",
     soonAsk: "اسأل مهندسًا الآن",
     services: {
       scaffold: { name: "السقالات", line: "الواجهات والخزانات وحوامل الأنابيب والسقالات الداخلية والأبراج والسلالم ومنصات التحميل" },
