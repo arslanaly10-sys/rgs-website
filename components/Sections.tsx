@@ -10,7 +10,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { projectSlugs, isRender, unsplash, type Dict, type Locale } from "@/content";
 import { Counter, Magnetic, RiseLines } from "./fx";
@@ -226,9 +226,9 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
 
 /* ---------- Process: a pinned ledger you travel along ---------- */
 const PROCESS_IMAGES = [
-  "photo-1626885930974-4b69aa21bbf9",
+  "/images/render-system-scaffold.webp",
   "/images/tube-stock.webp",
-  "photo-1531834685032-c34bf0d84c77",
+  "/images/highrise-scaffold.webp",
   "/images/scaffold-tower-crew.webp",
   "/images/tank-scaffold.webp",
 ];
@@ -237,7 +237,19 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const n = t.process.steps.length;
-  const x = useTransform(scrollYProgress, [0.05, 0.95], ["0%", `${(rtl ? 1 : -1) * ((n - 1) / (n + 0.6)) * 100}%`]);
+  // Travel exactly the overflow, so the last step finishes at the far edge instead of drifting past it.
+  const olRef = useRef<HTMLOListElement>(null);
+  const [travel, setTravel] = useState(0);
+  useEffect(() => {
+    const measure = () => {
+      const ol = olRef.current;
+      if (ol) setTravel(Math.max(0, ol.scrollWidth - document.documentElement.clientWidth));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, (rtl ? 1 : -1) * travel]);
   const line = useTransform(scrollYProgress, [0.05, 0.95], [0, 1]);
 
   if (reduce) {
@@ -271,7 +283,7 @@ export function Process({ t, rtl }: { t: Dict; rtl: boolean }) {
           {/* the ledger */}
           <div className="absolute inset-x-0 top-[34px] h-1.5 bg-steel-700" />
           <motion.div className="absolute inset-x-0 top-[34px] h-1.5 bg-amber" style={{ scaleX: line, transformOrigin: rtl ? "right" : "left" }} />
-          <motion.ol className="flex w-max gap-0 ps-5 sm:ps-8 lg:ps-[max(2rem,calc((100vw-1440px)/2+2rem))]" style={{ x }}>
+          <motion.ol ref={olRef} className="flex w-max gap-0 ps-5 sm:ps-8 lg:ps-[max(2rem,calc((100vw-1440px)/2+2rem))]" style={{ x }}>
             {t.process.steps.map((s, i) => (
               <li key={s.name} className="w-[78vw] shrink-0 pe-10 sm:w-[46vw] lg:w-[30vw]">
                 <div className="relative flex h-[76px] items-center">
@@ -647,7 +659,7 @@ export function Careers({ t, locale }: { t: Dict; locale: Locale }) {
   return (
     <section id="careers" ref={ref} className="bg-black py-10 sm:px-5" aria-labelledby="careers-title">
       <motion.div className="theme-dark relative mx-auto max-w-[1600px] overflow-hidden" style={{ scale, borderRadius: radius }}>
-        <img src={unsplash("photo-1541888946425-d81bb19240f5", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={unsplash("/images/scaffold-tower-crew.webp", 2000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-black/70" />
         <div className="relative grid gap-12 px-5 py-16 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:px-20 lg:py-20">
           <div>

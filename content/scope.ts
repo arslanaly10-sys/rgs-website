@@ -178,6 +178,9 @@ const en = {
   teaser: { title: "Get a scaffold scope before your next meeting", lead: "Describe the structure and Instant Scope gives an indicative scope in seconds. An RGS engineer checks it and confirms the next steps.", cta: "Try Instant Scope" },
   track: {
     title: "Track your request",
+    stagesTitle: "What each stage means",
+    help: "Lost your reference? It's in the confirmation we showed you and sent you. Or call 9200 16 980 or message us on WhatsApp with your name and phone number.",
+    whatsapp: "Message us on WhatsApp",
     lead: "Enter the reference from your confirmation and the last four digits of the phone number you gave us.",
     ref: "Reference",
     phone4: "Last 4 digits of your phone",
@@ -275,6 +278,9 @@ const ar: typeof en = {
   teaser: { title: "احصل على نطاق السقالات قبل اجتماعك القادم", lead: "صِف المنشأة ويعطيك النطاق الفوري تقديراً خلال ثوانٍ. ثم يراجعه مهندس من RGS ويؤكد الخطوات التالية.", cta: "جرّب النطاق الفوري" },
   track: {
     title: "تابع طلبك",
+    stagesTitle: "ماذا تعني كل مرحلة",
+    help: "فقدت رقمك المرجعي؟ تجده في رسالة التأكيد التي عرضناها وأرسلناها لك. أو اتصل على 920016980 أو راسلنا عبر واتساب باسمك ورقم هاتفك.",
+    whatsapp: "راسلنا عبر واتساب",
     lead: "أدخل الرقم المرجعي من رسالة التأكيد وآخر أربعة أرقام من رقم الهاتف الذي أعطيتنا إياه.",
     ref: "الرقم المرجعي",
     phone4: "آخر 4 أرقام من هاتفك",

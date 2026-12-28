@@ -91,7 +91,7 @@ export function PageMotion() {
         // Footer mark: tubes draw in as the footer arrives
         const mark = document.querySelectorAll(".g-footmark g[mask] path");
         if (mark.length) {
-          gsap.from(mark, { drawSVG: 0, duration: 1.2, stagger: 0.12, ease: "power2.inOut", scrollTrigger: { trigger: ".g-footmark", start: "top 92%", once: true } });
+          gsap.from(mark, { drawSVG: 0, duration: 0.8, stagger: 0.06, ease: "power2.out", scrollTrigger: { trigger: ".g-footmark", start: "top bottom", once: true } });
         }
 
         // Images and fonts change heights after load; measure again once they settle.

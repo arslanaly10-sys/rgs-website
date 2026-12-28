@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <PageHero
         title={p.careersPage.title}
         lead={p.careersPage.lead}
-        image="photo-1621905251189-08b45d6a269e"
+        image="/images/scaffold-tower-crew.webp"
         crumbs={[{ href: `/${locale}`, label: p.common.home }, { href: `/${locale}/careers`, label: t.nav.careers }]}
       />
       <CareersPage t={t} p={p} locale={locale} />
