@@ -83,7 +83,7 @@ function IntroPhoto({ caption }: { caption: string }) {
       transition={{ duration: 1.4, ease }}
     >
       <div className="relative aspect-[4/3] sm:aspect-[21/9]">
-        <motion.img src="/images/offshore-night.webp" alt={caption} loading="lazy" className="absolute inset-0 h-[124%] w-full -translate-y-[12%] object-cover" style={{ y, scale }} />
+        <motion.img src="/images/offshore-night.webp" srcSet="/images/w960/offshore-night.webp 960w, /images/offshore-night.webp 1672w" sizes="(max-width: 1440px) 100vw, 1440px" alt={caption} loading="lazy" className="absolute inset-0 h-[124%] w-full -translate-y-[12%] object-cover" style={{ y, scale }} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
         <Illus src="/images/offshore-night.webp" className="bottom-auto top-4 sm:top-5" />
       </div>
@@ -98,6 +98,8 @@ function IntroPhoto({ caption }: { caption: string }) {
 /* ---------- Services: big rows, a photo follows the pointer, rows open on click ---------- */
 export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk: (slug: string) => void }) {
   const [hover, setHover] = useState<number | null>(null);
+  // The floating hover photos load only once a mouse first reaches the list, so phones never download them.
+  const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<number | null>(0);
   const listRef = useRef<HTMLUListElement>(null);
   const mx = useMotionValue(0);
@@ -127,7 +129,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
           onPointerLeave={() => setHover(null)}
         >
           {/* floating photo, fine pointers only */}
-          {!reduce && (
+          {!reduce && armed && (
             <motion.div
               className="pointer-events-none absolute left-0 top-0 z-20 hidden h-56 w-80 overflow-hidden rounded-md [@media(pointer:fine)]:block"
               style={{ x, y, translateX: "-50%", translateY: "-115%" }}
@@ -151,7 +153,7 @@ export function Services({ t, locale, onAsk }: { t: Dict; locale: Locale; onAsk:
           {t.services.items.map((s, i) => {
             const isOpen = open === i;
             return (
-              <li key={s.slug} className="border-b border-steel-700" onPointerEnter={() => setHover(i)}>
+              <li key={s.slug} className="border-b border-steel-700" onPointerEnter={(e) => { if (e.pointerType === "mouse") setArmed(true); setHover(i); }}>
                 <button
                   className="group grid w-full grid-cols-[1fr_auto] items-center gap-4 py-7 text-start sm:py-9"
                   aria-expanded={isOpen}

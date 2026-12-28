@@ -72,6 +72,10 @@ export function PageHero({
         >
           <motion.img
             src={unsplash(image, 2000)}
+            // Phones get the 960px copy where one exists; the banner is the page's main image, so it loads first.
+            srcSet={unsplash(image, 960) !== unsplash(image, 2000) ? `${unsplash(image, 960)} 960w, ${unsplash(image, 2000)} 1920w` : undefined}
+            sizes="(max-width: 1600px) 100vw, 1600px"
+            fetchPriority="high"
             alt=""
             className="absolute inset-0 h-[120%] w-full -translate-y-[10%] object-cover"
             style={{ y }}

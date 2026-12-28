@@ -117,8 +117,9 @@ export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
             </h1>
             <motion.p
               className="t-lead mt-7 text-bone/80 [@media(max-height:760px)]:mt-4"
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={ready ? { opacity: 1, y: 0 } : undefined}
+              // Painted at once (under the intro curtain) so it counts as loaded; only the slide waits for the intro.
+              initial={reduce ? false : { y: 16 }}
+              animate={ready ? { y: 0 } : undefined}
               transition={{ delay: reduce ? 0 : 0.4, duration: 0.8 }}
             >
               {t.hero.lead}
