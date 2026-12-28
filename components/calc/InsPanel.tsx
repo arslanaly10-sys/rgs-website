@@ -121,7 +121,7 @@ export function InsPanel({ locale, value: v, onChange, step, setStep, addButton,
       <section aria-label={getCalc(locale).start.services.insulate.name} className="rounded-lg border border-steel-700 p-5 sm:p-6">
         <Wizard steps={T.steps} step={step} setStep={setStep} body={body[step]} last={addButton} locale={locale} back={t.back} next={t.next} />
       </section>
-      <section aria-labelledby="ix-out" aria-live="polite" className="theme-dark rounded-lg bg-steel-900 p-5 text-bone sm:p-6">
+      <section aria-labelledby="ix-out" aria-live="polite" className="theme-blueprint bp-grid bp-panel rounded-xl p-5 text-bone sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="ix-out" className="font-display text-xl font-semibold">
             {t.result.title}
@@ -129,7 +129,7 @@ export function InsPanel({ locale, value: v, onChange, step, setStep, addButton,
           {!INS.verified && <span className="rounded-full bg-amber/15 px-3 py-1 text-xs font-semibold text-amber">{t.result.indicative}</span>}
         </div>
         <ViewSwitch view={view} setView={(x) => (setView(x), x === "3d" && track("calc_3d", { locale, service: "insulate" }))} iso={t.view.iso} three={t.view.three} />
-        <div className="mt-3 rounded-md bg-[#151b22] p-2" dir="ltr">
+        <div className="bp-sheet mt-3 rounded-md p-2" dir="ltr">
           {view === "iso" ? (
             <InsDrawing i={r.input} thickness={r.thickness} layers={r.layers} cold={r.cold} L={{ base: R.buildup.base, ins: T.materials[r.input.material].name, vb: R.buildup.vb, clad: T.claddings[r.input.cladding], thick: (mm) => `${num(mm, locale)} ${MM}`, title: T.kinds[r.input.kind].name }} />
           ) : (

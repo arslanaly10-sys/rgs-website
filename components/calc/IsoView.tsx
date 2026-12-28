@@ -11,24 +11,24 @@ const S30 = 0.5;
 const proj = ([x, y, z]: V3): [number, number] => [(x - z) * C30, (x + z) * S30 - y];
 const depth = ([x, , z]: V3) => x + z;
 
-export const TUBE: Record<Kind, string> = { standard: "#e7ebef", ledger: "#a9b4bf", transom: "#7f8b97", brace: "#f59e0b", tie: "#6b7785" };
+export const TUBE: Record<Kind, string> = { standard: "#e3f0ff", ledger: "#9cc4f5", transom: "#6f9ad6", brace: "#fbbf24", tie: "#7fa3d1" };
 const WIDTH: Record<Kind, number> = { standard: 1.6, ledger: 1.2, transom: 1, brace: 1.2, tie: 1 };
 
 type Item = { d: number; layer?: number; m?: V3; el: (key: number, s: number) => React.ReactNode };
 
 function contextItems(c: Context): Item[] {
-  const poly = (pts: V3[], fill: string, stroke = "#52606d") => (k: number, s: number) => (
+  const poly = (pts: V3[], fill: string, stroke = "#7fb6ff") => (k: number, s: number) => (
     <polygon key={k} points={pts.map((p) => proj(p).map((v) => v * s).join(",")).join(" ")} fill={fill} stroke={stroke} strokeWidth={0.8} />
   );
   if (c.type === "box" || c.type === "slab") {
     const [x0, y0, z0] = c.min;
     const [x1, y1, z1] = c.max;
-    const solid = c.type === "box" ? "#3a4552" : "#56626f";
+    const solid = c.type === "box" ? "#12305a" : "#1a3d6e";
     const op = c.type === "slab" ? 0.45 : 1;
     return [
-      { d: 0, el: poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], c.type === "box" ? "#4a5664" : "#6b7785") },
+      { d: 0, el: poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], c.type === "box" ? "#17396a" : "#22497f") },
       { d: depth([(x0 + x1) / 2, 0, (z0 + z1) / 2]), el: poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], solid) },
-      { d: depth([x1, 0, (z0 + z1) / 2]), el: poly([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], "#2f3945") },
+      { d: depth([x1, 0, (z0 + z1) / 2]), el: poly([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], "#0e2649") },
     ].map((it, n) => ({ ...it, layer: 1, d: n, el: (k: number, sc: number) => <g key={k} opacity={op}>{it.el(k, sc)}</g> }));
   }
   if (c.type === "cylinder") {
@@ -47,10 +47,10 @@ function contextItems(c: Context): Item[] {
           const x = ux * s;
           return (
             <g key={k}>
-              <path d={`M${x - rx},${top} L${x - rx},${bottom} A${rx},${ry} 0 0 0 ${x + rx},${bottom} L${x + rx},${top} Z`} fill="#3a4552" stroke="#52606d" strokeWidth={0.8} />
-              <ellipse cx={x} cy={top} rx={rx} ry={ry} fill="#4f5b69" stroke="#6b7785" strokeWidth={0.8} />
+              <path d={`M${x - rx},${top} L${x - rx},${bottom} A${rx},${ry} 0 0 0 ${x + rx},${bottom} L${x + rx},${top} Z`} fill="#12305a" stroke="#7fb6ff" strokeWidth={0.8} fillOpacity={0.85} />
+              <ellipse cx={x} cy={top} rx={rx} ry={ry} fill="#17396a" stroke="#9cc4f5" strokeWidth={0.8} />
               {Array.from({ length: 4 }, (_, n) => (
-                <path key={n} d={`M${x - rx},${top + ((n + 1) * (bottom - top)) / 5} A${rx},${ry} 0 0 0 ${x + rx},${top + ((n + 1) * (bottom - top)) / 5}`} fill="none" stroke="#52606d" strokeWidth={0.6} />
+                <path key={n} d={`M${x - rx},${top + ((n + 1) * (bottom - top)) / 5} A${rx},${ry} 0 0 0 ${x + rx},${top + ((n + 1) * (bottom - top)) / 5}`} fill="none" stroke="#4f86cc" strokeWidth={0.6} />
               ))}
             </g>
           );
@@ -62,10 +62,10 @@ function contextItems(c: Context): Item[] {
   const items: Item[] = [];
   const z = c.z;
   for (let x = 0; x <= c.length + 0.01; x += 6) {
-    for (const zz of [z - 1.5, z + 1.5]) items.push({ d: depth([x, 0, zz]), layer: 1, el: (k, s) => <line key={k} {...pl([x, 0, zz], [x, c.height * 0.8, zz], s)} stroke="#52606d" strokeWidth={3} /> });
-    items.push({ d: depth([x, 0, z]), layer: 1, el: (k, s) => <line key={k} {...pl([x, c.height * 0.8, z - 1.5], [x, c.height * 0.8, z + 1.5], s)} stroke="#52606d" strokeWidth={3} /> });
+    for (const zz of [z - 1.5, z + 1.5]) items.push({ d: depth([x, 0, zz]), layer: 1, el: (k, s) => <line key={k} {...pl([x, 0, zz], [x, c.height * 0.8, zz], s)} stroke="#7fb6ff" strokeWidth={3} /> });
+    items.push({ d: depth([x, 0, z]), layer: 1, el: (k, s) => <line key={k} {...pl([x, c.height * 0.8, z - 1.5], [x, c.height * 0.8, z + 1.5], s)} stroke="#7fb6ff" strokeWidth={3} /> });
   }
-  for (const [dz, col] of [[-0.9, "#8a6a3b"], [0, "#5d7a8c"], [0.9, "#7a8c5d"]] as [number, string][])
+  for (const [dz, col] of [[-0.9, "#38bdf8"], [0, "#7fb6ff"], [0.9, "#a5b4fc"]] as [number, string][])
     items.push({ d: depth([c.length / 2, 0, z + dz]) - 3, layer: 1, el: (k, s) => <line key={k} {...pl([0, c.height * 0.8 + 0.35, z + dz], [c.length, c.height * 0.8 + 0.35, z + dz], s)} stroke={col} strokeWidth={5} strokeLinecap="round" /> });
   return items;
 }
@@ -103,13 +103,13 @@ function IsoViewInner({ model, label }: { model: Model; label: string }) {
     const items: Item[] = [];
     model.context.forEach((c) => items.push(...contextItems(c)));
     model.nets.forEach((q) =>
-      items.push({ d: depth([(q[0][0] + q[1][0]) / 2, 0, (q[0][2] + q[1][2]) / 2]) + 0.4, m: [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[1][2]) / 2], el: (k, sc) => <polygon key={k} points={q.map((p) => proj(p).map((v) => v * sc).join(",")).join(" ")} fill="#2d8a5f" fillOpacity={0.14} stroke="none" /> }),
+      items.push({ d: depth([(q[0][0] + q[1][0]) / 2, 0, (q[0][2] + q[1][2]) / 2]) + 0.4, m: [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[1][2]) / 2], el: (k, sc) => <polygon key={k} points={q.map((p) => proj(p).map((v) => v * sc).join(",")).join(" ")} fill="#34d399" fillOpacity={0.1} stroke="none" /> }),
     );
     model.boards.forEach((b) =>
-      items.push({ d: (depth(b.c[0]) + depth(b.c[2])) / 2, m: mid(b.c[0], b.c[2]), el: (k, sc) => <polygon key={k} points={b.c.map((p) => proj(p).map((v) => v * sc).join(",")).join(" ")} fill="#d97706" fillOpacity={0.75} stroke="#b45309" strokeWidth={0.6} /> }),
+      items.push({ d: (depth(b.c[0]) + depth(b.c[2])) / 2, m: mid(b.c[0], b.c[2]), el: (k, sc) => <polygon key={k} points={b.c.map((p) => proj(p).map((v) => v * sc).join(",")).join(" ")} fill="#f59e0b" fillOpacity={0.55} stroke="#fbbf24" strokeWidth={0.6} /> }),
     );
     model.stairs.forEach(([a, b]) => items.push({ d: (depth(a) + depth(b)) / 2 + 0.05, m: mid(a, b), el: (k, sc) => <line key={k} {...pl(a, b, sc)} stroke="#f59e0b" strokeWidth={3} /> }));
-    model.tubes.forEach((t) => items.push({ d: (depth(t.a) + depth(t.b)) / 2 + (t.k === "standard" ? 0.02 : 0), m: mid(t.a, t.b), el: (k, sc) => <line key={k} {...pl(t.a, t.b, sc)} stroke={TUBE[t.k]} strokeWidth={WIDTH[t.k]} strokeLinecap="round" /> }));
+    model.tubes.forEach((t) => items.push({ d: (depth(t.a) + depth(t.b)) / 2 + (t.k === "standard" ? 0.02 : 0), m: mid(t.a, t.b), el: (k, sc) => <line key={k} {...pl(t.a, t.b, sc)} stroke={TUBE[t.k]} strokeWidth={WIDTH[t.k]} strokeLinecap="round" pathLength={1} className="bpd" style={{ animationDelay: `${Math.min(900, (t.a[1] + t.b[1]) * 22)}ms` }} /> }));
     // Scaffold parts in front of the main structure (on its visible +x / +z sides, or above it) are drawn
     // after it; parts behind it are drawn first and so are hidden by it.
     const main = model.context[0];
@@ -129,7 +129,7 @@ function IsoViewInner({ model, label }: { model: Model; label: string }) {
   }, [model]);
 
   return (
-    <svg viewBox={svg.vb} className="h-auto max-h-[420px] w-full" role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <svg key={svg.vb} viewBox={svg.vb} className="bp-draw h-auto max-h-[420px] w-full" role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
       {svg.els}
     </svg>
   );

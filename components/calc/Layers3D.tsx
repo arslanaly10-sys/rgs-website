@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Solid } from "@/lib/calc/solids";
+import { buildUp, holoSolid, holoStage, makeClip } from "@/lib/calc/holo";
 
 /* Rotatable 3D cutaway for insulation and heat-proofing. Loaded only when opened. */
 export default function Layers3D({ solids, hint, reset, failed }: { solids: Solid[]; hint: string; reset: string; failed: string }) {
@@ -22,22 +23,19 @@ export default function Layers3D({ solids, hint, reset, failed }: { solids: Soli
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x151b22);
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.5));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(8, 14, 10);
-    scene.add(sun);
+    const clip = makeClip();
     const bin: { dispose: () => void }[] = [];
     const keep = <T extends { dispose: () => void }>(o: T) => (bin.push(o), o);
     const root = new THREE.Group();
     scene.add(root);
 
     solids.forEach((s) => {
-      const mat = keep(new THREE.MeshStandardMaterial({ color: s.color, metalness: s.metal ? 0.55 : 0.05, roughness: s.metal ? 0.35 : 0.85, side: THREE.DoubleSide }));
+      // each layer keeps its material colour, drawn as a lit hologram with bright edges
+      const solid = (g: THREE.BufferGeometry) => holoSolid(g, s.color, clip, bin, { opacity: s.metal ? 0.5 : 0.72, edge: 0xcfe6ff, edgeAngle: 20 });
       if (s.t === "box") {
-        const mesh = new THREE.Mesh(keep(new THREE.BoxGeometry(...s.s)), mat);
+        const mesh = solid(new THREE.BoxGeometry(...s.s));
         mesh.position.set(...s.c);
         root.add(mesh);
         return;
@@ -57,7 +55,7 @@ export default function Layers3D({ solids, hint, reset, failed }: { solids: Soli
         shape.holes.push(hole);
       }
       const geo = keep(new THREE.ExtrudeGeometry(shape, { depth: s.len, bevelEnabled: false, curveSegments: 48 }));
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = solid(geo);
       if (s.axis === "x") mesh.rotation.y = Math.PI / 2;
       else mesh.rotation.x = -Math.PI / 2;
       mesh.position.set(...s.at);
@@ -67,10 +65,8 @@ export default function Layers3D({ solids, hint, reset, failed }: { solids: Soli
     const box = new THREE.Box3().setFromObject(root);
     const centre = box.getCenter(new THREE.Vector3());
     const size = Math.max(...box.getSize(new THREE.Vector3()).toArray(), 3);
-    const grid = new THREE.GridHelper(size * 3, 24, 0x334155, 0x243040);
-    grid.position.y = Math.min(0, box.min.y) - 0.01;
-    scene.add(grid);
-    bin.push({ dispose: () => (grid.geometry.dispose(), (grid.material as THREE.Material).dispose()) });
+    holoStage(renderer, scene, size, Math.min(0, box.min.y), bin);
+    const stopBuild = buildUp(scene, clip, box.min.y - 0.05, box.max.y + 0.2, size * 1.8, bin, 1.4);
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.05, size * 30);
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -100,6 +96,7 @@ export default function Layers3D({ solids, hint, reset, failed }: { solids: Soli
     };
     loop();
     return () => {
+      stopBuild();
       cancelAnimationFrame(id);
       ro.disconnect();
       controls.dispose();

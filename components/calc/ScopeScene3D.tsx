@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { gsap } from "gsap";
 import type { Prim, Scene } from "@/lib/calc/sceneModel";
+import { holoGlow, holoSolid, holoStage, makeClip } from "@/lib/calc/holo";
 
 /*
  * The whole request on one structure. Each part (structure, a service layer, one scaffold lift)
@@ -29,38 +30,28 @@ export default function ScopeScene3D({ scene, hint, reset, failed, legend }: { s
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x151b22);
     el.appendChild(renderer.domElement);
     const s3 = new THREE.Scene();
-    s3.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.7);
-    sun.position.set(scene.size * 0.6, scene.size * 1.2, scene.size * 0.8);
-    s3.add(sun);
+    const clip = makeClip();
     const bin: { dispose: () => void }[] = [];
     const keep = <T extends { dispose: () => void }>(o: T) => (bin.push(o), o);
-    const mats = new Map<string, THREE.Material>();
-    const mat = (color: number, metal = false) => {
-      const k = `${color}-${metal}`;
-      if (!mats.has(k)) mats.set(k, keep(new THREE.MeshStandardMaterial({ color, metalness: metal ? 0.55 : 0.05, roughness: metal ? 0.38 : 0.85, side: THREE.DoubleSide })));
-      return mats.get(k)!;
-    };
     const tubeR = Math.max(0.035, scene.size * 0.0016);
     const tubeGeo = keep(new THREE.CylinderGeometry(tubeR, tubeR, 1, 6, 1, true));
-    const tubeMat = mat(0xf59e0b, true);
+    const tubeMat = holoGlow(0xfbbf24, clip, bin, 0.95);
     const up = new THREE.Vector3(0, 1, 0);
 
     const build = (p: Prim, g: THREE.Group) => {
       if (p.t === "box") {
-        const m = new THREE.Mesh(keep(new THREE.BoxGeometry(...p.s)), mat(p.color, p.metal));
+        const m = holoSolid(new THREE.BoxGeometry(...p.s), p.color, clip, bin, { opacity: p.metal ? 0.3 : 0.55, edge: 0xcfe6ff });
         m.position.set(...p.c);
         g.add(m);
       } else if (p.t === "cyl") {
-        const m = new THREE.Mesh(keep(new THREE.CylinderGeometry(p.r, p.r, p.h, 48, 1, !!p.open)), mat(p.color, p.metal));
+        const m = holoSolid(new THREE.CylinderGeometry(p.r, p.r, p.h, 48, 1, !!p.open), p.color, clip, bin, { opacity: p.metal ? 0.3 : 0.55, edge: 0xcfe6ff, edgeAngle: 1 });
         m.position.set(...p.c);
         if (p.axis === "x") m.rotation.z = Math.PI / 2;
         g.add(m);
       } else if (p.t === "cone") {
-        const m = new THREE.Mesh(keep(new THREE.ConeGeometry(p.r, p.h, 48)), mat(p.color, p.metal));
+        const m = holoSolid(new THREE.ConeGeometry(p.r, p.h, 48), p.color, clip, bin, { opacity: 0.3, edge: 0xcfe6ff, edgeAngle: 1 });
         m.position.set(...p.c);
         g.add(m);
       }
@@ -99,10 +90,7 @@ export default function ScopeScene3D({ scene, hint, reset, failed, legend }: { s
     const box = new THREE.Box3().setFromObject(root);
     const centre = box.getCenter(new THREE.Vector3());
     const size = Math.max(...box.getSize(new THREE.Vector3()).toArray(), 4) * (scene.kind === "rack" ? 0.6 : 1);
-    const grid = new THREE.GridHelper(size * 2.4, 24, 0x334155, 0x243040);
-    grid.position.y = Math.min(0, box.min.y) - 0.01;
-    s3.add(grid);
-    bin.push({ dispose: () => (grid.geometry.dispose(), (grid.material as THREE.Material).dispose()) });
+    holoStage(renderer, s3, size, Math.min(0, box.min.y), bin);
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, size * 30);
     const controls = new OrbitControls(camera, renderer.domElement);

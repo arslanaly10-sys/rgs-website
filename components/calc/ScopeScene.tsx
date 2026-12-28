@@ -27,7 +27,7 @@ export function ScopeScene({ list, locale, auto = 0 }: { list: Item[]; locale: "
 
   if (!scene) return null;
   return (
-    <section aria-labelledby="sx-title" className="mt-6 rounded-xl border border-steel-700 bg-steel-900 p-5 sm:p-6">
+    <section aria-labelledby="sx-title" className="theme-blueprint bp-grid bp-panel mt-6 rounded-xl p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="sx-title" className="font-display text-xl font-bold text-bone">{A.scene}</h2>

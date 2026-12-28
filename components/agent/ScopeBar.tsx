@@ -5,6 +5,7 @@ import { getAgent } from "@/content/agent";
 import { stat, track } from "@/lib/track";
 import { useAgent } from "./useAgent";
 import { ChatView, MicButton } from "./ChatView";
+import { PhotoScan, type PhotoSample } from "./PhotoScan";
 
 const LABELS = {
   en: { thinking: "Working out your scope…", tools: { set_scope: "Filling in the calculator", submit_quote_request: "Preparing your request", get_service: "Checking the service scope" } as Record<string, string>, offline: "", busy: "Lots of requests right now. Try again in a minute.", refusal: "I can't help with that one. Call 9200 16 980.", error: "Something went wrong. Try again, or use the tabs below." },
@@ -53,6 +54,16 @@ export function ScopeBar({ locale }: { locale: "en" | "ar" }) {
     else say(r.text === "dwg" ? A.dwg : r.text === "tooBig" ? A.tooBig : r.text === "demoRead" ? A.demoRead : A.readError);
   };
 
+  // Photo to 3D, scripted sample: the sample's own description runs through the local reader
+  const photo = async (p: PhotoSample) => {
+    stat("agent_upload", { kind: "photo-demo" });
+    const { parseJob } = await import("@/lib/agent/parse");
+    const r = parseJob(p.text[locale]);
+    if (!r.items.length) return;
+    applyScope(r.items, "demo");
+    say(`${locale === "ar" ? "صورة نموذجية: " : "Sample photo: "}${p.text[locale]}.\n\n${A.readDone(r.items.length)}`);
+  };
+
   const sample = async () => {
     const res = await fetch("/samples/rgs-sample-tank.dxf");
     const blob = await res.blob();
@@ -60,7 +71,7 @@ export function ScopeBar({ locale }: { locale: "en" | "ar" }) {
   };
 
   return (
-    <section aria-labelledby="ax-title" className="mb-6 overflow-hidden rounded-xl border border-amber/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(180,83,9,0.22),transparent_55%)] bg-steel-900">
+    <section aria-labelledby="ax-title" className="theme-blueprint bp-grid bp-panel mb-6 overflow-hidden rounded-2xl">
       <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-tag-green" aria-hidden />
@@ -137,6 +148,7 @@ export function ScopeBar({ locale }: { locale: "en" | "ar" }) {
             </button>
           </div>
         )}
+        <PhotoScan locale={locale} disabled={busy || reading} onRead={photo} />
         <p className="mt-3 text-[0.7rem] text-steel-400">{ai === false ? A.demoNote : A.uploadHint}</p>
       </div>
     </section>

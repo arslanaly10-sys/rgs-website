@@ -28,6 +28,7 @@ import { FirePanel } from "./FirePanel";
 
 type Locale = "en" | "ar";
 const Scaffold3D = dynamic(() => import("./Scaffold3D"), { ssr: false, loading: () => <div className="grid h-[320px] place-items-center text-sm text-galv">…</div> });
+const Compare3D = dynamic(() => import("./Compare3D"), { ssr: false, loading: () => <div className="grid h-[300px] place-items-center text-sm text-galv">…</div> });
 
 const SERVICES: Service[] = ["scaffold", "insulate", "waterproof", "heat", "fire"];
 const READY: Service[] = ["scaffold", "insulate", "waterproof", "heat", "fire"];
@@ -179,7 +180,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const [stepW, setStepW] = useState(0);
   const [stepF, setStepF] = useState(0);
   const [list, setList] = useState<Item[]>([]);
-  const [view, setView] = useState<"iso" | "3d">("iso");
+  const [view, setView] = useState<"iso" | "3d" | "cmp">("iso");
   const [mode, setMode] = useState<null | "send" | "visit">(null);
   const [copied, setCopied] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -431,7 +432,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const total = tl.erect + tl.hire + tl.dismantle;
 
   return (
-    <div id="calculator" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12">
+    <div id="calculator" className="calc-warm mx-auto max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12">
       <ScopeBar locale={locale} />
       <div ref={top} className="scroll-mt-24" />
       {/* service tabs */}
@@ -525,7 +526,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
             </section>
 
             {/* result */}
-            <section aria-labelledby="cx-out" aria-live="polite" className="theme-dark rounded-lg bg-steel-900 p-5 text-bone sm:p-6">
+            <section aria-labelledby="cx-out" aria-live="polite" className="theme-blueprint bp-grid bp-panel rounded-xl p-5 text-bone sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="cx-out" className="font-display text-xl font-semibold">
                   {t.result.title}
@@ -533,22 +534,23 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
                 {!ASSUME.verified && <span className="rounded-full bg-amber/15 px-3 py-1 text-xs font-semibold text-amber">{t.result.indicative}</span>}
               </div>
               <div role="tablist" aria-label={t.view.iso} className="mt-4 inline-flex rounded-full border border-steel-700 p-1">
-                {(["iso", "3d"] as const).map((v) => (
+                {(["iso", "3d", "cmp"] as const).map((v) => (
                   <button
                     key={v}
                     type="button"
                     role="tab"
                     aria-selected={view === v}
-                    onClick={() => (setView(v), v === "3d" && track("calc_3d", { locale, structure: input.structure }))}
+                    onClick={() => (setView(v), v !== "iso" && track(v === "3d" ? "calc_3d" : "calc_compare", { locale, structure: input.structure }))}
                     className={`min-h-9 rounded-full px-4 text-sm font-semibold ${view === v ? "bg-bone text-black" : "text-bone/80"}`}
                   >
-                    {v === "iso" ? t.view.iso : t.view.three}
+                    {v === "iso" ? t.view.iso : v === "3d" ? t.view.three : t.compare.tab}
                   </button>
                 ))}
               </div>
-              <div className="mt-3 rounded-md bg-[#151b22] p-2" dir="ltr">
-                {view === "iso" ? <IsoView model={model} label={`${t.structure.items[input.structure].name}, ${t.view.iso}`} /> : <Scaffold3D model={model} hint={t.view.drag} reset={t.view.reset} failed={t.view.failed} />}
+              <div className="bp-sheet mt-3 rounded-md p-2" dir="ltr">
+                {view === "iso" ? <IsoView model={model} label={`${t.structure.items[input.structure].name}, ${t.view.iso}`} /> : view === "3d" ? <Scaffold3D model={model} hint={t.view.drag} reset={t.view.reset} failed={t.view.failed} /> : <Compare3D model={model} failed={t.view.failed} />}
               </div>
+              {view === "cmp" && <CompareCards t={t} locale={locale} input={input} onUse={(s) => (set("system", s), setView("3d"))} />}
 
               <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {kpis.map(([v, k]) => (
@@ -832,5 +834,61 @@ function ServiceIcon({ s }: { s: Service }) {
       <path {...p} d="M20 4c2 6 9 9 9 18a9 9 0 0 1-18 0c0-5 3-7 4-11 2 3 3 4 5 4-1-4-1-7 0-11Z" />
       <path {...p} d="M6 36h28" />
     </svg>
+  );
+}
+
+/** The three systems on this job, with the engine's own figures for each and plain pros and cons. */
+function CompareCards({ t, locale, input, onUse }: { t: CalcDict; locale: Locale; input: ScaffoldInput; onUse: (s: System) => void }) {
+  const C = t.compare;
+  const DOT: Record<System, string> = { ringlock: "bg-[#fbbf24]", cuplock: "bg-[#34d399]", tube: "bg-[#f472b6]" };
+  const rows = (["ringlock", "cuplock", "tube"] as System[]).map((s) => ({ s, q: quantities({ ...input, system: s }) }));
+  return (
+    <div className="mt-3">
+      <p className="text-sm text-galv">{C.lead}</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {rows.map(({ s, q }) => (
+          <div key={s} className={`flex flex-col rounded-md border p-3 ${input.system === s ? "border-amber bg-amber/10" : "border-steel-700 bg-steel-900/60"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <b className="font-display text-base">{t.system.items[s].name}</b>
+              {input.system === s && <span className="rounded-full bg-amber px-2 py-0.5 text-[0.65rem] font-bold text-black">{C.current}</span>}
+            </div>
+            <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-galv">
+              <span className={`h-2 w-2 rounded-full ${DOT[s]}`} aria-hidden />
+              {C.joint[s]}
+            </span>
+            <dl className="mt-3 grid grid-cols-2 gap-2">
+              <div>
+                <dd className="font-display text-lg font-bold tabular-nums">{range(q.erectDays, locale)}</dd>
+                <dt className="text-[0.7rem] text-galv">{C.erect}</dt>
+              </div>
+              <div>
+                <dd className="font-display text-lg font-bold tabular-nums">{range(q.tonnes, locale, 1)}</dd>
+                <dt className="text-[0.7rem] text-galv">{C.weight}</dt>
+              </div>
+            </dl>
+            <p className="mt-3 text-xs font-semibold text-tag-green">{C.good}</p>
+            <ul className="mt-1 list-disc space-y-0.5 ps-4 text-xs text-bone/85">
+              {C.points[s].good.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs font-semibold text-amber">{C.watch}</p>
+            <ul className="mt-1 list-disc space-y-0.5 ps-4 text-xs text-bone/85">
+              {C.points[s].watch.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+            {input.system !== s && (
+              <div className="mt-auto pt-3">
+                <button type="button" onClick={() => onUse(s)} className="min-h-9 rounded-full border border-steel-600 px-3 text-xs font-semibold text-bone hover:border-amber hover:text-amber">
+                  {C.use}
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[0.7rem] text-galv">{C.note}</p>
+    </div>
   );
 }

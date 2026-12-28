@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Kind, Model } from "@/lib/calc/scaffold";
+import { buildUp, HOLO, holoGlow, holoSolid, holoStage, makeClip } from "@/lib/calc/holo";
 
 /* Rotatable 3D model of the scaffold. Loaded only when the visitor opens it, so three.js
    never weighs on the page start-up. One instanced mesh per tube kind keeps it fast. */
 
-const COLOR: Record<Kind, number> = { standard: 0xdfe4e9, ledger: 0xaab4be, transom: 0x8994a0, brace: 0xf59e0b, tie: 0x6b7785 };
+const COLOR: Record<Kind, number> = { standard: 0xe3f0ff, ledger: 0x9cc4f5, transom: 0x6f9ad6, brace: 0xfbbf24, tie: 0x7fa3d1 };
 const RADIUS: Record<Kind, number> = { standard: 0.05, ledger: 0.04, transom: 0.035, brace: 0.035, tie: 0.03 };
 
 export default function Scaffold3D({ model, hint, reset, failed }: { model: Model; hint: string; reset: string; failed: string }) {
@@ -27,14 +28,10 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x151b22);
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-    sun.position.set(30, 60, 40);
-    scene.add(sun);
+    const clip = makeClip();
 
     const disposables: { dispose: () => void }[] = [];
     const track = <T extends { dispose: () => void }>(o: T) => (disposables.push(o), o);
@@ -53,7 +50,7 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
       const list = model.tubes.filter((t) => t.k === k);
       if (!list.length) return;
       const geo = track(new THREE.CylinderGeometry(RADIUS[k], RADIUS[k], 1, 6));
-      const mat = track(new THREE.MeshStandardMaterial({ color: COLOR[k], metalness: 0.6, roughness: 0.4 }));
+      const mat = holoGlow(COLOR[k], clip, disposables);
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
@@ -77,16 +74,16 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
       const g = track(new THREE.BufferGeometry());
       g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
       g.computeVertexNormals();
-      const mat = track(new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, transparent: opacity < 1, opacity, roughness: 0.8, depthWrite: opacity >= 1 }));
+      const mat = track(new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity, depthWrite: false, clippingPlanes: [clip] }));
       root.add(new THREE.Mesh(g, mat));
     };
-    quads(model.boards.map((b) => b.c.map((p) => [p[0], p[1] + 0.03, p[2]] as [number, number, number])), 0xd97706, 1);
-    quads(model.nets, 0x2d8a5f, 0.18);
+    quads(model.boards.map((b) => b.c.map((p) => [p[0], p[1] + 0.03, p[2]] as [number, number, number])), HOLO.amber, 0.55);
+    quads(model.nets, 0x34d399, 0.1);
 
     // stair flights
     model.stairs.forEach(([a, b]) => {
       const geo = track(new THREE.BoxGeometry(1, 0.06, 0.9));
-      const mat = track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6 }));
+      const mat = holoGlow(HOLO.amber, clip, disposables, 0.8);
       const s = new THREE.Mesh(geo, mat);
       const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
       s.position.copy(A.clone().add(B).multiplyScalar(0.5));
@@ -96,20 +93,20 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
     });
 
     // what the scaffold is for
-    const solid = track(new THREE.MeshStandardMaterial({ color: 0x4a5664, roughness: 0.9 }));
-    const steel = track(new THREE.MeshStandardMaterial({ color: 0x6b7785, metalness: 0.5, roughness: 0.5 }));
+    const SOLID = 0x1d4a86, STEEL = 0x2d6bb5;
     model.context.forEach((c) => {
       if (c.type === "box" || c.type === "slab") {
         const g = track(new THREE.BoxGeometry(c.max[0] - c.min[0], c.max[1] - c.min[1], c.max[2] - c.min[2]));
-        const mesh = new THREE.Mesh(g, c.type === "box" ? solid : steel);
+        const mesh = holoSolid(g, c.type === "box" ? SOLID : STEEL, clip, disposables, { opacity: c.type === "box" ? 0.28 : 0.2 });
         mesh.position.set((c.min[0] + c.max[0]) / 2, (c.min[1] + c.max[1]) / 2, (c.min[2] + c.max[2]) / 2);
         root.add(mesh);
       } else if (c.type === "cylinder") {
-        const g = track(new THREE.CylinderGeometry(c.r, c.r, c.h, 48));
-        const mesh = new THREE.Mesh(g, steel);
+        const g = new THREE.CylinderGeometry(c.r, c.r, c.h, 48, 6, true);
+        const mesh = holoSolid(g, STEEL, clip, disposables, { opacity: 0.24, edgeAngle: 1 });
         mesh.position.set(c.centre[0], c.h / 2, c.centre[2]);
         root.add(mesh);
       } else {
+        const steel = holoGlow(HOLO.lineSoft, clip, disposables, 0.9);
         const colGeo = track(new THREE.BoxGeometry(0.3, c.height * 0.8, 0.3));
         for (let x = 0; x <= c.length + 0.01; x += 6)
           for (const z of [c.z - 1.5, c.z + 1.5]) {
@@ -118,8 +115,9 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
             root.add(col);
           }
         const pipeGeo = track(new THREE.CylinderGeometry(0.25, 0.25, c.length, 16));
+        const pipeMat = holoGlow(0x38bdf8, clip, disposables, 0.7);
         [-0.9, 0, 0.9].forEach((dz) => {
-          const p = new THREE.Mesh(pipeGeo, steel);
+          const p = new THREE.Mesh(pipeGeo, pipeMat);
           p.rotation.z = Math.PI / 2;
           p.position.set(c.length / 2, c.height * 0.8 + 0.3, c.z + dz);
           root.add(p);
@@ -129,9 +127,8 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
 
     // ground
     const size = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, box.max.y, 10);
-    const ground = new THREE.GridHelper(size * 2, 20, 0x334155, 0x243040);
-    scene.add(ground);
-    disposables.push({ dispose: () => (ground.geometry.dispose(), (ground.material as THREE.Material).dispose()) });
+    holoStage(renderer, scene, size, 0, disposables);
+    const stopBuild = buildUp(scene, clip, 0, box.max.y + 1, size * 1.6, disposables);
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, size * 20);
     const home = () => {
@@ -165,6 +162,7 @@ export default function Scaffold3D({ model, hint, reset, failed }: { model: Mode
     loop();
 
     return () => {
+      stopBuild();
       cancelAnimationFrame(id);
       ro.disconnect();
       controls.dispose();

@@ -38,7 +38,7 @@ export default async function CalcLayout({ children, params }: { children: React
   if (!isCalcLocale(lang)) notFound();
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${poppins.variable} ${inter.variable} ${plexArabic.variable}`}>
-      <body className="min-h-screen overflow-x-clip bg-black">
+      <body className="calc-warm min-h-screen overflow-x-clip bg-black">
         {children}
         <Analytics />
       </body>
