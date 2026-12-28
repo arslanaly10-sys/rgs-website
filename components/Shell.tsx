@@ -24,7 +24,7 @@ export function Shell({ t, locale, children, assistant = false }: { t: Dict; loc
         {children}
       </main>
       <Footer t={t} locale={locale} />
-      {/* The assistant only shows once its API key is set, so visitors never meet a button that cannot answer */}
+      {/* Without an API key the assistant runs its labelled demo mode: it builds calculator scopes from typed jobs */}
       {assistant && <Assistant locale={locale} />}
       <Consent locale={locale} />
     </>

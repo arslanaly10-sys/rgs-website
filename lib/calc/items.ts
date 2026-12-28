@@ -8,9 +8,9 @@ import { FIRE_DEFAULT, fireClean, type FireInput } from "./fire";
 
 export type Item = { s: "scaffold"; v: ScaffoldInput } | { s: "insulate"; v: InsInput } | { s: "heat"; v: RoofInput } | { s: "waterproof"; v: WpInput } | { s: "fire"; v: FireInput };
 
-const DEF = { scaffold: DEFAULT_INPUT, insulate: INS_DEFAULT, heat: ROOF_DEFAULT, waterproof: WP_DEFAULT, fire: FIRE_DEFAULT } as const;
-const KEYS = { scaffold: Object.keys(DEFAULT_INPUT), insulate: Object.keys(INS_DEFAULT), heat: Object.keys(ROOF_DEFAULT), waterproof: Object.keys(WP_DEFAULT), fire: Object.keys(FIRE_DEFAULT) } as Record<Item["s"], string[]>;
-const ENUMS: Record<string, string[]> = {
+export const DEF = { scaffold: DEFAULT_INPUT, insulate: INS_DEFAULT, heat: ROOF_DEFAULT, waterproof: WP_DEFAULT, fire: FIRE_DEFAULT } as const;
+export const KEYS = { scaffold: Object.keys(DEFAULT_INPUT), insulate: Object.keys(INS_DEFAULT), heat: Object.keys(ROOF_DEFAULT), waterproof: Object.keys(WP_DEFAULT), fire: Object.keys(FIRE_DEFAULT) } as Record<Item["s"], string[]>;
+export const ENUMS: Record<string, string[]> = {
   kind: ["pipe", "tank", "duct", "equipment"],
   material: ["rockwool", "calsil", "pir", "cellglass"],
   cladding: ["aluminium", "stainless", "galvanised"],
@@ -72,4 +72,48 @@ export function decodeItems(s: string): Item[] | null {
 /* The scaffold decoder already validates its own fields; feed it one row in its own format. */
 function encodeScaffoldRow(row: unknown[]) {
   return b64(JSON.stringify([row]));
+}
+
+/**
+ * Builds a valid item from loose values (from the AI agent, the text parser or a drawing):
+ * unknown keys and wrong types are dropped, then the engine's own clean() clamps the sizes.
+ */
+export function makeItem(s: Item["s"], values: Record<string, unknown>, base?: Item["v"]): Item {
+  const def = (base ?? DEF[s]) as Record<string, unknown>;
+  const row = KEYS[s].map((k) => {
+    const v = values[k];
+    if (typeof def[k] === "number" && typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
+    return v === undefined ? def[k] : v;
+  });
+  if (s === "scaffold") {
+    const o = fix(def, KEYS.scaffold, row) as unknown as ScaffoldInput;
+    if (!["ringlock", "cuplock", "tube"].includes(o.system)) o.system = (def.system as ScaffoldInput["system"]) ?? "ringlock";
+    const structures = ["facade", "tank", "rack", "birdcage", "tower", "cantilever", "stair", "loading"];
+    if (!structures.includes(o.structure)) o.structure = "facade";
+    if (!["light", "medium", "heavy"].includes(o.duty)) o.duty = "medium";
+    return { s, v: clean(o) };
+  }
+  if (s === "insulate") return { s, v: insClean(fix(def as InsInput, KEYS.insulate, row)) };
+  if (s === "heat") return { s, v: roofClean(fix(def as RoofInput, KEYS.heat, row)) };
+  if (s === "waterproof") return { s, v: wpClean(fix(def as WpInput, KEYS.waterproof, row)) };
+  const f = fix(def as FireInput, KEYS.fire, row);
+  if (![30, 60, 90, 120].includes(f.rating)) f.rating = 60;
+  return { s, v: fireClean(f) };
+}
+
+/** A rough size band for the anonymous usage dashboard: small, medium or large. */
+export function sizeOf(it: Item): "s" | "m" | "l" {
+  const band = (x: number, a: number, b: number) => (x < a ? "s" : x < b ? "m" : "l");
+  switch (it.s) {
+    case "scaffold":
+      return band(it.v.height, 10, 30);
+    case "insulate":
+      return it.v.kind === "tank" ? band(it.v.diameter, 10, 30) : band(it.v.kind === "equipment" ? 0 : it.v.length, 50, 300);
+    case "waterproof":
+      return band(it.v.length * it.v.width, 300, 2000);
+    case "heat":
+      return band(it.v.length * it.v.width, 300, 2000);
+    case "fire":
+      return it.v.measure === "tonnes" ? band(it.v.tonnes, 50, 300) : band(it.v.area, 500, 3000);
+  }
 }

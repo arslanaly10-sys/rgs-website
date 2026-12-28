@@ -58,3 +58,29 @@ export async function submitLead(payload: Record<string, unknown>): Promise<Lead
     return { ok: false };
   }
 }
+
+/** Where this visit came from, for the team dashboard: the rgsksa.com embed, WhatsApp, the new site or direct. */
+function visitSource(): string {
+  try {
+    if (new URLSearchParams(location.search).has("embed") || window.self !== window.top) return "embed";
+    const r = document.referrer;
+    const u = sessionStorage.getItem("rgs-utm") ?? "";
+    if (/whatsapp|wa\.me/i.test(r + u)) return "whatsapp";
+    if (/rgsksa\.com/i.test(r)) return "rgsksa";
+    if (r && new URL(r).host !== location.host) return "referral";
+    return r ? "site" : "direct";
+  } catch {
+    return "direct";
+  }
+}
+
+/**
+ * An anonymous count for the RGS usage dashboard: an event name and a few labels, no personal
+ * data, no cookies. The server ignores it when no store is connected.
+ */
+export function stat(e: string, props: { svc?: string; kind?: string; size?: string } = {}) {
+  try {
+    const body = JSON.stringify({ e, src: visitSource(), loc: document.documentElement.lang === "ar" ? "ar" : "en", ...props });
+    if (!navigator.sendBeacon?.("/api/stats", new Blob([body], { type: "application/json" }))) fetch("/api/stats", { method: "POST", body, keepalive: true, headers: { "content-type": "application/json" } }).catch(() => {});
+  } catch {}
+}

@@ -1,10 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { PHONE, WHATSAPP, type Locale } from "@/content";
 import { track } from "@/lib/track";
+import { getAgent } from "@/content/agent";
+import { useAgent } from "./agent/useAgent";
+import { ChatView, MicButton } from "./agent/ChatView";
 
 const S = {
   en: {
@@ -13,12 +16,13 @@ const S = {
     badge: "AI",
     hello: "Hi, I'm the RGS assistant. Tell me about your site and I'll point you to the right access solution, or put a quote request together for our team.",
     chips: ["Which scaffold do I need?", "Rent cuplock scaffold", "Get a quote", "Your certifications"],
+    hello2: "Describe a job, like \"insulate a 20 m tank, 15 m high\", and I'll build the scope in the calculator.",
     placeholder: "Ask about scaffolding, rental or a quote…",
     send: "Send",
     close: "Close assistant",
     reset: "New chat",
     thinking: "Looking that up…",
-    tools: { get_service: "Checking the service scope", search_rental: "Searching the rental catalogue", find_projects: "Finding similar projects", submit_quote_request: "Sending your request to the team", whatsapp_handoff: "Opening WhatsApp" } as Record<string, string>,
+    tools: { get_service: "Checking the service scope", search_rental: "Searching the rental catalogue", find_projects: "Finding similar projects", set_scope: "Building your scope in the calculator", submit_quote_request: "Preparing your request", whatsapp_handoff: "Opening WhatsApp" } as Record<string, string>,
     lead: "Request sent",
     leadRef: "Reference",
     leadFail: "We couldn't send it automatically. Use WhatsApp below.",
@@ -36,12 +40,13 @@ const S = {
     badge: "ذكاء اصطناعي",
     hello: "مرحباً، أنا مساعد RGS. أخبرني عن موقعك وسأرشدك إلى حل الوصول المناسب، أو أجهّز طلب عرض سعر لفريقنا.",
     chips: ["ما نوع السقالة المناسبة لي؟", "استئجار سقالات كبلوك", "أريد عرض سعر", "ما شهاداتكم؟"],
+    hello2: "صف عملاً، مثل \"عزل خزان بقطر ٢٠ م وارتفاع ١٥ م\"، وسأجهّز النطاق في الحاسبة.",
     placeholder: "اسأل عن السقالات أو التأجير أو عرض سعر…",
     send: "إرسال",
     close: "إغلاق المساعد",
     reset: "محادثة جديدة",
     thinking: "أبحث عن ذلك…",
-    tools: { get_service: "أراجع نطاق الخدمة", search_rental: "أبحث في كتالوج التأجير", find_projects: "أبحث عن مشاريع مشابهة", submit_quote_request: "أرسل طلبك إلى الفريق", whatsapp_handoff: "أفتح واتساب" } as Record<string, string>,
+    tools: { get_service: "أراجع نطاق الخدمة", search_rental: "أبحث في كتالوج التأجير", find_projects: "أبحث عن مشاريع مشابهة", set_scope: "أجهّز نطاقك في الحاسبة", submit_quote_request: "أجهّز طلبك", whatsapp_handoff: "أفتح واتساب" } as Record<string, string>,
     lead: "أُرسل الطلب",
     leadRef: "الرقم المرجعي",
     leadFail: "تعذّر الإرسال تلقائياً. استخدم واتساب أدناه.",
@@ -55,43 +60,16 @@ const S = {
   },
 };
 
-type Card = { kind: "lead"; ref: string; delivered: boolean } | { kind: "wa"; url: string };
-type Msg = { role: "user" | "assistant"; content: string; cards?: Card[]; error?: string };
-
-/** Minimal formatting for model replies: paragraphs, "- " lists and **bold**. Text only, no HTML. */
-function Rich({ text }: { text: string }) {
-  const bold = (line: string) =>
-    line.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith("**") && p.endsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : <Fragment key={i}>{p}</Fragment>));
-  const blocks: ReactNode[] = [];
-  let list: string[] = [];
-  const flush = () => {
-    if (list.length) blocks.push(<ul key={blocks.length} className="my-1 list-disc space-y-1 ps-5">{list.map((l, i) => <li key={i}>{bold(l)}</li>)}</ul>);
-    list = [];
-  };
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (/^[-*•]\s+/.test(line)) list.push(line.replace(/^[-*•]\s+/, ""));
-    else {
-      flush();
-      if (line) blocks.push(<p key={blocks.length}>{bold(line.replace(/^#+\s*/, ""))}</p>);
-    }
-  }
-  flush();
-  return <div className="space-y-2">{blocks}</div>;
-}
-
 export function Assistant({ locale }: { locale: Locale }) {
   const s = S[locale];
   const reduce = useReducedMotion();
-  const lift = /\/rental$/.test(usePathname() ?? ""); // the rental page has its own bottom bar on mobile
+  const lift = /\/(rental|instant-scope)$/.test(usePathname() ?? ""); // these pages have their own bottom bar on mobile
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const A = getAgent(locale);
+  const { msgs, busy, status, ai, ask: askAgent, playDemo, sendConfirm, reset } = useAgent(locale, "site", s);
   const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduce ? "auto" : "smooth" });
@@ -105,73 +83,12 @@ export function Assistant({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  const ask = async (text: string) => {
-    const q = text.trim().slice(0, 2000);
-    if (!q || busy) return;
-    const history: Msg[] = [...msgs, { role: "user", content: q }];
-    setMsgs([...history, { role: "assistant", content: "" }]);
+  const ask = (text: string) => {
     setInput("");
-    setBusy(true);
-    setStatus(s.thinking);
-    track("assistant_message", { locale, turn: history.filter((m) => m.role === "user").length });
-
-    const patch = (fn: (m: Msg) => Msg) => setMsgs((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    try {
-      const res = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        signal: ctrl.signal,
-        body: JSON.stringify({
-          locale,
-          messages: history
-            .filter((m) => m.content && !m.error)
-            .slice(-20)
-            .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
-            .filter((m, i, a) => !(i === 0 && m.role === "assistant") && !(i > 0 && a[i - 1].role === m.role)),
-        }),
-      });
-      if (!res.ok || !res.body) {
-        const code = res.status === 503 ? s.offline : res.status === 429 ? s.busy : s.error;
-        patch((m) => ({ ...m, error: code, cards: [{ kind: "wa", url: `https://wa.me/${WHATSAPP}` }] }));
-        return;
-      }
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const ev = JSON.parse(line);
-          if (ev.t === "text") {
-            setStatus("");
-            patch((m) => ({ ...m, content: m.content + ev.d }));
-          } else if (ev.t === "tool") setStatus(s.tools[ev.name] ?? s.thinking);
-          else if (ev.t === "lead") {
-            patch((m) => ({ ...m, cards: [...(m.cards ?? []), { kind: "lead", ref: ev.ref, delivered: ev.delivered }] }));
-            track("assistant_lead", { locale, delivered: ev.delivered });
-          } else if (ev.t === "wa") patch((m) => ({ ...m, cards: [...(m.cards ?? []), { kind: "wa", url: ev.url }] }));
-          else if (ev.t === "error") {
-            const code = ev.code === "busy" ? s.busy : ev.code === "refusal" ? s.refusal : s.error;
-            patch((m) => ({ ...m, error: m.content ? undefined : code }));
-          }
-        }
-      }
-    } catch {
-      if (!ctrl.signal.aborted) patch((m) => ({ ...m, error: s.error }));
-    } finally {
-      setBusy(false);
-      setStatus("");
-    }
+    askAgent(text);
   };
+  // the calculator is on this page (Instant Scope): jump to it; elsewhere open it
+  const scopeHref = `/${locale}/instant-scope#calculator`;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -229,11 +146,11 @@ export function Assistant({ locale }: { locale: Locale }) {
               <div className="flex items-center gap-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-tag-green" aria-hidden />
                 <h2 className="font-display text-xl font-bold uppercase">{s.title}</h2>
-                <span className="rounded-full border border-amber/50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-amber">{s.badge}</span>
+                <span className="rounded-full border border-amber/50 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-amber">{ai === false ? A.demo : s.badge}</span>
               </div>
               <div className="flex items-center gap-1">
                 {msgs.length > 0 && (
-                  <button type="button" onClick={() => { abortRef.current?.abort(); setMsgs([]); }} className="rounded-full px-3 py-1.5 text-xs text-galv hover:text-amber">
+                  <button type="button" onClick={reset} className="rounded-full px-3 py-1.5 text-xs text-galv hover:text-amber">
                     {s.reset}
                   </button>
                 )}
@@ -243,8 +160,15 @@ export function Assistant({ locale }: { locale: Locale }) {
 
             <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5 text-[0.95rem] leading-relaxed" aria-live="polite">
               <div className="max-w-[90%] rounded-2xl rounded-ss-sm bg-steel-800 px-4 py-3 text-bone/90">{s.hello}</div>
+              {msgs.length === 0 && <div className="max-w-[90%] rounded-2xl rounded-ss-sm bg-steel-800 px-4 py-3 text-bone/90">{s.hello2}</div>}
+              {msgs.length === 0 && ai === false && <p className="text-xs text-galv">{A.demoNote}</p>}
               {msgs.length === 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
+                  {A.demos.map((c, i) => (
+                    <button key={c} type="button" onClick={() => playDemo(i)} className="rounded-full border border-amber/60 px-3.5 py-2 text-sm text-amber transition-colors hover:bg-amber hover:text-black">
+                      {c}
+                    </button>
+                  ))}
                   {s.chips.map((c) => (
                     <button key={c} type="button" onClick={() => ask(c)} className="rounded-full border border-steel-600 px-3.5 py-2 text-sm text-bone/85 transition-colors hover:border-amber hover:text-amber">
                       {c}
@@ -252,38 +176,7 @@ export function Assistant({ locale }: { locale: Locale }) {
                   ))}
                 </div>
               )}
-              {msgs.map((m, i) =>
-                m.role === "user" ? (
-                  <div key={i} className="ms-auto max-w-[85%] rounded-2xl rounded-se-sm bg-amber px-4 py-3 text-black">{m.content}</div>
-                ) : (
-                  <div key={i} className="max-w-[92%] space-y-3">
-                    {m.content && <div className="rounded-2xl rounded-ss-sm bg-steel-800 px-4 py-3 text-bone/90"><Rich text={m.content} /></div>}
-                    {m.error && <div className="rounded-2xl rounded-ss-sm border border-tag-red/40 bg-tag-red/10 px-4 py-3 text-bone/90">{m.error}</div>}
-                    {m.cards?.map((c, j) =>
-                      c.kind === "lead" ? (
-                        <div key={j} className={`rounded-lg border p-4 ${c.delivered ? "border-tag-green/50 bg-tag-green/10" : "border-tag-red/40 bg-tag-red/10"}`}>
-                          <p className="font-semibold">{c.delivered ? s.lead : s.leadFail}</p>
-                          {c.delivered && <p className="mt-1 text-sm text-galv">{s.leadRef}: <span className="font-mono text-bone" dir="ltr">{c.ref}</span></p>}
-                        </div>
-                      ) : (
-                        <a key={j} href={c.url} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { from: "assistant", locale })} className="inline-flex h-11 items-center gap-2 rounded-full bg-tag-green px-5 text-sm font-semibold text-black hover:bg-bone">
-                          {s.wa}
-                        </a>
-                      ),
-                    )}
-                  </div>
-                ),
-              )}
-              {busy && status && (
-                <p className="flex items-center gap-2 text-sm text-galv">
-                  <span className="flex gap-1" aria-hidden>
-                    {[0, 1, 2].map((d) => (
-                      <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-amber" animate={reduce ? {} : { opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: d * 0.15 }} />
-                    ))}
-                  </span>
-                  {status}
-                </p>
-              )}
+              <ChatView locale={locale} msgs={msgs} busy={busy} status={status} onConfirm={sendConfirm} scopeHref={scopeHref} />
             </div>
 
             <form onSubmit={submit} className="border-t border-steel-700 p-3">
@@ -304,6 +197,7 @@ export function Assistant({ locale }: { locale: Locale }) {
                   aria-label={s.placeholder}
                   className="max-h-32 min-h-[2.5rem] flex-1 resize-none bg-transparent py-2 text-bone outline-none placeholder:text-steel-400 focus-visible:outline-none"
                 />
+                <MicButton locale={locale} disabled={busy} onText={(t, final) => (final ? ask(t) : setInput(t))} />
                 <button type="submit" disabled={busy || !input.trim()} className="mb-0.5 inline-flex h-9 items-center rounded-full bg-amber px-4 text-sm font-semibold text-black disabled:bg-steel-700 disabled:text-steel-400">
                   {s.send}
                 </button>

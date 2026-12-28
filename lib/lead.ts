@@ -6,7 +6,7 @@ import { makeRef, saveRecord } from "./store";
 
 /** Everything a lead can carry, from the quote form, the rental list or the AI assistant. */
 export const LeadSchema = z.object({
-  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal", "survey", "tender", "consult", "availability", "shutdown", "scope"]),
+  source: z.enum(["quote", "rfq", "rental", "assistant", "prequal", "survey", "tender", "consult", "availability", "shutdown", "scope", "whatsapp"]),
   locale: z.enum(["en", "ar"]),
   name: z.string().trim().min(2).max(120),
   phone: z
@@ -59,6 +59,7 @@ const SOURCE_LABEL: Record<Lead["source"], string> = {
   assistant: "AI assistant",
   prequal: "Prequalification pack request",
   scope: "Instant Scope request",
+  whatsapp: "WhatsApp agent",
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

@@ -87,14 +87,15 @@ export function InstantScope({ locale, ai, trackHref }: { locale: Locale; ai: bo
     try {
       const r = await fetch("/api/scope-read", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pathname: f.pathname }) });
       const d = await r.json();
-      if (r.ok && d.ok && d.found) {
+      const sc = (d.items as { s: string; v: Record<string, unknown> }[] | undefined)?.find((x) => x.s === "scaffold")?.v;
+      if (r.ok && d.ok && d.found && sc && ["facade", "tank", "rack", "birdcage"].includes(String(sc.structure))) {
         setInput((p) => ({
           ...p,
-          structure: d.structure ?? p.structure,
-          length: d.length ?? p.length,
-          width: d.width ?? p.width,
-          height: d.height ?? p.height,
-          sides: d.sides ?? p.sides,
+          structure: sc.structure as typeof p.structure,
+          length: Number(sc.length) || p.length,
+          width: Number(sc.width) || p.width,
+          height: Number(sc.height) || p.height,
+          sides: Number(sc.sides) || p.sides,
         }));
         setAiState("found");
         track("scope_ai_read", { locale, found: true });

@@ -22,6 +22,8 @@ export type StoredRecord = {
   phone4: string;
   summary: string;
   data: Record<string, unknown>;
+  /** The estimator copilot's draft reply. The team edits and sends it themselves. */
+  draft?: { at: string; text: string; ai: boolean };
 };
 
 export const storeEnabled = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
@@ -68,6 +70,14 @@ export async function setStatus(ref: string, status: Status, note?: string): Pro
   if (!rec) return null;
   rec.status = status;
   rec.history.push({ at: new Date().toISOString(), status, ...(note ? { note: note.slice(0, 300) } : {}) });
+  await put(pathFor(ref), JSON.stringify(rec), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+  return rec;
+}
+
+export async function saveDraft(ref: string, draft: StoredRecord["draft"]): Promise<StoredRecord | null> {
+  const rec = await readRecord(ref);
+  if (!rec) return null;
+  rec.draft = draft;
   await put(pathFor(ref), JSON.stringify(rec), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
   return rec;
 }

@@ -7,13 +7,13 @@ import { ASSUME, DEFAULT_INPUT, FIELDS, LIMITS, PRESET, build, quantities, type 
 import { getCalc, type CalcDict, type Service } from "@/content/calc";
 import { getP1 } from "@/content/p1";
 import { WHATSAPP } from "@/content/contact";
-import { submitLead, track } from "@/lib/track";
+import { stat, submitLead, track } from "@/lib/track";
 import { Field, fieldInput } from "@/components/Field";
 import { RfqUploads, type RfqFile } from "@/components/RfqUploads";
 import { IsoView } from "./IsoView";
 import { InsPanel } from "./InsPanel";
 import { RoofPanel } from "./RoofPanel";
-import { decodeItems, encodeItems, type Item } from "@/lib/calc/items";
+import { decodeItems, encodeItems, sizeOf, type Item } from "@/lib/calc/items";
 import { INS_DEFAULT, insulate, npsLabel, type InsInput } from "@/lib/calc/insulation";
 import { ROOF_DEFAULT, roof, type RoofInput } from "@/lib/calc/roof";
 import { getCalc2, type Calc2Dict } from "@/content/calc2";
@@ -21,6 +21,9 @@ import { getCalc3 } from "@/content/calc3";
 import { WP_DEFAULT, waterproof, type WpInput } from "@/lib/calc/waterproof";
 import { FIRE_DEFAULT, fireproof, type FireInput } from "@/lib/calc/fire";
 import { WaterPanel } from "./WaterPanel";
+import { ScopeBar } from "@/components/agent/ScopeBar";
+import { ScopeScene } from "./ScopeScene";
+import { readList, SCOPE_EVENT, writeList, type ScopeEventDetail } from "@/lib/agent/bus";
 import { FirePanel } from "./FirePanel";
 
 type Locale = "en" | "ar";
@@ -32,7 +35,6 @@ const STRUCTURES: Structure[] = ["facade", "tank", "rack", "birdcage", "tower", 
 const SYSTEMS: System[] = ["ringlock", "cuplock", "tube"];
 const DUTIES: Duty[] = ["light", "medium", "heavy"];
 const SITES: Site[] = ["build", "live", "offshore"];
-const LIST_KEY = "rgs-calc-list";
 
 const num = (n: number, l: Locale, d = 0) => n.toLocaleString(l === "ar" ? "ar-SA" : "en", { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const range = ([a, b]: [number, number], l: Locale, d = 0) => (Math.round(a * 10 ** d) === Math.round(b * 10 ** d) ? num(a, l, d) : `${num(a, l, d)}–${num(b, l, d)}`);
@@ -184,26 +186,35 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const top = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLElement>(null);
 
+  useEffect(() => stat("calc_open"), []);
   // shared link (?s=…) and the saved request list
   useEffect(() => {
     const s = new URLSearchParams(location.search).get("s");
     const shared = s ? decodeItems(s) : null;
-    let saved: Item[] = [];
-    try {
-      saved = decodeItems(localStorage.getItem(LIST_KEY) ?? "") ?? [];
-    } catch {}
+    const saved = readList();
     if (shared?.length) {
       load(shared[0]);
       setList(shared.length > 1 ? shared : saved);
     } else setList(saved);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const [agentRuns, setAgentRuns] = useState(0);
+  useEffect(() => writeList(list, { source: "calc" }), [list]);
+  // the scope agent (bar or site assistant) changed the list: show it, and open the first new item
   useEffect(() => {
-    try {
-      if (list.length) localStorage.setItem(LIST_KEY, encodeItems(list));
-      else localStorage.removeItem(LIST_KEY);
-    } catch {}
-  }, [list]);
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<ScopeEventDetail>).detail;
+      if (d?.source !== "agent") return;
+      const l = readList();
+      setList(l);
+      setAgentRuns((n) => n + 1);
+      const it = l[d.focus ?? 0] ?? l[0];
+      if (it) load(it);
+    };
+    window.addEventListener(SCOPE_EVENT, on);
+    return () => window.removeEventListener(SCOPE_EVENT, on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const model = useMemo(() => build(input), [input]);
   const q = useMemo(() => quantities(input, model), [input, model]);
@@ -223,6 +234,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const open = (s: Service) => {
     setService(s);
     track("calc_service", { locale, service: s });
+    stat("calc_start", { svc: s });
     requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -243,6 +255,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 2000);
     track("calc_add", { locale, service: current.s });
+    stat("item_added", { svc: current.s, kind: "calc", size: sizeOf(current) });
   };
   /** From insulation or roof work at height: keep that item, then size the access scaffold. */
   const toScaffold = () => {
@@ -272,6 +285,15 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
     track(m === "send" ? "calc_send_open" : "calc_visit_open", { locale });
     requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+
+  // phones: each Next/Back starts the step at the top, so the new fields are in view
+  const firstStep = useRef(true);
+  const [framed, setFramed] = useState(true);
+  useEffect(() => setFramed(window.self !== window.top), []);
+  useEffect(() => {
+    if (firstStep.current) return void (firstStep.current = false);
+    if (window.innerWidth < 640) top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [step, stepI, stepW, stepF, stepR]);
 
   /* ---- wizard steps ---- */
   const numField = (k: keyof ScaffoldInput, label: string, hint?: string) => {
@@ -409,7 +431,9 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
   const total = tl.erect + tl.hire + tl.dismantle;
 
   return (
-    <div ref={top} className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12">
+    <div id="calculator" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-10 sm:px-8 sm:py-12">
+      <ScopeBar locale={locale} />
+      <div ref={top} className="scroll-mt-24" />
       {/* service tabs */}
       <div role="tablist" aria-label={t.start.title} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
         {SERVICES.map((s) => (
@@ -587,7 +611,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
       {service === "fire" && <FirePanel locale={locale} value={fr} onChange={setFr} step={stepF} setStep={setStepF} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
       {service === "heat" && <RoofPanel locale={locale} value={rf} onChange={setRf} step={stepR} setStep={setStepR} addButton={addButton} actions={actions} onScaffold={toScaffold} />}
 
-      {service && READY.includes(service) && (
+      {((service && READY.includes(service)) || list.length > 0) && (
         <>
           {/* request list */}
           <section aria-labelledby="cx-list" className="mt-6 rounded-lg border border-steel-700 p-5 sm:p-6">
@@ -595,7 +619,7 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
               <h2 id="cx-list" className="font-display text-xl font-semibold text-bone">
                 {t.actions.listTitle} <span className="text-galv">({num(list.length, locale)})</span>
               </h2>
-              {!list.length || (service === "scaffold" ? step < 3 : service === "insulate" ? stepI < 3 : service === "waterproof" ? stepW < 3 : service === "fire" ? stepF < 3 : stepR < 2) ? (
+              {service && (!list.length || (service === "scaffold" ? step < 3 : service === "insulate" ? stepI < 3 : service === "waterproof" ? stepW < 3 : service === "fire" ? stepF < 3 : stepR < 2)) ? (
                 <button type="button" onClick={add} className="inline-flex min-h-11 items-center rounded-full border border-amber px-5 text-sm font-semibold text-amber">
                   {justAdded ? `✓ ${t.actions.added}` : t.actions.add}
                 </button>
@@ -630,6 +654,20 @@ export function SiteCalculator({ locale, trackHref, printBase }: { locale: Local
               <p className="mt-2 text-sm text-galv">{t.actions.listEmpty}</p>
             )}
           </section>
+
+          <ScopeScene list={list} locale={locale} auto={agentRuns} />
+
+          {/* phones: the request is always one tap away */}
+          {list.length > 0 && !mode && !framed && (
+            <div className="fixed inset-x-3 bottom-3 z-50 flex items-center justify-between gap-2 rounded-full border border-steel-700 bg-black/90 p-1.5 ps-4 shadow-2xl backdrop-blur-xl sm:hidden" data-phone-bar>
+              <button type="button" onClick={() => document.getElementById("cx-list")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="min-h-10 text-sm font-semibold text-bone">
+                {t.actions.listTitle} ({num(list.length, locale)})
+              </button>
+              <button type="button" onClick={() => go("send")} className="inline-flex min-h-10 items-center rounded-full bg-amber px-5 text-sm font-semibold text-black">
+                {t.actions.send}
+              </button>
+            </div>
+          )}
 
           {mode && (
             <section ref={formRef} className="scroll-mt-24">
@@ -700,6 +738,7 @@ function SendForm({
       setTrackable(!!res.trackable);
       setStatus("sent");
       track(visit ? "calc_visit_sent" : "calc_sent", { locale, items: items.length, files: files.length });
+      stat("request_sent", { kind: visit ? "visit" : "calc", svc: [...new Set(items.map((i) => i.s))].join("+") });
     } else setStatus("failed");
   };
 
