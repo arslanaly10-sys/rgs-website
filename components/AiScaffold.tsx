@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { getAi } from "@/content/ai";
 import { estimate } from "@/content/scope";
-import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 
 type Locale = "en" | "ar";
 
@@ -28,10 +28,18 @@ export function AiScaffold({ locale }: { locale: Locale }) {
   const ex = estimate({ structure: "facade", length: 60, width: 10, height: 24, weeks: 10, site: "build", sides: 1 });
   const fmt = (n: number) => Math.round(n).toLocaleString(locale === "ar" ? "ar-SA" : "en");
 
-  useGSAP(
-    () => {
+  // GSAP is fetched only as this section approaches, so it stays out of the page's start-up.
+  // If the visitor is already past the section when it arrives, the scene simply stays complete.
+  useEffect(() => {
+    const section = root.current;
+    if (!section) return;
+    let dead = false;
+    let mm: gsap.MatchMedia | undefined;
+    const go = ({ gsap, ScrollTrigger, SplitText }: typeof import("@/lib/gsap")) => {
+      if (dead) return;
+      if (section.getBoundingClientRect().top <= 0) return setStep(3);
       const q = gsap.utils.selector(root);
-      const mm = gsap.matchMedia();
+      mm = gsap.matchMedia();
 
       const build = () => {
         const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
@@ -95,9 +103,23 @@ export function AiScaffold({ locale }: { locale: Locale }) {
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => setStep(3));
-    },
-    { scope: root },
-  );
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        if (section.getBoundingClientRect().top <= 0) return setStep(3);
+        void import("@/lib/gsap").then(go);
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    io.observe(section);
+    return () => {
+      dead = true;
+      io.disconnect();
+      mm?.revert();
+    };
+  }, []);
 
   return (
     <section ref={root} className="theme-dark relative bg-black text-bone" aria-labelledby="ai-title">
@@ -247,25 +269,35 @@ export function AiScaffold({ locale }: { locale: Locale }) {
 export function HeroEyebrow({ locale, play }: { locale: Locale; play: boolean }) {
   const el = useRef<HTMLSpanElement>(null);
   const text = getAi(locale).eyebrow;
-  useGSAP(
-    () => {
-      if (!play || !el.current) return;
-      const mm = gsap.matchMedia();
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!play || !el.current) return;
+    let dead = false;
+    let mm: gsap.MatchMedia | undefined;
+    void import("@/lib/gsap").then(({ gsap }) => {
+      if (dead || !el.current) return;
+      mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(el.current!.parentElement, { autoAlpha: 0, y: 10, duration: 0.5 });
-        // Arabic letters join, so they fade in rather than scramble.
-        if (locale === "ar") gsap.from(el.current, { autoAlpha: 0, duration: 0.8, delay: 0.1 });
-        else gsap.to(el.current, { duration: 1.2, delay: 0.1, scrambleText: { text, chars: "01RGS/\\|+", speed: 0.5, revealDelay: 0.2 } });
+        // Arabic letters join, so Arabic only fades in (above); English decodes.
+        if (locale !== "ar") gsap.to(el.current, { duration: 1.2, scrambleText: { text, chars: "01RGS/\\|+", speed: 0.5, revealDelay: 0.2 } });
       });
-    },
-    { dependencies: [play], scope: el },
-  );
+    });
+    return () => {
+      dead = true;
+      mm?.revert();
+    };
+  }, [play, locale, text]);
   return (
-    <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber/50 bg-black/40 px-3 py-1 text-xs font-semibold text-amber backdrop-blur-sm [@media(max-height:760px)]:mb-3">
+    <motion.p
+      className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber/50 bg-black/40 px-3 py-1 text-xs font-semibold text-amber backdrop-blur-sm [@media(max-height:760px)]:mb-3"
+      initial={reduce ? false : { opacity: 0, y: 10 }}
+      animate={play ? { opacity: 1, y: 0 } : undefined}
+      transition={{ duration: 0.5 }}
+    >
       <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden />
       <span ref={el} aria-label={text}>
         {text}
       </span>
-    </p>
+    </motion.p>
   );
 }

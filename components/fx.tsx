@@ -1,7 +1,6 @@
 "use client";
 
 import Lenis from "lenis";
-import { ScrollTrigger } from "@/lib/gsap";
 import {
   AnimatePresence,
   motion,
@@ -30,8 +29,10 @@ export function SmoothScroll() {
     if (reduce) return;
     const lenis = new Lenis({ lerp: 0.18, smoothWheel: true, wheelMultiplier: 1.1 });
     lenisRef = lenis;
-    // GSAP ScrollTrigger reads the smoothed scroll position from Lenis.
-    lenis.on("scroll", ScrollTrigger.update);
+    // GSAP ScrollTrigger reads the smoothed scroll position from Lenis (GSAP loads later, when idle).
+    void import("@/lib/gsap").then(({ ScrollTrigger }) => {
+      if (lenisRef === lenis) lenis.on("scroll", ScrollTrigger.update);
+    });
     let id = 0;
     const raf = (t: number) => {
       lenis.raf(t);
@@ -92,7 +93,7 @@ export function Loader({ label }: { label: string }) {
       setShow(false);
       setTimeout(markReady, 200);
       document.documentElement.style.overflow = "";
-    }, 1000);
+    }, 650);
     return () => {
       clearTimeout(t);
       document.documentElement.style.overflow = "";
@@ -105,10 +106,10 @@ export function Loader({ label }: { label: string }) {
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 bg-black"
           exit={{ clipPath: "inset(0 0 100% 0)" }}
           initial={{ clipPath: "inset(0 0 0% 0)" }}
-          transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
           aria-hidden
         >
-          <Monogram animate pace={0.55} className="w-48 sm:w-64" />
+          <Monogram animate pace={0.42} className="w-48 sm:w-64" />
           <motion.p
             className="text-sm text-galv"
             initial={{ opacity: 0 }}
@@ -121,7 +122,7 @@ export function Loader({ label }: { label: string }) {
             className="absolute bottom-0 start-0 h-1 bg-amber"
             initial={{ width: "0%" }}
             animate={{ width: "100%" }}
-            transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
+            transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
           />
         </motion.div>
       )}

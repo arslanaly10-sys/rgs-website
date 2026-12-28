@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
-import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import { useEffect, useRef } from "react";
+import type { SplitText } from "gsap/SplitText";
 
 /*
  * Site-wide GSAP layer, rebuilt on every page change. It only takes elements that the
@@ -31,9 +31,12 @@ export function PageMotion() {
   const pathname = usePathname();
   const bar = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
+  useEffect(() => {
+    let dead = false;
+    let mm: gsap.MatchMedia | undefined;
+    const go = ({ gsap, ScrollTrigger, SplitText }: typeof import("@/lib/gsap")) => {
+      if (dead) return;
+      mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const main = document.getElementById("main");
         if (!main) return;
@@ -42,8 +45,7 @@ export function PageMotion() {
         // Scroll progress (cheap, so it starts at once)
         gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
 
-        // The rest waits until the browser is idle, so it never competes with the first paint
-        // and start-up. All layout reads happen first, then all writes, to avoid repeated reflows.
+        // All layout reads happen first, then all writes, to avoid repeated reflows.
         let ctx: gsap.Context | undefined;
         const setup = () => {
           ctx = gsap.context(() => {
@@ -105,20 +107,26 @@ export function PageMotion() {
             }
           });
         };
-        const idle = typeof window.requestIdleCallback === "function";
-        const id = idle ? window.requestIdleCallback(setup, { timeout: 2000 }) : window.setTimeout(setup, 300);
+        setup();
 
         // ScrollTrigger re-measures by itself on window load and resize, so no extra refresh here.
         return () => {
-          if (idle) window.cancelIdleCallback(id);
-          else clearTimeout(id);
           splits.forEach((sp) => sp.revert());
           ctx?.revert();
         };
       });
-    },
-    { dependencies: [pathname], revertOnUpdate: true },
-  );
+    };
+    // GSAP itself is fetched only once the browser is idle, so it isn't part of start-up.
+    const load = () => void import("@/lib/gsap").then(go);
+    const idle = typeof window.requestIdleCallback === "function";
+    const id = idle ? window.requestIdleCallback(load, { timeout: 2500 }) : window.setTimeout(load, 400);
+    return () => {
+      dead = true;
+      if (idle) window.cancelIdleCallback(id);
+      else clearTimeout(id);
+      mm?.revert();
+    };
+  }, [pathname]);
 
   return <div ref={bar} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-amber rtl:origin-right" style={{ transform: "scaleX(0)" }} />;
 }
