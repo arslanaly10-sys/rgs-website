@@ -763,12 +763,63 @@ function SendForm({
     } else setStatus("failed");
   };
 
+  const P = s.panel;
+  const svcs = [...new Set(items.map((i) => i.s))];
+  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent((locale === "ar" ? "مرحبًا، أرغب في التحدث مع مهندس RGS حول هذا النطاق:\n\n" : "Hello, I'd like to talk to an RGS engineer about this scope:\n\n") + summary().slice(0, 1500))}`;
   return (
-    <div className="mt-6 rounded-lg border border-steel-700 p-5 sm:p-8">
-      <h2 className="font-display text-2xl font-bold text-bone">{visit ? s.visitTitle : s.title}</h2>
-      <p className="mt-2 max-w-2xl text-galv">{visit ? s.visitLead : s.lead}</p>
+    <div className="mt-6 grid overflow-hidden rounded-2xl border border-steel-700 bg-white shadow-[0_24px_60px_-36px_rgba(10,30,70,0.45)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)]">
+      {/* the blueprint side: what is being sent, what happens next, and a quicker way to talk */}
+      <aside className="theme-blueprint bp-grid relative flex flex-col p-6 sm:p-8">
+        <span className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#8cc8ff] rtl:font-sans rtl:tracking-normal">RGS · {visit ? (locale === "ar" ? "زيارة موقع" : "Site visit") : locale === "ar" ? "التقدير" : "Estimating"}</span>
+        <h2 className="mt-3 font-display text-2xl font-bold text-bone sm:text-3xl">{visit ? s.visitTitle : s.title}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-galv">{visit ? s.visitLead : s.lead}</p>
+
+        {items.length > 0 && (
+          <div className="mt-6 rounded-lg border border-steel-700 bg-steel-900/60 p-4">
+            <p className="text-xs font-semibold text-galv">{P.sending}</p>
+            <p className="mt-1 font-semibold text-bone">{P.items(items.length)}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {svcs.map((v) => (
+                <span key={v} className="rounded-full border border-amber/40 bg-amber/10 px-2.5 py-1 text-xs font-semibold text-amber">
+                  {t.start.services[v].name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-galv">{P.nextTitle}</p>
+        <ol className="relative mt-3 space-y-4 border-s border-dashed border-steel-600 ps-6">
+          {(visit ? P.visitSteps : P.steps).map((st, i) => (
+            <li key={st} className="relative text-sm leading-snug text-bone/90">
+              <span className="absolute -start-[2.15rem] top-0 grid h-6 w-6 place-items-center rounded-full border border-amber bg-[#061327] font-mono text-[0.7rem] font-bold text-amber">{i + 1}</span>
+              {st}
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-8 border-t border-steel-700 pt-5 lg:mt-auto">
+          <p className="text-sm font-semibold text-bone">{P.talk}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track("calc_whatsapp", { locale, where: "send" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#25d366] px-4 text-sm font-semibold text-[#062b16] hover:brightness-110">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+                <path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.8 11.9 11.9 0 004.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 001.8-1.3 2.3 2.3 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z" />
+              </svg>
+              {P.wa}
+            </a>
+            <a href="tel:920016980" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-steel-600 px-4 text-sm font-semibold text-bone hover:border-amber hover:text-amber" dir="ltr">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+              <span dir="auto">{P.call}</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div className="p-6 sm:p-8">
       {status === "sent" ? (
-        <div role="status" className="mt-6 rounded-md border border-tag-green/40 bg-tag-green/10 p-6">
+        <div role="status" className="rounded-md border border-tag-green/40 bg-tag-green/10 p-6">
           <p className="text-lg font-semibold">{s.doneTitle}</p>
           <p className="mt-1">
             {s.doneRef}: <b dir="ltr">{ref}</b>
@@ -782,7 +833,7 @@ function SendForm({
           )}
         </div>
       ) : (
-        <form onSubmit={submit} onFocus={() => (started.current ??= Date.now())} noValidate className="mt-6 grid gap-6">
+        <form onSubmit={submit} onFocus={() => (started.current ??= Date.now())} noValidate className="grid gap-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="cf-name" label={s.name} required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={status === "invalid" && form.name.trim().length < 2 ? s.invalid : undefined} />
             <Field id="cf-co" label={s.company} autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
@@ -805,12 +856,17 @@ function SendForm({
           {status === "invalid" && <p className="text-sm text-tag-red">{s.invalid}</p>}
           {status === "failed" && <p className="text-sm text-tag-red">{s.error}</p>}
           <div>
-            <button type="submit" disabled={status === "sending" || busy} className="inline-flex h-14 items-center rounded-full bg-amber px-8 text-lg font-semibold text-black disabled:opacity-70">
+            <button type="submit" disabled={status === "sending" || busy} className="group inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-amber px-8 text-lg font-semibold text-black shadow-[0_10px_24px_-12px_rgba(180,83,9,0.8)] transition-transform hover:-translate-y-0.5 disabled:opacity-70 sm:w-auto">
               {status === "sending" ? s.sending : visit ? s.submitVisit : s.submit}
+              <svg viewBox="0 0 16 16" className="h-5 w-5 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden>
+                <path d="M3 8h10m-4-4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
+            <p className="mt-3 text-xs text-galv">{s.panel.privacy}</p>
           </div>
         </form>
       )}
+      </div>
     </div>
   );
 }
