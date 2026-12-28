@@ -5,9 +5,9 @@ import { CLIENT_LOGOS, PARTNER_GROUPS } from "./clients";
 
 export const en = {
   meta: {
-    title: "RGS | Scaffolding & Access Across Saudi Arabia",
+    title: "RGS AI Scaffolding | Scaffolding & Access Across Saudi Arabia",
     description:
-      "Resa Gulf Scaffolding (RGS) plans, builds and inspects scaffolding, mast climbers, hoists and industrial access for Saudi Arabia's toughest sites, from Aramco's offshore platforms to Khobar's skyline.",
+      "Resa Gulf Scaffolding (RGS) plans, builds and inspects scaffolding, mast climbers, hoists and industrial access for Saudi Arabia's toughest sites. Get an instant scaffold scope online, checked by an RGS engineer.",
   },
   brandName: "Resa Gulf Scaffolding",
   skip: "Skip to content",
@@ -35,7 +35,7 @@ export const en = {
   loader: "Building your access",
   hero: {
     title: ["We get your", "people up there.", "And home again."],
-    lead: "Scaffolding and access for Saudi Arabia's toughest sites, from Aramco's offshore platforms to Khobar's newest towers. Planned, built and inspected by crews who treat your site as if their own families worked on it.",
+    lead: "Scaffolding and access for Saudi Arabia's toughest sites, from Aramco's offshore platforms to Khobar's newest towers. Scope your job online in seconds, then our engineers and crews plan, build and inspect it as if their own families worked there.",
     primary: "Request a quote",
     secondary: "See our projects",
     steps: ["Planned", "Built", "Inspected", "Tagged safe"],

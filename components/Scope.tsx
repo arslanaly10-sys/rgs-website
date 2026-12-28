@@ -7,6 +7,7 @@ import { getP1 } from "@/content/p1";
 import { Field, fieldInput } from "./Field";
 import { RfqUploads, type RfqFile } from "./RfqUploads";
 import { submitLead, track } from "@/lib/track";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 type Locale = "en" | "ar";
 const STRUCTURES: Structure[] = ["facade", "tank", "rack", "birdcage"];
@@ -159,6 +160,27 @@ export function InstantScope({ locale, ai }: { locale: Locale; ai: boolean }) {
     }
   };
 
+  // GSAP: the sketch redraws when the structure changes; the figures settle in on every change.
+  const outRef = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".sc-sketch line", { drawSVG: 0, duration: 0.6, stagger: 0.008, ease: "power2.out" });
+      });
+    },
+    { scope: outRef, dependencies: [input.structure] },
+  );
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(".sc-kpi dd", { y: 8, autoAlpha: 0.3 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.04, overwrite: true });
+      });
+    },
+    { scope: outRef, dependencies: [res] },
+  );
+
   const isCage = input.structure === "birdcage";
   const kpis: [string, string][] = [
     isCage ? [`${n0(res.volume, locale)} m³`, x.result.volume] : [`${n0(res.area, locale)} m²`, x.result.face],
@@ -254,19 +276,19 @@ export function InstantScope({ locale, ai }: { locale: Locale; ai: boolean }) {
         </section>
 
         {/* Result */}
-        <section aria-labelledby="scope-out" aria-live="polite" className="theme-dark rounded-lg bg-steel-900 p-5 text-bone sm:p-6">
+        <section ref={outRef} aria-labelledby="scope-out" aria-live="polite" className="theme-dark rounded-lg bg-steel-900 p-5 text-bone sm:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="scope-out" className="font-display text-xl font-semibold">
               {x.result.title}
             </h2>
             {!RULES.verified && <span className="rounded-full bg-amber/15 px-3 py-1 text-xs font-semibold text-amber">{locale === "ar" ? "تقديري" : "Indicative"}</span>}
           </div>
-          <div className="mt-4" dir="ltr">
+          <div className="sc-sketch mt-4" dir="ltr">
             <Sketch s={input.structure} r={res} />
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {kpis.map(([v, k]) => (
-              <div key={k} className="rounded-md border border-steel-700 p-3">
+              <div key={k} className="sc-kpi rounded-md border border-steel-700 p-3">
                 <dd className="font-display text-xl font-bold leading-tight">{v}</dd>
                 <dt className="mt-1 text-xs text-galv">{k}</dt>
               </div>
@@ -429,27 +451,5 @@ export function TrackForm({ locale }: { locale: Locale }) {
         )}
       </div>
     </div>
-  );
-}
-
-/** Homepage band that sends visitors to Instant Scope. */
-export function ScopeTeaser({ locale }: { locale: Locale }) {
-  const x = getScope(locale);
-  return (
-    <section className="theme-dark bg-steel-900 px-5 py-12 text-bone sm:px-8 sm:py-14" aria-labelledby="scope-teaser">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-6 lg:grid-cols-[minmax(0,1.3fr)_auto]">
-        <div>
-          <span className="inline-block rounded-full bg-amber px-3 py-1 text-xs font-bold text-black">{x.badge}</span>
-          <h2 id="scope-teaser" className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">
-            {x.teaser.title}
-          </h2>
-          <p className="mt-3 max-w-2xl text-bone/80">{x.teaser.lead}</p>
-        </div>
-        <Link href={`/${locale}/instant-scope`} className="inline-flex h-14 items-center justify-center gap-3 rounded-full bg-amber px-8 text-lg font-semibold text-black transition-colors hover:bg-bone">
-          {x.teaser.cta}
-          <span aria-hidden className="rtl:rotate-180">→</span>
-        </Link>
-      </div>
-    </section>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
+import { ScrollTrigger } from "@/lib/gsap";
 import {
   AnimatePresence,
   motion,
@@ -29,6 +30,8 @@ export function SmoothScroll() {
     if (reduce) return;
     const lenis = new Lenis({ lerp: 0.18, smoothWheel: true, wheelMultiplier: 1.1 });
     lenisRef = lenis;
+    // GSAP ScrollTrigger reads the smoothed scroll position from Lenis.
+    lenis.on("scroll", ScrollTrigger.update);
     let id = 0;
     const raf = (t: number) => {
       lenis.raf(t);

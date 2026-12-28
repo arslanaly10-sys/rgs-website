@@ -5,7 +5,7 @@ import type { Dict, Locale } from "@/content";
 import { Loader, scrollToId } from "./fx";
 import { Hero } from "./Hero";
 import { Quote } from "./Quote";
-import { ScopeTeaser } from "./Scope";
+import { AiScaffold } from "./AiScaffold";
 import { Clients, Intro, Projects, Safety, Services, Stats, Tamimi } from "./Sections";
 import { EngineeringTeaser, IndustriesGrid, WhyChoose } from "./P1";
 import { Testimonials } from "./Extras";
@@ -23,7 +23,7 @@ export function Home({ t, locale }: { t: Dict; locale: Locale }) {
       {/* Kept short: equipment, coverage map and documents live on their own pages */}
       <Stats t={t} />
       <Clients t={t} locale={locale} />
-      <ScopeTeaser locale={locale} />
+      <AiScaffold locale={locale} />
       <Intro t={t} />
       <Services t={t} locale={locale} onAsk={ask} />
       <WhyChoose t={t} locale={locale} />
