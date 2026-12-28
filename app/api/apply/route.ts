@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   // Spam traps, as on the lead form
   const trap = form.get("website");
   const elapsed = Number(form.get("elapsed") || 0);
-  if ((typeof trap === "string" && trap.trim()) || elapsed < 2500) {
+  if (typeof trap === "string" && trap.trim()) {
     return NextResponse.json({ ok: true, ref: "RGS-OK", delivered: true });
   }
 
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
         ref,
         kind: "application",
         phone4: a.phone.replace(/\D/g, "").slice(-4),
-        summary: `Job application: ${a.role || "Any role"} from ${a.name}`,
+        summary: `${elapsed > 0 && elapsed < 1500 ? "[check: sent very fast] " : ""}Job application: ${a.role || "Any role"} from ${a.name}`,
         data: { ...a, cv: cvPath },
       })
     : false;

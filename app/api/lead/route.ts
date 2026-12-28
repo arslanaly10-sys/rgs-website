@@ -17,9 +17,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "bad_json" }, { status: 400 });
   }
 
-  // Spam traps: a hidden field people never see, and forms filled faster than a person can.
+  // Spam trap: a hidden field people never see. Timing alone never drops a lead: browser
+  // autofill can complete a form in under a second without focusing a field.
   const { website, elapsed, ...rest } = body;
-  if ((typeof website === "string" && website.trim()) || (typeof elapsed === "number" && elapsed < 2500)) {
+  if (typeof website === "string" && website.trim()) {
     return NextResponse.json({ ok: true, ref: "RGS-OK", delivered: true });
   }
 
@@ -28,7 +29,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "invalid", fields: parsed.error.issues.map((i) => i.path.join(".")) }, { status: 422 });
   }
 
-  const d = await deliverLead(parsed.data);
+  const fast = typeof elapsed === "number" && elapsed > 0 && elapsed < 1500;
+  const d = await deliverLead(parsed.data, { fast });
   await track("lead_submitted", { source: parsed.data.source, locale: parsed.data.locale, delivered: d.emailed || d.webhooked || d.stored }).catch(() => {});
   return NextResponse.json({ ok: true, ref: d.ref, delivered: d.emailed || d.webhooked || d.stored, trackable: d.stored });
 }

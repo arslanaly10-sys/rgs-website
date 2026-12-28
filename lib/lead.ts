@@ -130,7 +130,7 @@ function customerEmail(lead: Lead, ref: string) {
  * Sends the lead to the team inbox (Resend) and to an optional webhook (CRM, Google Sheets,
  * Zapier/Make). Either channel can be left unconfigured; the caller learns what happened.
  */
-export async function deliverLead(lead: Lead): Promise<Delivery> {
+export async function deliverLead(lead: Lead, opts: { fast?: boolean } = {}): Promise<Delivery> {
   const ref = makeRef();
   let emailed = false;
   let webhooked = false;
@@ -140,7 +140,7 @@ export async function deliverLead(lead: Lead): Promise<Delivery> {
     ref,
     kind: "lead",
     phone4: lead.phone.replace(/\D/g, "").slice(-4),
-    summary: `${SOURCE_LABEL[lead.source]} from ${lead.name}${lead.company ? `, ${lead.company}` : ""}`,
+    summary: `${opts.fast ? "[check: sent very fast] " : ""}${SOURCE_LABEL[lead.source]} from ${lead.name}${lead.company ? `, ${lead.company}` : ""}`,
     data: lead as unknown as Record<string, unknown>,
   });
 

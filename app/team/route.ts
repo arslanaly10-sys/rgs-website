@@ -26,7 +26,9 @@ function authorised(req: Request) {
 }
 
 function deny(req: Request) {
-  if (!process.env.TEAM_PASSWORD) return new Response(page("Team inbox", "<p>The team inbox is switched off. Set TEAM_PASSWORD (at least 10 characters) in the Vercel project to turn it on.</p>"), { status: 503, headers: HEADERS });
+  const pass = process.env.TEAM_PASSWORD;
+  if (!pass) return new Response(page("Team inbox", "<p>The team inbox is switched off. Add TEAM_PASSWORD (at least 10 characters) to the Production environment in Vercel, then redeploy.</p>"), { status: 503, headers: HEADERS });
+  if (pass.length < 10) return new Response(page("Team inbox", "<p>TEAM_PASSWORD is shorter than 10 characters, so the inbox stays locked. Set a longer one in Vercel and redeploy.</p>"), { status: 503, headers: HEADERS });
   limited(`team-fail:${clientIp(req)}`, 10, 10 * 60_000);
   return new Response("Sign in required", { status: 401, headers: { ...HEADERS, "www-authenticate": 'Basic realm="RGS team", charset="UTF-8"' } });
 }
